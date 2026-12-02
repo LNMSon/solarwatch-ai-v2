@@ -1,0 +1,40 @@
+"""Fetch independently, assemble and validate off-path, install manifest last."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC,datetime
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from .aggregate import aggregate
+from .config import BASE,PATHS,fetch
+from .schemas import validate
+from .suvi_images import image
+
+def encoded(value): return (json.dumps(value,separators=(',',':'),allow_nan=False,ensure_ascii=False)+'\n').encode()
+
+def run(out):
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        feeds=dict(zip(PATHS,pool.map(fetch,[BASE+p for p in PATHS.values()])))
+        images=list(pool.map(lambda w:image(w,feeds[f'index_{w}']),(195,131,304)))
+    snapshot,buffer=aggregate(feeds,datetime.now(UTC)); files={}
+    for item,index,blob in images:
+        snapshot['sources'].extend([index,item['observation']]); snapshot['suvi'].append(item)
+        if blob: files[item['path']]=blob
+    validate('Snapshot',snapshot); validate('Buffer',buffer)
+    files['xrays_1m_24h.json']=encoded(buffer); files['snapshot.json']=encoded(snapshot)
+    if len(files['snapshot.json'])>=200000: raise ValueError('snapshot exceeds byte budget')
+    out.mkdir(parents=True,exist_ok=True)
+    with TemporaryDirectory(dir=out) as tmp:
+        for name,data in files.items():
+            path=Path(tmp)/name; path.parent.mkdir(exist_ok=True); path.write_bytes(data)
+        for name in files:
+            dest=out/name; dest.parent.mkdir(exist_ok=True); os.replace(Path(tmp)/name,dest)
+    for w in (195,131,304):
+        name=f'images/suvi-{w}.webp'
+        if name not in files: (out/name).unlink(missing_ok=True)
+    for src in snapshot['sources']: print(json.dumps(src,ensure_ascii=False))
+    for name,data in files.items(): print(f'{name}: {len(data)} bytes')
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(); parser.add_argument('--out',required=True,type=Path); run(parser.parse_args().out)

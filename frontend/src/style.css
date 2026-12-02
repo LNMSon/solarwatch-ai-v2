@@ -1,0 +1,2 @@
+@import "tailwindcss";
+:root{font:16px/1.6 system-ui,sans-serif;color:#192427;background:#f3f4ef} main{max-width:66rem;margin:auto;padding:clamp(1rem,5vw,4rem)} h1{font-size:clamp(2.2rem,7vw,4rem);font-weight:650;letter-spacing:-.05em} h2{font-size:1.35rem;font-weight:650;margin:1.5rem 0 .4rem} header,section{border-bottom:1px solid #bbc4bd;padding-bottom:1.2rem} img{width:100%;border-radius:.4rem} small,figcaption{font-size:.83rem} table{width:100%;text-align:left;border-collapse:collapse} td,th{padding:.35rem;border-bottom:1px solid #d6dcd5} a{text-decoration:underline}

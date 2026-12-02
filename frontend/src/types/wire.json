@@ -1,0 +1,46 @@
+{
+  "fields": {
+    "Observation": "source_name:str source_url:url observed_at_utc:utc? fetched_at_utc:utc? status:Health age_minutes:nonnegative? http_status:int?",
+    "Pair": "at:utc satellite:int a:positive b:positive",
+    "Trend": "direction:Direction sample_count:int delta_log10:num? slope_log10_per_min:num?",
+    "Xray": "source:str? current:Pair? noaa_class:str? trace_5m:Pair[] trend_15m:Trend",
+    "Point": "at:utc value:num instrument:str",
+    "Metric": "name:str unit:str latest:Point? min_24h:num? max_24h:num? trace_15m:Point[]",
+    "Wind": "plasma:Metric[] magnetic:Metric[]",
+    "Scales": "R:scale S:scale G:scale",
+    "Geomagnetic": "current:Point? peak_24h:num? series:Point[] scales:Scales? auroral_latitude_note:str?",
+    "Region": "number:int location:str? hale:str? area:nonnegative? c_probability:prob? m_probability:prob? x_probability:prob?",
+    "Regions": "observed_date:str? regions:Region[]",
+    "Flare": "begin:utc max:utc? end:utc? max_class:str? satellite:int? region:int?",
+    "Image": "wavelength:int path:str? observation:Observation",
+    "Brief": "overall_status:Level headline:str radio:str gps:str aurora:str",
+    "Forecast": "status:Pending model_version:null",
+    "Snapshot": "schema_version:Version generated_at_utc:utc plain_english_brief:Brief sources:Observation[] xray:Xray solar_wind:Wind geomagnetic:Geomagnetic active_regions:Regions recent_flares:Flare[] suvi:Image[] forecast:Forecast",
+    "Buffer": "schema_version:Version generated_at_utc:utc source:str? samples:Pair[]"
+  },
+  "enums": {
+    "Health": [
+      "ok",
+      "stale",
+      "unavailable"
+    ],
+    "Direction": [
+      "rising",
+      "falling",
+      "steady",
+      "unknown"
+    ],
+    "Level": [
+      "Quiet",
+      "Unsettled",
+      "Active",
+      "Storm"
+    ],
+    "Pending": [
+      "model_pending_sprint_2"
+    ],
+    "Version": [
+      "2.0.0"
+    ]
+  }
+}

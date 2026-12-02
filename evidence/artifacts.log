@@ -1,0 +1,22 @@
+Validated snapshot and buffer; paired minutes: 121
+data/live/images/suvi-131.webp 32442 bytes 32.442 kB b96e03ebe4f950005e36df61378083c74ebed541ea58c1b160804b74d0a01161 fallback identical
+data/live/images/suvi-195.webp 24590 bytes 24.59 kB bc89c995593c6736e0fd5abc52c7ed44d0f548571a7735f922181839bf9b3e12 fallback identical
+data/live/images/suvi-304.webp 46900 bytes 46.9 kB 4bf0fea4adbf660e9567d2e0ccca9336ea428aa92083789d81a8473c2be0e89c fallback identical
+data/live/snapshot.json 48254 bytes 48.254 kB a9eba81133ba25b7001ab7718ce737af9d3d68f2d3329cdc1b8e3acccaa7d68c fallback identical
+data/live/xrays_1m_24h.json 11927 bytes 11.927 kB 7f8258189ce864c602600f15cb87a9f9979491c3d5abdae31b498f8b06c15bad separate buffer
+Byte-identical: frontend/public/seed.json
+Byte-identical: frontend/public/archive/img/20263350930597.webp
+Byte-identical: frontend/public/archive/img/svs-3851.webp
+Byte-identical: frontend/public/archive/outcome-0.json
+Byte-identical: frontend/public/archive/outcome-1.json
+Byte-identical: frontend/public/archive/outcome-2.json
+Byte-identical: frontend/public/archive/outcome-3.json
+Byte-identical: frontend/public/archive/outcome-4.json
+Byte-identical: frontend/public/archive/outcome-5.json
+Byte-identical: frontend/public/archive/trace-0.json
+Byte-identical: frontend/public/archive/trace-1.json
+Byte-identical: frontend/public/archive/trace-2.json
+Byte-identical: frontend/public/archive/trace-3.json
+Byte-identical: frontend/public/archive/trace-4.json
+Byte-identical: frontend/public/archive/trace-5.json
+Byte-identical: frontend/public/study/results.json
