@@ -14,9 +14,20 @@
     "Flare": "begin:utc max:utc? end:utc? max_class:str? satellite:int? region:int?",
     "Image": "wavelength:int path:str? observation:Observation",
     "Brief": "overall_status:Level headline:str radio:str gps:str aurora:str",
-    "Forecast": "status:Pending model_version:null",
+    "Driver": "feature:str value:num",
+    "Forecast": "status:ForecastStatus reason:str? model_version:str? issue_time:utc? issued_at:utc? latest_input:utc? input_fetched_at:utc? input_sha256:str? source:str? count_1h:int count_24h:int probability:num? lower:num? upper:num? threshold:num? classification:Decision? risk:Risk? drivers:Driver[]",
+    "LedgerEntry": "mode:Mode forecast:Forecast outcome:Outcome reconciled_at:utc? evidence_sha256:str?",
+    "Summary": "mode:Mode pending:int unscorable:int hits:int misses:int false_alarms:int correct_negatives:int",
+    "ForecastLedger": "generated_at_utc:utc entries:LedgerEntry[] summaries:Summary[]",
+    "EvidenceFile": "file:str sha256:str",
+    "Score": "model:str subset:str issued:int n:int positive:int brier:num bss_climatology:num? bss_persistence:num? pr_auc:num? roc_auc:num? ece:num bias:num precision:num? recall:num? f1:num? tp:int tn:int fp:int fn:int",
+    "Interval": "model:str metric:str low:num? high:num?",
+    "Reliability": "model:str lower:num n:int predicted:num? observed:num?",
+    "Stress": "model:str subset:str a_scale:num b_scale:num dropout:Toggle issued:int input_eligible:int scored:int reference_issued:int brier_delta:num? bias_delta:num?",
+    "Partition": "name:str start:str end_exclusive:str scheduled:int past_eligible:int scored:int positive:int paired_scored:int scored_events:int scored_episodes:int catalog_events:int",
+    "ModelCard": "status:Qualification candidate:str? active_version:str? target:str coverage:str split_policy:str holdout_policy:str uncertainty:str limitations:str evidence:EvidenceFile[] feature_count:int sequence_channels:str[] splits:Partition[] metrics:Score[] intervals:Interval[] reliability:Reliability[] stress:Stress[] importance:Driver[] threshold:num? runtime_bytes:int? cpu_p95_ms:num?",
     "Snapshot": "schema_version:Version generated_at_utc:utc plain_english_brief:Brief sources:Observation[] xray:Xray solar_wind:Wind geomagnetic:Geomagnetic active_regions:Regions recent_flares:Flare[] suvi:Image[] forecast:Forecast",
-    "Buffer": "schema_version:Version generated_at_utc:utc source:str? samples:Pair[]"
+    "Buffer": "schema_version:Version generated_at_utc:utc source:str? samples:Pair[] evidence_sha256:str?"
   },
   "enums": {
     "Health": [
@@ -36,9 +47,13 @@
       "Active",
       "Storm"
     ],
-    "Pending": [
-      "model_pending_sprint_2"
-    ],
+    "Toggle": ["yes","no"],
+    "ForecastStatus": ["ok","abstained","unavailable"],
+    "Risk": ["Low","Elevated","High"],
+    "Decision": ["alert","no_alert"],
+    "Mode": ["prospective","backfill"],
+    "Outcome": ["pending","unscorable","hit","miss","false_alarm","correct_negative"],
+    "Qualification": ["qualified","evaluated_but_rejected","not_evaluated"],
     "Version": [
       "2.0.0"
     ]

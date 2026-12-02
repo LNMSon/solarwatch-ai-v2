@@ -22,7 +22,9 @@ def test_contract_agrees_with_typescript():
 def test_frozen_wire_contract():
     s=json.loads((PUBLIC/'snapshot.json').read_bytes()); validate('Snapshot',s)
     assert set(s)==set('schema_version generated_at_utc plain_english_brief sources xray solar_wind geomagnetic active_regions recent_flares suvi forecast'.split())
-    assert s['schema_version']=='2.0.0' and s['forecast']=={'status':'model_pending_sprint_2','model_version':None}
+    from pipeline.ledger import check_forecast
+    assert s['schema_version']=='2.0.0'
+    check_forecast(s['forecast'])
     for parent,k,v in [('forecast','model_version',''),('plain_english_brief','overall_status','Unknown'),('xray','trace_5m',[{'at':'today'}]),('geomagnetic','peak_24h',float('nan')),('active_regions','extra',None)]:
         bad=deepcopy(s);bad[parent][k]=v
         with pytest.raises(ValueError): validate('Snapshot',bad)

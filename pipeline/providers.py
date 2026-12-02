@@ -21,11 +21,11 @@ def integer(v,lo=1,hi=100000):
 
 def text(v): return v if type(v) is str and v.strip() else None
 
-def pairs(raw,now):
+def pairs(raw,now,*,window=DAY):
     bands={'0.05-0.4nm':'a','0.1-0.8nm':'b'}; grouped=defaultdict(dict)
     for r in records(raw):
         t=clock(r.get('time_tag'),now); sat=integer(r.get('satellite')); band=r.get('energy'); f=number(r.get('flux'),0)
-        if not t or t<=now-DAY or t.second or t.microsecond or not sat or not isinstance(band,str) or band not in bands: continue
+        if not t or t<=now-window or t.second or t.microsecond or not sat or not isinstance(band,str) or band not in bands: continue
         flags=[r[k] for k in ('electron_contaminaton','electron_contamination') if k in r]
         if not f or not flags or any(flag is not False for flag in flags): f=None
         bucket=grouped[t,sat]; key=bands[band]; bucket[key]=f if bucket.get(key,f)==f else None

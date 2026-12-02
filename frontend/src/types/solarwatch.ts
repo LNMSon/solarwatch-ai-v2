@@ -1,7 +1,13 @@
+export type Toggle = "yes" | "no";
 export type Health = "ok" | "stale" | "unavailable";
 export type Direction = "rising" | "falling" | "steady" | "unknown";
 export type Level = "Quiet" | "Unsettled" | "Active" | "Storm";
-export type Pending = "model_pending_sprint_2";
+export type ForecastStatus = "ok" | "abstained" | "unavailable";
+export type Risk = "Low" | "Elevated" | "High";
+export type Decision = "alert" | "no_alert";
+export type Mode = "prospective" | "backfill";
+export type Outcome = "pending" | "unscorable" | "hit" | "miss" | "false_alarm" | "correct_negative";
+export type Qualification = "qualified" | "evaluated_but_rejected" | "not_evaluated";
 export type Version = "2.0.0";
 
 export interface Observation {
@@ -108,9 +114,148 @@ export interface Brief {
   aurora: string;
 }
 
+export interface Driver {
+  feature: string;
+  value: number;
+}
+
 export interface Forecast {
-  status: Pending;
-  model_version: null;
+  status: ForecastStatus;
+  reason: string | null;
+  model_version: string | null;
+  issue_time: string | null;
+  issued_at: string | null;
+  latest_input: string | null;
+  input_fetched_at: string | null;
+  input_sha256: string | null;
+  source: string | null;
+  count_1h: number;
+  count_24h: number;
+  probability: number | null;
+  lower: number | null;
+  upper: number | null;
+  threshold: number | null;
+  classification: Decision | null;
+  risk: Risk | null;
+  drivers: Driver[];
+}
+
+export interface LedgerEntry {
+  mode: Mode;
+  forecast: Forecast;
+  outcome: Outcome;
+  reconciled_at: string | null;
+  evidence_sha256: string | null;
+}
+
+export interface Summary {
+  mode: Mode;
+  pending: number;
+  unscorable: number;
+  hits: number;
+  misses: number;
+  false_alarms: number;
+  correct_negatives: number;
+}
+
+export interface ForecastLedger {
+  generated_at_utc: string;
+  entries: LedgerEntry[];
+  summaries: Summary[];
+}
+
+export interface EvidenceFile {
+  file: string;
+  sha256: string;
+}
+
+export interface Score {
+  model: string;
+  subset: string;
+  issued: number;
+  n: number;
+  positive: number;
+  brier: number;
+  bss_climatology: number | null;
+  bss_persistence: number | null;
+  pr_auc: number | null;
+  roc_auc: number | null;
+  ece: number;
+  bias: number;
+  precision: number | null;
+  recall: number | null;
+  f1: number | null;
+  tp: number;
+  tn: number;
+  fp: number;
+  fn: number;
+}
+
+export interface Interval {
+  model: string;
+  metric: string;
+  low: number | null;
+  high: number | null;
+}
+
+export interface Reliability {
+  model: string;
+  lower: number;
+  n: number;
+  predicted: number | null;
+  observed: number | null;
+}
+
+export interface Stress {
+  model: string;
+  subset: string;
+  a_scale: number;
+  b_scale: number;
+  dropout: Toggle;
+  issued: number;
+  input_eligible: number;
+  scored: number;
+  reference_issued: number;
+  brier_delta: number | null;
+  bias_delta: number | null;
+}
+
+export interface Partition {
+  name: string;
+  start: string;
+  end_exclusive: string;
+  scheduled: number;
+  past_eligible: number;
+  scored: number;
+  positive: number;
+  paired_scored: number;
+  scored_events: number;
+  scored_episodes: number;
+  catalog_events: number;
+}
+
+export interface ModelCard {
+  status: Qualification;
+  candidate: string | null;
+  active_version: string | null;
+  target: string;
+  coverage: string;
+  split_policy: string;
+  holdout_policy: string;
+  uncertainty: string;
+  limitations: string;
+  evidence: EvidenceFile[];
+  feature_count: number;
+  sequence_channels: string[];
+  splits: Partition[];
+  metrics: Score[];
+  intervals: Interval[];
+  reliability: Reliability[];
+  stress: Stress[];
+  importance: Driver[];
+  threshold: number | null;
+  runtime_bytes: number | null;
+  cpu_p95_ms: number | null;
 }
 
 export interface Snapshot {
@@ -132,4 +277,6 @@ export interface Buffer {
   generated_at_utc: string;
   source: string | null;
   samples: Pair[];
+  evidence_sha256: string | null;
 }
+

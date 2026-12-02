@@ -2,6 +2,8 @@ from datetime import timedelta
 from .config import LIMITS,clock,observation,stamp
 from .providers import pairs,trend,flare_class,buckets,wind,flares,regions,geomag
 
+from .ledger import blank
+
 def aggregate(feeds,now):
     now=now.replace(microsecond=0)  # Decisions use the exact published issue instant.
     sources={}
@@ -39,5 +41,5 @@ def aggregate(feeds,now):
     level='Storm' if storm else 'Active' if active else 'Quiet' if complete and kp<4 and latest['b']<1e-6 else 'Unsettled'
     headline={'Storm':'Planetary geomagnetic storm indicators are elevated.','Active':'Current instruments indicate elevated activity.','Quiet':'Current core instruments show low activity.','Unsettled':'Conditions are mixed or coverage is incomplete; quiet cannot be confirmed.'}[level]
     brief=dict(overall_status=level,headline=headline,radio='HF radio disruption is possible on the sunlit side.' if scales and scales['R'] else 'No current NOAA radio blackout indication.' if scales else 'Radio impact unknown: current NOAA scales unavailable.',gps='Disturbed conditions can reduce high-latitude positioning accuracy.' if storm else 'No site-specific GPS impact can be inferred.',aurora='The auroral oval may expand equatorward.' if storm else 'Visibility depends on magnetic latitude, darkness and sky conditions.')
-    snapshot=dict(schema_version='2.0.0',generated_at_utc=stamp(now),plain_english_brief=brief,sources=list(sources.values()),xray=xray,solar_wind=sw,geomagnetic=geo,active_regions=reg,recent_flares=f,suvi=[],forecast=dict(status='model_pending_sprint_2',model_version=None))
-    return snapshot,dict(schema_version='2.0.0',generated_at_utc=stamp(now),source=key,samples=rows)
+    snapshot=dict(schema_version='2.0.0',generated_at_utc=stamp(now),plain_english_brief=brief,sources=list(sources.values()),xray=xray,solar_wind=sw,geomagnetic=geo,active_regions=reg,recent_flares=f,suvi=[],forecast=blank())
+    return snapshot,dict(schema_version='2.0.0',generated_at_utc=stamp(now),source=key,samples=rows,evidence_sha256=None)

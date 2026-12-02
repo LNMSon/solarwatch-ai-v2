@@ -1,0 +1,102 @@
+{
+  "snapshot_generated": "2026-12-02T09:59:18Z",
+  "forecast": {
+    "status": "ok",
+    "reason": null,
+    "model_version": "solarwatch-v2.0-op",
+    "issue_time": "2026-12-02T10:00:00Z",
+    "issued_at": "2026-12-02T10:00:01Z",
+    "latest_input": "2026-12-02T09:55:00Z",
+    "input_fetched_at": "2026-12-02T09:59:16Z",
+    "input_sha256": "789a8d7c4305da7d56f2b8e0c3dc6b541c931e17e069c049b67d1b75af7297f1",
+    "source": "xray_7d",
+    "count_1h": 56,
+    "count_24h": 1435,
+    "probability": 0.06496633398659798,
+    "lower": 0.06358401067635137,
+    "upper": 0.06770173317116716,
+    "threshold": 0.3004183696846385,
+    "classification": "no_alert",
+    "risk": "Low",
+    "drivers": [
+      {
+        "feature": "mean_360m",
+        "value": -6.085817204302654
+      },
+      {
+        "feature": "mean_720m",
+        "value": -6.1467474904432855
+      },
+      {
+        "feature": "max_180m",
+        "value": -5.584948835963186
+      }
+    ]
+  },
+  "ledger_summaries": [
+    {
+      "pending": 1,
+      "unscorable": 0,
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "mode": "prospective"
+    },
+    {
+      "pending": 17,
+      "unscorable": 0,
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 133,
+      "mode": "backfill"
+    }
+  ],
+  "backfill_example": {
+    "mode": "backfill",
+    "forecast": {
+      "status": "ok",
+      "reason": null,
+      "model_version": "solarwatch-v2.0-op",
+      "issue_time": "2026-11-26T03:00:00Z",
+      "issued_at": "2026-12-02T09:45:18Z",
+      "latest_input": "2026-11-26T02:59:00Z",
+      "input_fetched_at": "2026-12-02T09:45:16Z",
+      "input_sha256": "1dfa147da8ff90e7d8fcd3d4bb4984ef0774cc64df0fdff2d1db7f2e3e1387b0",
+      "source": "xray_7d",
+      "count_1h": 60,
+      "count_24h": 1034,
+      "probability": 0.025970058320987352,
+      "lower": 0.02409883949398781,
+      "upper": 0.029003156858120622,
+      "threshold": 0.3004183696846385,
+      "classification": "no_alert",
+      "risk": "Low",
+      "drivers": [
+        {
+          "feature": "mean_360m",
+          "value": -6.744694119648212
+        },
+        {
+          "feature": "mean_720m",
+          "value": -6.7463763460300346
+        },
+        {
+          "feature": "max_180m",
+          "value": -6.2738363746469155
+        }
+      ]
+    },
+    "outcome": "correct_negative",
+    "reconciled_at": "2026-12-02T09:45:20Z",
+    "evidence_sha256": "8e3ca24f596170dd5c8e67fc54edcd754c9db25dbab95e65e981a7513e09d670"
+  },
+  "fallback_sha256": {
+    "snapshot.json": "063ef4438092dd4d2d3bc14b878d61ce48b8c4caaa534710de17665a78c86cc0",
+    "xrays_1m_24h.json": "789a8d7c4305da7d56f2b8e0c3dc6b541c931e17e069c049b67d1b75af7297f1",
+    "forecast-ledger.json": "d39d79b49f3e7da43e70a50f783a530ba0fffdb216db9d0e80434b82ad43e41f",
+    "model_card.json": "3758795d73732c103dab51a619b1016a05f3b2f68b545e6a6f0ecfcd1e106eef"
+  },
+  "prospective_skill": "unmeasured: one genuine issue, outcome pending"
+}

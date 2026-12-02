@@ -18,8 +18,24 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: python -m pip install -r requirements-ci.txt
+      - name: Read prior ledger (missing branch is valid; transport failures are not)
+        run: |
+          mkdir -p data/live
+          set +e
+          git ls-remote --exit-code origin refs/heads/live-data > /tmp/live-ref
+          status=$?
+          set -e
+          if [ "$status" = 0 ]; then
+            git fetch --no-tags origin refs/heads/live-data
+            test "$(git rev-parse FETCH_HEAD)" = "$(cut -f1 /tmp/live-ref)"
+            git ls-tree FETCH_HEAD -- forecast-ledger.json > /tmp/ledger-ref
+            if test -s /tmp/ledger-ref; then
+              grep -Eq '^100644 blob ' /tmp/ledger-ref
+              git show FETCH_HEAD:forecast-ledger.json > data/live/forecast-ledger.json
+            fi
+          else test "$status" = 2; fi
       - run: python -m pipeline.ingest --out data/live
-      # Sprint 2 inference belongs here only after model qualification.
+      - run: python -m pipeline.infer_and_verify --live-dir data/live
       - uses: actions/upload-artifact@v4
         with: {name: observations, path: data/live/, retention-days: 1}
   publish:

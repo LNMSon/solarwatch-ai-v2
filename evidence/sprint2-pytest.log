@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-9.1.1, pluggy-1.7.0
+rootdir: /home/sonlele/Projects/vgu/intro/1/solarwatch-v2
+configfile: pytest.ini
+plugins: anyio-4.15.1, platformdirs-4.13.4
+collected 40 items
+
+pipeline/tests/test_contract.py ..                                       [  5%]
+pipeline/tests/test_forecasting.py ..........                            [ 30%]
+pipeline/tests/test_ingest.py .......................                    [ 87%]
+pipeline/tests/test_issuance.py ....                                     [ 97%]
+pipeline/tests/test_publication.py .                                     [100%]
+
+============================== 40 passed in 1.09s ==============================

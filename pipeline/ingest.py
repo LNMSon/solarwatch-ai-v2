@@ -14,12 +14,21 @@ from .suvi_images import image
 
 def encoded(value): return (json.dumps(value,separators=(',',':'),allow_nan=False,ensure_ascii=False)+'\n').encode()
 
+def context(feeds,issued):
+    from .providers import pairs, DAY
+    from .config import stamp
+    r=feeds['xray_7d']
+    return dict(generated_at_utc=stamp(issued),url=r.url,http=r.http,fetched_at=stamp(r.at),samples=pairs(r.data,r.at,window=7*DAY))
+
 def run(out):
     with ThreadPoolExecutor(max_workers=6) as pool:
         feeds=dict(zip(PATHS,pool.map(fetch,[BASE+p for p in PATHS.values()])))
         images=list(pool.map(lambda w:image(w,feeds[f'index_{w}']),(195,131,304)))
     issued=datetime.now(UTC).replace(microsecond=0)
     snapshot,buffer=aggregate(feeds,issued); files={}
+    import hashlib
+    files['verification-context.json']=encoded(context(feeds,issued))
+    buffer['evidence_sha256']=hashlib.sha256(files['verification-context.json']).hexdigest()
     for item,index,blob in images:
         for src in (index,item['observation']):
             src['status']=issue_status(clock(src['observed_at_utc'],issued),issued,30)

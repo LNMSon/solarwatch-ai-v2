@@ -1,0 +1,36 @@
+tsc --noEmit: PASS
+
+> geometry
+> node tests/geometry.test.ts
+
+┌─────────┬───────────┬────────────────────┬──────────────────────┬──────────────────────┐
+│ (index) │ name      │ bearingArcsec      │ distancePct          │ sunlightPct          │
+├─────────┼───────────┼────────────────────┼──────────────────────┼──────────────────────┤
+│ 0       │ 'Mercury' │ 27.623679169801107 │ 0.003595192793603985 │ 0.016724764802011904 │
+│ 1       │ 'Venus'   │ 23.26022607558116  │ 0.005733987343625735 │ 0.017319487233602437 │
+│ 2       │ 'Earth'   │ 27.46644079024918  │ 0.00803804841376099  │ 0                    │
+│ 3       │ 'Mars'    │ 68.31662234958458  │ 0.017034067262433616 │ 0.04283726263422105  │
+│ 4       │ 'Jupiter' │ 156.29058209515279 │ 0.055815994215391296 │ 0.12774028036817153  │
+│ 5       │ 'Saturn'  │ 266.6334309249123  │ 0.060443325427295136 │ 0.12487196689292546  │
+│ 6       │ 'Uranus'  │ 36.20789667911595  │ 0.03931898283926483  │ 0.09050759607827086  │
+│ 7       │ 'Neptune' │ 34.273737745979815 │ 0.016340313443286014 │ 0.04024749951876405  │
+└─────────┴───────────┴────────────────────┴──────────────────────┴──────────────────────┘
+PASS 8 preserved Horizons and 1461 × 8 daily DE405 vectors; closest sampled Mercury: {
+  day: '2028-10-14',
+  r: 0.3075029187531028,
+  estimated: 0.3074995442992847
+}
+
+> build
+> vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 17 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.37 kB │ gzip:  0.27 kB
+dist/assets/index-BFTGVIW0.css    5.01 kB │ gzip:  1.75 kB
+dist/assets/index-Bh6rcxdp.js   228.62 kB │ gzip: 72.16 kB
+
+✓ built in 89ms
