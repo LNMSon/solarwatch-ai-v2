@@ -1,0 +1,9 @@
+# Tested in active local CUDA 13.0 Conda environment. Provision CUDA torch separately
+# from its matching official wheel channel; never substitute CPU for this experiment.
+-r ../requirements-ci.txt
+torch==2.16.0.dev20261017+cu130
+lightgbm==4.7.0
+scikit-learn==1.9.1
+h5py==3.16.0
+scipy==1.18.1
+onnx==1.23.2

@@ -1,0 +1,167 @@
+{
+  "candidate": "blend75",
+  "models": {
+    "tree": {
+      "weight": 0.0,
+      "calibration": [
+        -0.40450726629221034,
+        0.9849409552387348
+      ],
+      "brier": 0.09547850651629206,
+      "bias": -1.3816432787577099e-05,
+      "threshold": 0.28618397703086695
+    },
+    "tcn": {
+      "weight": 1.0,
+      "calibration": [
+        -0.4393739424309432,
+        0.8754189313248407
+      ],
+      "brier": 0.09430989851806808,
+      "bias": 2.602615185043976e-05,
+      "threshold": 0.253856099919809
+    },
+    "blend25": {
+      "weight": 0.25,
+      "calibration": [
+        -0.38349033653214026,
+        0.9811838869295738
+      ],
+      "brier": 0.09469638607525435,
+      "bias": -5.89903669568257e-06,
+      "threshold": 0.2744499048808135
+    },
+    "blend50": {
+      "weight": 0.5,
+      "calibration": [
+        -0.3818001114361709,
+        0.9619989312092557
+      ],
+      "brier": 0.09424965814025923,
+      "bias": -4.4944971584868876e-05,
+      "threshold": 0.27937708414970835
+    },
+    "blend75": {
+      "weight": 0.75,
+      "calibration": [
+        -0.3992440910081189,
+        0.9271420634521879
+      ],
+      "brier": 0.0941310758962669,
+      "bias": -1.160844024700116e-06,
+      "threshold": 0.3004183696846385
+    }
+  },
+  "features": [
+    "mean_15m",
+    "max_15m",
+    "min_15m",
+    "std_15m",
+    "p90_15m",
+    "p20_elevation_15m",
+    "slope_15m",
+    "curvature_15m",
+    "mean_60m",
+    "max_60m",
+    "min_60m",
+    "std_60m",
+    "p90_60m",
+    "p20_elevation_60m",
+    "slope_60m",
+    "curvature_60m",
+    "mean_180m",
+    "max_180m",
+    "min_180m",
+    "std_180m",
+    "p90_180m",
+    "p20_elevation_180m",
+    "slope_180m",
+    "curvature_180m",
+    "mean_360m",
+    "max_360m",
+    "min_360m",
+    "std_360m",
+    "p90_360m",
+    "p20_elevation_360m",
+    "slope_360m",
+    "curvature_360m",
+    "mean_720m",
+    "max_720m",
+    "min_720m",
+    "std_720m",
+    "p90_720m",
+    "p20_elevation_720m",
+    "slope_720m",
+    "curvature_720m",
+    "mean_1440m",
+    "max_1440m",
+    "min_1440m",
+    "std_1440m",
+    "p90_1440m",
+    "p20_elevation_1440m",
+    "slope_1440m",
+    "curvature_1440m",
+    "duration_C1_360m",
+    "missing_C1_360m",
+    "duration_C5_360m",
+    "missing_C5_360m",
+    "duration_M1_360m",
+    "missing_M1_360m",
+    "duration_C1_1440m",
+    "missing_C1_1440m",
+    "duration_C5_1440m",
+    "missing_C5_1440m",
+    "duration_M1_1440m",
+    "missing_M1_1440m",
+    "peak_C5",
+    "since_peak_minutes_C5",
+    "peak_M1",
+    "since_peak_minutes_M1",
+    "peak_decay_24h",
+    "coverage_1h",
+    "coverage_24h"
+  ],
+  "channels": [
+    "mean_log_b",
+    "background_relative",
+    "adjacent_difference",
+    "max_log_b",
+    "coverage"
+  ],
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "baseline_prevalence": 0.2961979857912405,
+  "persistence_rates": [
+    0.26076783083456107,
+    0.6177394034536892
+  ],
+  "thresholds": {
+    "climatology": 0.2961979857912405,
+    "persistence": 0.6177394034536892,
+    "v1_refit": 0.2316054380590373,
+    "v1_frozen": 0.270334621047337
+  },
+  "cuda": "NVIDIA GeForce RTX 5060 Ti",
+  "amp": "bfloat16",
+  "torch": "2.16.0.dev20261017+cu130",
+  "elapsed_seconds": 20.44584812701214,
+  "seed_seconds": [
+    15.151094183092937,
+    2.13498480792623,
+    2.156486200983636
+  ],
+  "peak_cuda_bytes": 178417152,
+  "tree_iterations": 101,
+  "dataset_sha256": "71518f4039a03d134210ef8e3ad0c21bd56a89753253f5051b1f7bfdad84dfc7",
+  "artifacts": {
+    "net-17.pt": "b0b7029ca70d860b51e170c6ad0a847e731b2d76089aa4075ccff2de74059352",
+    "net-29.pt": "4872b7270ddfdf6b8a9975c6d4dfa1c0653c6fd58eb595969c4f43463459f827",
+    "net-43.pt": "bad02976adc469ea170b8bdc6dbe74bdee7b6fd14945fa053bd351a6cf1dbd4e",
+    "tree.txt": "e7db0da43dc0a7c79c62f441b62ab05be06b8f51d1fd5c9db05a4ec0228aa49d",
+    "v1.pkl": "7a369fe98c9fae5cf08d4b35edbb7f6541ecffd9401a6fbd9c66ad854f9ce489",
+    "scale.npz": "4d371a7394bc0b4526fdf0589d48441bd4f597d3d4c171db488f70db428f04cb"
+  }
+}

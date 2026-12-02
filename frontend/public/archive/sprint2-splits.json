@@ -1,0 +1,199 @@
+{
+  "manifest_sha256": "e7fb93ee4832889d273bdd9d8d3ac24d569d5bfc500ce2f5c00d2bf9c361cbad",
+  "splits": [
+    {
+      "split": 0,
+      "start": "2024-01-01",
+      "end_exclusive": "2025-11-01",
+      "scheduled": 16050,
+      "past_eligible": 15488,
+      "scored": 12809,
+      "positive": 3794,
+      "paired_scored": 12679,
+      "scored_events": 1114,
+      "scored_episodes": 135,
+      "catalog_events": 1216
+    },
+    {
+      "split": 1,
+      "start": "2025-11-01",
+      "end_exclusive": "2026-04-01",
+      "scheduled": 3546,
+      "past_eligible": 3409,
+      "scored": 2918,
+      "positive": 398,
+      "paired_scored": 2911,
+      "scored_events": 126,
+      "scored_episodes": 31,
+      "catalog_events": 134
+    },
+    {
+      "split": 2,
+      "start": "2026-04-01",
+      "end_exclusive": "2026-11-01",
+      "scheduled": 5058,
+      "past_eligible": 4839,
+      "paired_scored": 4182,
+      "scored": 4199,
+      "positive": 487,
+      "scored_events": 127,
+      "scored_episodes": 28,
+      "catalog_events": 132
+    }
+  ],
+  "errors": {
+    "catalog": 13
+  },
+  "spacecraft_days": {
+    "16": 462,
+    "19": 573
+  },
+  "switches": [
+    [
+      "2024-01-01",
+      16
+    ],
+    [
+      "2025-04-07",
+      19
+    ]
+  ],
+  "monthly": {
+    "2024-01": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2024-02": {
+      "catalog": 29,
+      "flux": 29
+    },
+    "2024-03": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2024-04": {
+      "catalog": 30,
+      "flux": 30
+    },
+    "2024-05": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2024-06": {
+      "catalog": 30,
+      "flux": 30
+    },
+    "2024-07": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2024-08": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2024-09": {
+      "catalog": 29,
+      "flux": 30
+    },
+    "2024-10": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2024-11": {
+      "catalog": 30,
+      "flux": 30
+    },
+    "2024-12": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2025-01": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2025-02": {
+      "catalog": 28,
+      "flux": 28
+    },
+    "2025-03": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2025-04": {
+      "catalog": 29,
+      "flux": 30
+    },
+    "2025-05": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2025-06": {
+      "catalog": 30,
+      "flux": 30
+    },
+    "2025-07": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2025-08": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2025-09": {
+      "catalog": 30,
+      "flux": 30
+    },
+    "2025-10": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2025-11": {
+      "catalog": 30,
+      "flux": 30
+    },
+    "2025-12": {
+      "catalog": 26,
+      "flux": 31
+    },
+    "2026-01": {
+      "catalog": 30,
+      "flux": 31
+    },
+    "2026-02": {
+      "catalog": 27,
+      "flux": 28
+    },
+    "2026-03": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2026-04": {
+      "catalog": 29,
+      "flux": 30
+    },
+    "2026-05": {
+      "catalog": 30,
+      "flux": 31
+    },
+    "2026-06": {
+      "catalog": 30,
+      "flux": 30
+    },
+    "2026-07": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2026-08": {
+      "catalog": 31,
+      "flux": 31
+    },
+    "2026-09": {
+      "catalog": 30,
+      "flux": 30
+    },
+    "2026-10": {
+      "catalog": 29,
+      "flux": 31
+    }
+  }
+}

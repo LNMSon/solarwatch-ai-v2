@@ -1,0 +1,19 @@
+{
+  "verified_input_receipts": 2070,
+  "feature_count": 67,
+  "split_embargo_minutes": 2880,
+  "scores": {
+    "native": {
+      "n": 4199,
+      "cpu_brier": 0.08072453303962729,
+      "cpu_bias": -0.03177724487685505,
+      "card_brier": 0.0807245331106903
+    },
+    "matched": {
+      "n": 4182,
+      "cpu_brier": 0.08102346239700715,
+      "cpu_bias": -0.032129294030049424,
+      "card_brier": 0.0810234624677778
+    }
+  }
+}

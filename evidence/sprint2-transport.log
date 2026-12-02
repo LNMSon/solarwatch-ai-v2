@@ -1,0 +1,2 @@
+{"start": "2026-10-01", "end": "2026-10-02", "days": 2, "qualified": 4, "downloaded_bytes": 585658, "errors": [], "directory_failure_count": 1, "directory_examples": [["https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes16/l2/data/xrsf-l2-avg1m_science/2026/10/", "404 Client Error: Not Found for url: https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes16/l2/data/xrsf-l2-avg1m_science/2026/10/"]]}
+wall_seconds 3.5754080610349774

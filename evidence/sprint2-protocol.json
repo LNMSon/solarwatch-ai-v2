@@ -1,0 +1,12 @@
+{
+  "locked_before_training": true,
+  "start": "2024-01-01", "end_exclusive": "2026-11-01",
+  "train_end_exclusive": "2025-11-01", "validation_end_exclusive": "2026-04-01",
+  "boundary_rules": "Entire [t-24h,t+6h] must fit one partition; 48h additional embargo at start of validation and test. Purge issue targets containing onsets whose global 24h-inactivity episode spans partition boundaries.",
+  "observability": "All 361 minute B values [t,t+6h] valid, validated edited report for every touched UTC date. Unknown not negative. Target is report onset in (t,t+6h].",
+  "coverage": [48, 1008], "calibration": "Platt fit on validation logits; F1 cutoff selected on validation, higher threshold breaks ties.",
+  "candidates": "regularized early-stop LightGBM, three-seed TCN and convex blend (weights 0.25,0.5,0.75); minimum native validation Brier among abs(bias)<=0.05; use simpler model in exact tie",
+  "holdout_gate": "Candidate Brier strictly below climatology, fitted persistence, exact refit v1 and frozen v1 on matched observable rows; abs(mean p - mean y)<=0.05 on native and matched rows; paired 95% seven-day block-bootstrap delta upper bound below zero for each comparison required for promotion. No retuning after unlock.",
+  "bootstrap": "paired nonoverlapping UTC seven-day blocks, 1000 replicates with replacement, seed 4201",
+  "uncertainty": "TCN spread from three independently seeded fits; no claim of predictive coverage. Single deterministic tree model has no ensemble interval."
+}
