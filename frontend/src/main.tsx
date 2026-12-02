@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Archive, Link, RefreshCw } from "lucide-react";
 import { loadBulletin, parseRoute, routeQuery } from "./lib/workspace";
 import type { Bulletin, Route } from "./lib/workspace";
@@ -30,6 +30,19 @@ function App() {
       null,
     ),
     shareSeq = useRef(0);
+  const mast = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const header = mast.current!;
+    const root = document.documentElement.style;
+    const measure = () => root.setProperty("--mast-height", `${header.getBoundingClientRect().height}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header, { box: "border-box" });
+    return () => {
+      observer.disconnect();
+      root.removeProperty("--mast-height");
+    };
+  }, [data, share]);
   useEffect(() => {
     function restore() {
       const r = parseRoute(location.search);
@@ -49,9 +62,13 @@ function App() {
       route.view === "forecast" &&
       ["#track-record", "#recorded-cases"].includes(hash)
     ) {
-      const target = document.getElementById(hash.slice(1));
-      target?.focus({ preventScroll: true });
-      target?.scrollIntoView({ block: "start" });
+      // Let native history restore its scroll position before aligning the mounted heading.
+      const frame = requestAnimationFrame(() => {
+        const target = document.getElementById(hash.slice(1));
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: "start" });
+      });
+      return () => cancelAnimationFrame(frame);
     }
   }, [data, route.view, hash]);
   useEffect(() => {
@@ -119,7 +136,7 @@ function App() {
       <a className="skip" href="#content">
         Skip to content
       </a>
-      <header className="mast">
+      <header className="mast" ref={mast}>
         <div className="mast-inner">
           <span className="brand">
             <span className="brand-mark" aria-hidden="true">

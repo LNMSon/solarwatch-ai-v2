@@ -332,7 +332,6 @@ th {
     transition-duration: 0.01ms !important;
   }
 }
-:target,
-:focus {
-  scroll-margin-top: 10rem;
+html {
+  scroll-padding-top: calc(var(--mast-height, 0px) + 8px);
 }

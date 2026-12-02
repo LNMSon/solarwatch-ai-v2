@@ -222,9 +222,6 @@
   color: #88d8e8;
   text-decoration: underline;
 }
-.fc-archive h2 {
-  scroll-margin-top: 5rem;
-}
 @media (max-width: 760px) {
   .fc-summaries,
   .fc-case-layout {
