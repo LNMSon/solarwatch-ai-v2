@@ -26,7 +26,8 @@ def pairs(raw,now):
     for r in records(raw):
         t=clock(r.get('time_tag'),now); sat=integer(r.get('satellite')); band=r.get('energy'); f=number(r.get('flux'),0)
         if not t or t<=now-DAY or t.second or t.microsecond or not sat or not isinstance(band,str) or band not in bands: continue
-        if not f or r.get('electron_contaminaton',r.get('electron_contamination')) is not False: f=None
+        flags=[r[k] for k in ('electron_contaminaton','electron_contamination') if k in r]
+        if not f or not flags or any(flag is not False for flag in flags): f=None
         bucket=grouped[t,sat]; key=bands[band]; bucket[key]=f if bucket.get(key,f)==f else None
     by_time=defaultdict(list)
     for (t,sat),b in grouped.items():
@@ -53,11 +54,11 @@ def flare_class(flux):
     for code,bound in [('X',1e-4),('M',1e-5),('C',1e-6),('B',1e-7),('A',1e-8)]:
         if flux>=bound or code=='A': return f'{code}{flux/bound:.1f}'
 
-def wind(raw,now,magnetic):
+def wind(raw,now,magnetic,*,fetched):
     fields=[('bt','Bt','nT',0),('bz_gsm','Bz GSM','nT',-math.inf)] if magnetic else [('proton_speed','Speed','km/s',0),('proton_density','Density','p/cm³',0),('proton_temperature','Temperature','K',0)]
     series=[{} for _ in fields]
     for r in records(raw):
-        t=clock(r.get('time_tag'),now); src=text(r.get('source'))
+        t=clock(r.get('time_tag'),fetched); src=text(r.get('source'))
         if not t or not now-DAY<t or not src or r.get('active') is not True or r.get('overall_quality')!=0: continue
         for rows,(key,name,unit,lo) in zip(series,fields):
             n=number(r.get(key),lo)
@@ -69,10 +70,10 @@ def wind(raw,now,magnetic):
         result.append(dict(name=name,unit=unit,latest=rows[-1] if rows else None,min_24h=min(vals,default=None),max_24h=max(vals,default=None),trace_15m=buckets(rows,15)))
     return result
 
-def flares(raw,now):
+def flares(raw,now,*,fetched):
     out=[]
     for r in records(raw):
-        b=clock(r.get('begin_time'),now); m=clock(r.get('max_time'),now); e=clock(r.get('end_time'),now)
+        b=clock(r.get('begin_time'),fetched); m=clock(r.get('max_time'),fetched); e=clock(r.get('end_time'),fetched)
         if not b or b<now-timedelta(days=7) or (m and m<b) or (e and e<(m or b)): continue
         cls=text(r.get('max_class')); cls=cls if cls and re.fullmatch(r'[ABCMX]\d+(?:\.\d+)?',cls) else None
         out.append(dict(begin=stamp(b),max=stamp(m) if m else None,end=stamp(e) if e else None,max_class=cls,satellite=integer(r.get('satellite')),region=integer(r.get('region'))))

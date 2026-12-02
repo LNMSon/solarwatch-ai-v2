@@ -7,8 +7,9 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from .aggregate import aggregate
-from .config import BASE,PATHS,fetch
+from .config import BASE,PATHS,fetch,clock,issue_status
 from .schemas import validate
+from .consistency import validate_xrs
 from .suvi_images import image
 
 def encoded(value): return (json.dumps(value,separators=(',',':'),allow_nan=False,ensure_ascii=False)+'\n').encode()
@@ -17,11 +18,15 @@ def run(out):
     with ThreadPoolExecutor(max_workers=6) as pool:
         feeds=dict(zip(PATHS,pool.map(fetch,[BASE+p for p in PATHS.values()])))
         images=list(pool.map(lambda w:image(w,feeds[f'index_{w}']),(195,131,304)))
-    snapshot,buffer=aggregate(feeds,datetime.now(UTC)); files={}
+    issued=datetime.now(UTC).replace(microsecond=0)
+    snapshot,buffer=aggregate(feeds,issued); files={}
     for item,index,blob in images:
+        for src in (index,item['observation']):
+            src['status']=issue_status(clock(src['observed_at_utc'],issued),issued,30)
         snapshot['sources'].extend([index,item['observation']]); snapshot['suvi'].append(item)
         if blob: files[item['path']]=blob
     validate('Snapshot',snapshot); validate('Buffer',buffer)
+    validate_xrs(snapshot,buffer)
     files['xrays_1m_24h.json']=encoded(buffer); files['snapshot.json']=encoded(snapshot)
     if len(files['snapshot.json'])>=200000: raise ValueError('snapshot exceeds byte budget')
     out.mkdir(parents=True,exist_ok=True)

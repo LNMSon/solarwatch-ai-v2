@@ -1,0 +1,7 @@
+Generated: 2026-12-02 08:56:08+00:00 brief: Unsettled class: C1.4 trend: {'direction': 'unknown', 'sample_count': 9, 'delta_log10': None, 'slope_log10_per_min': None} pairs: 130 selected: xray_7d
+images/suvi-131.webp 32378 32.378 kB 838331114fa3fa2f3e73d604d9fd1825549a85968b2aa1919ec3936e87b4d89e
+images/suvi-195.webp 24612 24.612 kB f1ff545bf3b3daf13f9d2e5c0f5c510c09e880f47f603146c525e37394f4680b
+images/suvi-304.webp 47558 47.558 kB 95b82dc1a78e23cac421af40cae7789ee9ac29b0c3cf4377a3df82d34cb8647b
+snapshot.json 48447 48.447 kB 10398265f6f5e0a45d27e3e49cf16e433a750b570cbf35338278f742378a17eb
+xrays_1m_24h.json 12804 12.804 kB c7928afaf8bb0ebc4429e57cbc6c62a0b5c8674d4820c8cfc5f0b70f3e79e4ba
+Fallback snapshot and three WebPs byte-identical.

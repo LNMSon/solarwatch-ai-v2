@@ -7,6 +7,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from PIL import Image
 from pipeline.schemas import validate
+from pipeline.consistency import validate_xrs
 
 REF='refs/heads/live-data'
 
@@ -32,7 +33,7 @@ def publish(remote,out):
         for filename,kind in [('snapshot.json','Snapshot'),('xrays_1m_24h.json','Buffer')]:
             raw=(out/filename).read_bytes(); obj=json.loads(raw); validate(kind,obj)
             if kind=='Snapshot': snapshot=obj
-            elif obj['generated_at_utc']!=snapshot['generated_at_utc']: raise ValueError('buffer epoch mismatch')
+            else: validate_xrs(snapshot,obj)
             tree[filename]=('100644','blob',oid('hash-object','-w','--stdin',data=raw))
         for item in snapshot['suvi']:
             if item['path'] is None: continue

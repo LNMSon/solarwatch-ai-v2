@@ -21,11 +21,15 @@ def clock(v,now):
         return t if t<=now else None
     except (ValueError,OverflowError): return None
 
-def observation(key,url,t,fetched,limit,http):
+def issue_status(t,issued,limit):
+    if t is None or t>issued: return 'unavailable'
+    return 'ok' if (issued-t).total_seconds()<=60*limit else 'stale'
+
+def observation(key,url,t,fetched,limit,http,*,issued=None):
     age=(fetched-t).total_seconds()/60 if t is not None and fetched is not None else None
     return dict(source_name=key,source_url=url,observed_at_utc=stamp(t) if t else None,
                 fetched_at_utc=stamp(fetched) if fetched else None,http_status=http,
-                status='unavailable' if age is None or age<0 else 'ok' if age<=limit else 'stale',
+                status='unavailable' if age is None or age<0 else issue_status(t,issued or fetched,limit),
                 age_minutes=round(age,3) if age is not None and age>=0 else None)
 
 @dataclass

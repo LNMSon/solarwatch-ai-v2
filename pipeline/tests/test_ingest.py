@@ -65,3 +65,40 @@ def test_alias_needs_explicit_capture():
         assert item['observation']['source_url'].endswith('/195/latest.png')
         assert item['observation']['status']==('stale' if captured else 'unavailable')
         assert bool(blob)==captured
+
+@pytest.mark.parametrize('delay,expected',[(60,'Active'),(61,'Unsettled'),(120,'Unsettled')])
+def test_issue_boundary(delay,expected):
+    from pipeline.aggregate import aggregate
+    from pipeline.config import BASE,PATHS,Fetch
+    feeds={k:Fetch(BASE+p,NOW,503,None) for k,p in PATHS.items()}
+    feeds['xray_1d'].data=[row(9,A),row(9,B,flux=2e-5)]
+    feeds['xray_1d'].http=200
+    s,_=aggregate(feeds,NOW+timedelta(seconds=delay))
+    src=next(p for p in s['sources'] if p['source_name']=='xray_1d')
+    assert src['age_minutes']==9 and src['status']==('ok' if delay==60 else 'stale')
+    assert s['xray']['noaa_class']==('M2.0' if delay==60 else None)
+    assert s['plain_english_brief']['overall_status']==expected
+
+@pytest.mark.parametrize('flags,valid',[
+    ({},False),({'electron_contamination':False},True),
+    ({'electron_contaminaton':False,'electron_contamination':False},True),
+    ({'electron_contaminaton':False,'electron_contamination':True},False),
+    ({'electron_contaminaton':True,'electron_contamination':False},False),
+    ({'electron_contaminaton':False,'electron_contamination':0},False),
+    ({'electron_contaminaton':None},False),({'electron_contamination':'false'},False)])
+def test_flag_spellings(flags,valid):
+    a=row(1,A); del a['electron_contaminaton']; a.update(flags)
+    assert bool(pairs([a,row(1,B)],NOW)) is valid
+
+def test_kp_scales_expire_after_retrieval():
+    from pipeline.aggregate import aggregate
+    from pipeline.config import BASE,PATHS,Fetch
+    feeds={k:Fetch(BASE+p,NOW,503,None) for k,p in PATHS.items()}
+    feeds['kp'].data=[dict(time_tag=stamp(NOW-timedelta(minutes=389)),Kp=7,station_count=8)]
+    t=NOW-timedelta(minutes=29)
+    feeds['scales'].data={'0':dict(DateStamp=t.date().isoformat(),TimeStamp=t.time().isoformat(),**{k:{'Scale':3} for k in 'RSG'})}
+    for key in ('kp','scales'): feeds[key].http=200
+    s,_=aggregate(feeds,NOW+timedelta(minutes=2))
+    assert s['geomagnetic']['peak_24h']==7
+    assert all(s['geomagnetic'][k] is None for k in ('current','scales','auroral_latitude_note'))
+    assert s['plain_english_brief']['overall_status']=='Unsettled' and 'unknown' in s['plain_english_brief']['radio']
