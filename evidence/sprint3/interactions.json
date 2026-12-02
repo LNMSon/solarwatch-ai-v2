@@ -1,0 +1,57 @@
+{
+  "log": {
+    "globe": {
+      "drag": "Reset · 324°",
+      "touchScrollDelta": 93
+    },
+    "track-record": {
+      "y": 156.84375
+    },
+    "recorded-cases": {
+      "y": 480.5
+    },
+    "case0": "Hit · M1.7",
+    "case1": "Miss · M2.4",
+    "case2": "Correct negative",
+    "case3": "False alarm",
+    "case4": "Abstained",
+    "case5": "Unknown",
+    "mars": [
+      {
+        "text": "Mars",
+        "y": 317.015625,
+        "bottom": 353.015625,
+        "x": 280.546875,
+        "width": 78.0625,
+        "enabled": true
+      },
+      {
+        "text": "REFERENCE\nEarth\n1.00×\nEarth sunlight\n0.983 AU\nfrom the Sun",
+        "y": 423.015625,
+        "bottom": 609.234375,
+        "x": 14.390625,
+        "width": 175.609375,
+        "enabled": true
+      },
+      {
+        "text": "DESTINATION\nMars\n0.36×\nEarth sunlight\n1.646 AU\nfrom the Sun",
+        "y": 423.015625,
+        "bottom": 609.234375,
+        "x": 200,
+        "width": 175.609375,
+        "enabled": true
+      },
+      {
+        "text": "▶ Play",
+        "y": 751.84375,
+        "bottom": 787.84375,
+        "x": 31.390625,
+        "width": 78,
+        "enabled": true
+      }
+    ],
+    "reduced": "Static arrival sequence",
+    "share": "http://127.0.0.1:4178/?view=orbits&band=archive&planet=mars&date=2026-12-31&case=0"
+  },
+  "errors": []
+}

@@ -1,0 +1,8 @@
+[
+  "stale ledger withheld",
+  "unqualified ledger model withheld",
+  "Total failure -> retry returned dated fallback",
+  "Slow revealed outcome cannot replace later case",
+  "Malformed trace -> retry",
+  "Today clears playback; hashless load stays at top"
+]

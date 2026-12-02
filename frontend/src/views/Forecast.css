@@ -1,0 +1,250 @@
+.fc-view {
+  display: grid;
+  gap: 1.35rem;
+  min-width: 0;
+  color: #e4edf6;
+}
+.fc-view > *,
+.fc-view .panel {
+  min-width: 0;
+}
+.fc-view header > p {
+  max-width: 74ch;
+}
+.fc-view h1,
+.fc-view h2,
+.fc-view h3 {
+  margin: 0.4rem 0;
+}
+.fc-view p {
+  line-height: 1.5;
+}
+.fc-summaries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.fc-summary {
+  border-top: 2px solid #75dce4 !important;
+}
+.fc-backfill {
+  border-top-color: #d6a65f !important;
+}
+.fc-summary dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 0.55rem;
+  margin: 1.25rem 0 0.25rem;
+}
+.fc-summary dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: end;
+}
+.fc-summary dt,
+.fc-decision dt,
+.fc-chart figcaption span,
+.fc-pages span,
+.fc-view small {
+  color: #acbdcf;
+  font-size: 0.83rem;
+}
+.fc-summary dd,
+.fc-decision dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.fc-summary dd {
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #a6e6ed;
+}
+.fc-backfill dd {
+  color: #efc783;
+}
+.fc-issues .section-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.fc-filters,
+.fc-case-nav,
+.fc-pages,
+.fc-legend,
+.fc-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.fc-filters label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: #bac9da;
+}
+.fc-view select,
+.fc-view button {
+  color: #e1e9f2;
+  border: 1px solid #405169;
+  background: #111c2d;
+  border-radius: 0.4rem;
+  padding: 0.48rem 0.7rem;
+  min-height: 2.5rem;
+  font: inherit;
+}
+.fc-view button {
+  cursor: pointer;
+}
+.fc-view button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.fc-view button[aria-pressed="true"],
+.fc-reveal button {
+  border-color: #c69c5e;
+  color: #f8d99d;
+  background: #282116;
+}
+.fc-view :is(button, select, summary, a, [tabindex]):focus-visible {
+  outline: 2px solid #8ae2ec;
+  outline-offset: 3px;
+}
+.fc-scroll,
+.fc-samples {
+  max-width: 100%;
+  overflow: auto;
+}
+.fc-view table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.fc-issues table {
+  min-width: 48rem;
+}
+.fc-view th,
+.fc-view td {
+  vertical-align: top;
+  border-bottom: 1px solid #28354a;
+  padding: 0.7rem 0.5rem;
+}
+.fc-view thead th {
+  color: #b5c6d8;
+  font-weight: 500;
+}
+.fc-view tbody th {
+  font-weight: 500;
+}
+.fc-view small {
+  display: block;
+  font-size: 0.75rem;
+}
+.fc-pages {
+  margin-top: 0.85rem;
+  justify-content: flex-end;
+}
+.fc-pages span {
+  margin-right: auto;
+}
+.fc-case-nav {
+  margin: 1rem 0 1.25rem;
+}
+.fc-case-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(13rem, 1fr);
+  gap: 1rem;
+}
+.fc-chart,
+.fc-decision,
+.fc-reveal {
+  margin: 0;
+  min-width: 0;
+  padding: 1rem;
+  background: #09101d;
+  border: 1px solid #29374a;
+  border-radius: 0.6rem;
+}
+.fc-chart svg {
+  display: block;
+  width: 100%;
+  margin: 0.8rem 0 0.4rem;
+}
+.fc-chart text {
+  fill: #b5c6d8;
+  font: 12px monospace;
+}
+.fc-chart figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.fc-legend {
+  color: #78dce6;
+  font-size: 0.8rem;
+}
+.fc-legend span + span {
+  color: #f0ba67;
+}
+.fc-chart details {
+  margin-top: 0.8rem;
+  font-size: 0.83rem;
+}
+.fc-chart summary {
+  cursor: pointer;
+}
+.fc-samples {
+  max-height: 14rem;
+}
+.fc-decision h3,
+.fc-reveal h3 {
+  font-size: 1.45rem;
+}
+.fc-decision dl {
+  margin: 1rem 0 0;
+}
+.fc-decision dd + dt {
+  margin-top: 0.5rem;
+}
+.fc-reveal {
+  margin-top: 1rem;
+}
+.fc-reveal button {
+  margin-top: 0.5rem;
+}
+.fc-sources a {
+  color: #88d8e8;
+  text-decoration: underline;
+}
+.fc-archive h2 {
+  scroll-margin-top: 5rem;
+}
+@media (max-width: 760px) {
+  .fc-summaries,
+  .fc-case-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .fc-filters,
+  .fc-case-nav {
+    gap: 0.35rem;
+  }
+  .fc-filters select {
+    max-width: 9rem;
+  }
+  .fc-chart,
+  .fc-decision,
+  .fc-reveal {
+    padding: 0.7rem;
+  }
+  .fc-summary dt {
+    font-size: 0.75rem;
+  }
+}

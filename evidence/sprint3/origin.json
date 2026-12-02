@@ -1,0 +1,46 @@
+{
+  "log": [
+    {
+      "mode": "valid",
+      "archive": 0,
+      "remoteImages": 1
+    },
+    {
+      "mode": "down",
+      "archive": 1,
+      "remoteImages": 1
+    },
+    {
+      "mode": "invalid",
+      "archive": 1,
+      "remoteImages": 1
+    },
+    {
+      "mode": "rejected",
+      "archive": 1,
+      "remoteImages": 1
+    },
+    {
+      "mode": "abstained",
+      "archive": 0,
+      "remoteImages": 1
+    },
+    {
+      "mode": "unavailable",
+      "archive": 0,
+      "remoteImages": 1
+    },
+    {
+      "mode": "valid",
+      "archive": 0,
+      "remoteImages": 1
+    },
+    {
+      "competingRefresh": "valid newer response retained"
+    },
+    {
+      "stale": "published observation clock retained"
+    }
+  ],
+  "errors": []
+}

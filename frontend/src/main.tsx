@@ -1,32 +1,238 @@
-import {createRoot} from 'react-dom/client';
-import {useEffect,useState} from 'react';
-import type {Snapshot} from './types/solarwatch';
-import {isSnapshot,bindsIssue} from './lib/snapshot';
-import './style.css';
-const fallback='/fallback-live/';
-type Bulletin={s:Snapshot; base:string; saved:boolean};
-function App(){
- const [bulletin,set]=useState<Bulletin|null>(null),[failed,fail]=useState(false);
- useEffect(()=>{const ctrl=new AbortController();(async()=>{
-   for(const [base,saved] of [[import.meta.env.VITE_LIVE_BASE_URL,false],[fallback,true]] as const){
-     if(!base)continue;
-     try{const prefix=String(base).replace(/\/?$/,'/');const r=await fetch(prefix+'snapshot.json',{signal:ctrl.signal,cache:'no-cache'});if(!r.ok)continue;
-       const s:unknown=await r.json();if(!isSnapshot(s))continue;
-       if(s.forecast.status==='ok'){
-         const [ledger,card]=await Promise.all(['forecast-ledger.json','model_card.json'].map(async name=>{const a=await fetch(prefix+name,{signal:ctrl.signal,cache:'no-cache'});return a.ok?a.json():null;}));
-         if(!bindsIssue(s,ledger,card))continue;
-       }
-       set({s,base:prefix,saved});return;}catch{if(ctrl.signal.aborted)return;}
-   }fail(true);
- })();return ()=>ctrl.abort();},[]);
- if(!bulletin)return <main><h1>SolarWatch</h1><p role="status">{failed?'Observation bulletin unavailable.':'Loading observations…'}</p></main>;
- const {s,base,saved}=bulletin,b=s.plain_english_brief;
- return <main><header><small>SPACE WEATHER / OBSERVATIONS</small><h1>SolarWatch</h1><p>{saved?'Saved observation bulletin — not live':'Published observation bulletin'} · <time>{s.generated_at_utc}</time></p></header>
- <section><h2>{b.overall_status} at issue time</h2><p>{b.headline}</p><p>Radio: {b.radio}</p><p>GPS: {b.gps}</p><p>Aurora: {b.aurora}</p></section>
- <section><h2>Solar instruments</h2><p>XRS-B class: {s.xray.noaa_class??'unknown'} · 15-minute trend: {s.xray.trend_15m.direction} ({s.xray.trend_15m.sample_count} samples).</p><p>Planetary Kp: {s.geomagnetic.current?.value??'unknown'} · at {s.geomagnetic.current?.at??'unknown'}</p>
- <div className="mt-4 grid gap-4 sm:grid-cols-3">{s.suvi.map(i=><figure key={i.wavelength}>{i.path?<img src={base+i.path} width="768" height="768" alt={`Solar ultraviolet composite at ${i.wavelength} angstroms`}/>:<p>Image unavailable</p>}<figcaption>{i.wavelength} Å · {i.observation.status} at issue<br/>{i.observation.observed_at_utc??'Unknown capture'}</figcaption></figure>)}</div></section>
- {s.forecast.status==='ok' && <section aria-label="Issued forecast details"><h2>Issuance record</h2><p>Issued {s.forecast.issued_at} · latest input {s.forecast.latest_input} · receipt {s.forecast.input_fetched_at}.</p><p>Seed-model range {s.forecast.lower?.toFixed(3)}–{s.forecast.upper?.toFixed(3)}; threshold {s.forecast.threshold?.toFixed(3)} ({s.forecast.classification}). This spread is not a confidence interval.</p><ul>{s.forecast.drivers.map(d=><li key={d.feature}>{d.feature}: {d.value.toPrecision(4)}</li>)}</ul></section>}
- <section><h2>Six-hour M1+ forecast</h2><p>{s.forecast.status==='ok' && s.forecast.probability!==null?`${s.forecast.risk} · ${(s.forecast.probability*100).toFixed(1)}% at ${s.forecast.issue_time}`:`${s.forecast.status}: ${s.forecast.reason}`}</p><p>Valid XRS-B minutes: {s.forecast.count_1h}/60 and {s.forecast.count_24h}/1440. <a href="/archive/model_card.json">Model evaluation</a></p></section>
- <section><h2>Source clocks</h2><div className="overflow-x-auto"><table><thead><tr><th>Endpoint</th><th>At issue</th><th>Observation (UTC)</th></tr></thead><tbody>{s.sources.map(p=><tr key={p.source_name}><td><a href={p.source_url}>{p.source_name}</a></td><td>{p.status}</td><td>{p.observed_at_utc??'Unknown'}</td></tr>)}</tbody></table></div></section><footer className="mt-4"><small>NOAA Space Weather Prediction Center · Retrospective model skill is not prospective verification.</small></footer></main>
+import { createRoot } from "react-dom/client";
+import { useEffect, useRef, useState } from "react";
+import { Archive, Link, RefreshCw } from "lucide-react";
+import { loadBulletin, parseRoute, routeQuery } from "./lib/workspace";
+import type { Bulletin, Route } from "./lib/workspace";
+import Live from "./views/Live";
+import Forecast from "./views/Forecast";
+import Orbits from "./views/Orbits";
+import Science from "./views/Science";
+import "./style.css";
+const tabs = [
+  ["live", "Live Observatory", "Live"],
+  ["forecast", "AI Forecast & Track Record", "Forecast"],
+  ["orbits", "Solar System & Light", "Orbits"],
+  ["science", "Model Card & Science", "Science"],
+] as const;
+const views = {
+  live: Live,
+  forecast: Forecast,
+  orbits: Orbits,
+  science: Science,
+};
+function App() {
+  const [route, setRoute] = useState(() => parseRoute(location.search)),
+    [data, setData] = useState<Bulletin | null>(null),
+    [failure, setFailure] = useState(false),
+    [generation, setGeneration] = useState(0),
+    [now, setNow] = useState(Date.now);
+  const [share, setShare] = useState<{ url: string; copied: boolean } | null>(
+      null,
+    ),
+    shareSeq = useRef(0);
+  useEffect(() => {
+    function restore() {
+      const r = parseRoute(location.search);
+      history.replaceState(null, "", "?" + routeQuery(r) + location.hash);
+      setRoute(r);
+      setShare(null);
+      shareSeq.current++;
+    }
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  const hash = location.hash;
+  useEffect(() => {
+    if (
+      data &&
+      route.view === "forecast" &&
+      ["#track-record", "#recorded-cases"].includes(hash)
+    ) {
+      const target = document.getElementById(hash.slice(1));
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "start" });
+    }
+  }, [data, route.view, hash]);
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 15000);
+    return () => window.clearInterval(t);
+  }, []);
+  useEffect(() => {
+    const c = new AbortController(),
+      timeout = window.setTimeout(() => c.abort(), 20000);
+    let active = true;
+    loadBulletin(import.meta.env.VITE_LIVE_DATA_BASE_URL, c.signal)
+      .then((d) => {
+        if (active) {
+          setNow(Date.now());
+          setData(d);
+        }
+      })
+      .catch(() => {
+        if (active) setFailure(true);
+      })
+      .finally(() => clearTimeout(timeout));
+    return () => {
+      active = false;
+      c.abort();
+      clearTimeout(timeout);
+    };
+  }, [generation]);
+  function refresh() {
+    setFailure(false);
+    setData(null);
+    setGeneration((v) => v + 1);
+  }
+  function update(patch: Partial<Route>, target?: string) {
+    const r = parseRoute(routeQuery({ ...route, ...patch }));
+    const changed = r.view !== route.view,
+      fragment = target ?? (changed ? "" : location.hash);
+    history[changed ? "pushState" : "replaceState"](
+      null,
+      "",
+      "?" + routeQuery(r) + fragment,
+    );
+    if (changed && !fragment) window.scrollTo(0, 0);
+    setRoute(r);
+    shareSeq.current++;
+    setShare(null);
+  }
+  async function copy() {
+    const url = location.href,
+      id = ++shareSeq.current;
+    try {
+      await navigator.clipboard.writeText(url);
+      if (id === shareSeq.current) setShare({ url, copied: true });
+    } catch {
+      if (id === shareSeq.current) setShare({ url, copied: false });
+    }
+  }
+  const View = views[route.view],
+    stale =
+      data &&
+      !data.saved &&
+      (now - Date.parse(data.snapshot.generated_at_utc) > 30 * 60000 ||
+        now < Date.parse(data.snapshot.generated_at_utc));
+  return (
+    <>
+      <a className="skip" href="#content">
+        Skip to content
+      </a>
+      <header className="mast">
+        <div className="mast-inner">
+          <span className="brand">
+            <span className="brand-mark" aria-hidden="true">
+              ◉
+            </span>{" "}
+            SolarWatch
+          </span>
+          <nav aria-label="Observatory views">
+            {tabs.map(([id, title, short]) => (
+              <a
+                key={id}
+                aria-current={route.view === id ? "page" : undefined}
+                aria-label={title}
+                href={"?" + routeQuery({ ...route, view: id })}
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    update({ view: id });
+                  }
+                }}
+              >
+                <span className="wide">{title}</span>
+                <span className="narrow">{short}</span>
+              </a>
+            ))}
+          </nav>
+          <div className="actions">
+            <button
+              type="button"
+              aria-label="Refresh observation bulletin"
+              title="Refresh observation bulletin"
+              onClick={refresh}
+            >
+              <RefreshCw size={17} />
+            </button>
+            <button
+              type="button"
+              aria-label="Share link"
+              title="Share link"
+              onClick={copy}
+            >
+              <Link size={17} />
+            </button>
+          </div>
+        </div>
+      {share && (
+        <div className="share-response" role="status">
+          {share.copied ? (
+            "Link copied."
+          ) : (
+            <label>
+              Copy this link{" "}
+              <input
+                readOnly
+                value={share.url}
+                onFocus={(e) => e.target.select()}
+                autoFocus
+              />
+            </label>
+          )}{" "}
+          <button onClick={() => setShare(null)}>Dismiss</button>
+        </div>
+      )}
+      {data && (data.saved || stale) && (
+        <aside className="archive-strip">
+          <Archive size={16} aria-hidden="true" />
+          <span>
+            <strong>
+              {data.saved
+                ? "Archived bulletin · not live"
+                : "Dated published bulletin · not current"}
+            </strong>{" "}
+            <time>
+              {data.snapshot.generated_at_utc
+                .replace("T", " ")
+                .replace("Z", " UTC")}
+            </time>
+            {data.notice && <span> · {data.notice}</span>}
+          </span>
+        </aside>
+      )}
+      </header>
+      <main
+        id="content"
+        tabIndex={-1}
+        onClick={(e) => {
+          const a = (e.target as Element).closest<HTMLAnchorElement>(
+            "a.live-link",
+          );
+          if (!a || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return;
+          e.preventDefault();
+          update(parseRoute(a.search), a.hash);
+        }}
+      >
+        {data ? (
+          <View data={data} route={route} now={now} update={update} />
+        ) : (
+          <section className="empty-state">
+            <h1>Solar observatory</h1>
+            <p role="status">
+              {failure
+                ? "Observation bulletin unavailable. No live or archived observations can be displayed."
+                : "Loading observation bulletin…"}
+            </p>
+            {failure && <button onClick={refresh}>Retry observations</button>}
+          </section>
+        )}
+      </main>
+      <footer className="site-foot">
+        SolarWatch{" "}
+        <span>NOAA observations · Research model · All times UTC</span>
+      </footer>
+    </>
+  );
 }
-createRoot(document.getElementById('root')!).render(<App/>);
+createRoot(document.getElementById("root")!).render(<App />);

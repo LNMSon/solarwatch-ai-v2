@@ -1,5 +1,5 @@
 import wire from '../types/wire.json' with {type:'json'};
-import type {Snapshot,Forecast,ForecastLedger,ModelCard} from '../types/solarwatch';
+import type {Buffer,Snapshot,Forecast,ForecastLedger,ModelCard} from '../types/solarwatch';
 const fields=new Map(Object.entries(wire.fields).map(([name,spec])=>[name,spec.split(' ').map(field=>field.split(':'))]));
 const enums=new Map<string,string[]>(Object.entries(wire.enums));
 function accepts(type:string, value:unknown):boolean {
@@ -79,3 +79,4 @@ export function isSnapshot(value:unknown):value is Snapshot {
   const s=value as Snapshot;
   return isForecast(s.forecast) && (s.forecast.status!=='ok'||onTime(s.forecast)) && s.suvi.every(i=>[195,131,304].includes(i.wavelength)&&(i.path===null||i.path===`images/suvi-${i.wavelength}.webp`));
 }
+export function isBuffer(value:unknown):value is Buffer {return accepts('Buffer',value);}

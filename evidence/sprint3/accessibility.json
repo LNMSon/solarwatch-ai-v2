@@ -1,0 +1,50 @@
+[
+  {
+    "view": "live",
+    "width": 390,
+    "passes": 25,
+    "violations": []
+  },
+  {
+    "view": "forecast",
+    "width": 390,
+    "passes": 29,
+    "violations": []
+  },
+  {
+    "view": "orbits",
+    "width": 390,
+    "passes": 26,
+    "violations": []
+  },
+  {
+    "view": "science",
+    "width": 390,
+    "passes": 29,
+    "violations": []
+  },
+  {
+    "view": "live",
+    "width": 1440,
+    "passes": 25,
+    "violations": []
+  },
+  {
+    "view": "forecast",
+    "width": 1440,
+    "passes": 28,
+    "violations": []
+  },
+  {
+    "view": "orbits",
+    "width": 1440,
+    "passes": 26,
+    "violations": []
+  },
+  {
+    "view": "science",
+    "width": 1440,
+    "passes": 28,
+    "violations": []
+  }
+]

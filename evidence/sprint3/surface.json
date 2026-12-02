@@ -1,0 +1,98 @@
+{
+  "browser": "155.0.8059.84",
+  "rows": [
+    {
+      "view": "live",
+      "viewport": "1440×900",
+      "width": 1440,
+      "client": 1440
+    },
+    {
+      "view": "forecast",
+      "viewport": "1440×900",
+      "width": 1440,
+      "client": 1440
+    },
+    {
+      "view": "orbits",
+      "viewport": "1440×900",
+      "width": 1440,
+      "client": 1440
+    },
+    {
+      "view": "science",
+      "viewport": "1440×900",
+      "width": 1440,
+      "client": 1440
+    },
+    {
+      "view": "live",
+      "viewport": "390×844",
+      "width": 390,
+      "client": 390
+    },
+    {
+      "view": "forecast",
+      "viewport": "390×844",
+      "width": 390,
+      "client": 390
+    },
+    {
+      "view": "orbits",
+      "viewport": "390×844",
+      "width": 390,
+      "client": 390,
+      "geometry": [
+        {
+          "text": "Mars",
+          "label": null,
+          "tag": "BUTTON",
+          "y": 317.015625,
+          "bottom": 353.015625,
+          "width": 78.0625,
+          "enabled": true
+        },
+        {
+          "text": "0.36×",
+          "label": null,
+          "tag": "STRONG",
+          "y": 494.265625,
+          "bottom": 520.171875,
+          "width": 141.609375,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "view": "science",
+      "viewport": "390×844",
+      "width": 390,
+      "client": 390
+    },
+    {
+      "view": "live",
+      "viewport": "320×740",
+      "width": 320,
+      "client": 320
+    },
+    {
+      "view": "forecast",
+      "viewport": "320×740",
+      "width": 320,
+      "client": 320
+    },
+    {
+      "view": "orbits",
+      "viewport": "320×740",
+      "width": 320,
+      "client": 320
+    },
+    {
+      "view": "science",
+      "viewport": "320×740",
+      "width": 320,
+      "client": 320
+    }
+  ],
+  "errors": []
+}

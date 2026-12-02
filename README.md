@@ -20,7 +20,7 @@ npm run build
 npm run dev -- --host 127.0.0.1 --port 4178 --strictPort
 ```
 
-`data/live/` is ignored. Complete files replace their predecessors individually; snapshot is installed last. This directory is not a multi-file transaction. Use a commit-pinned published tree. The snapshot stays under 200,000 bytes; the B-minute buffer and verification context are separate. Set `VITE_LIVE_BASE_URL` only for a verified HTTPS static directory with CORS, JSON MIME and relative image paths. No public origin is configured.
+`data/live/` is ignored. Complete files replace their predecessors individually; snapshot is installed last. This directory is not a multi-file transaction. Use a commit-pinned published tree. The snapshot stays under 200,000 bytes; the B-minute buffer and verification context are separate. At build time set `VITE_LIVE_DATA_BASE_URL` (formerly `VITE_LIVE_BASE_URL`) to a verified HTTPS directory with CORS and relative image paths, such as a commit-pinned GitHub raw directory. With no configured origin or a failed retrieval the locally served built app uses its bundled, dated archive. This is not a service-worker offline install. No public origin is configured.
 
 ## What the clocks and numbers mean
 
