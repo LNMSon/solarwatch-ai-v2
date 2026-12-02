@@ -1,0 +1,17 @@
+qualification: matching inactive versions rejected; null-version nonqualified cards valid but cannot authorize issuance
+saved bundle passes; six ledger mutations, substituted driver and missing snapshot digest rejected
+tsc --noEmit: PASS
+
+> build
+> vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 17 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.37 kB │ gzip:  0.27 kB
+dist/assets/index-N8KyWj92.css    5.03 kB │ gzip:  1.76 kB
+dist/assets/index-CpLUumCa.js   231.12 kB │ gzip: 72.90 kB
+
+✓ built in 75ms

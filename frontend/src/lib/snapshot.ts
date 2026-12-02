@@ -65,14 +65,14 @@ export function bindsIssue(s:Snapshot,ledger:unknown,card:unknown):boolean{
   if(!isForecastLedger(ledger)||!isModelCard(card)||ledger.generated_at_utc<s.generated_at_utc)return false;
   const f=s.forecast;
   if(f.status!=='ok')return true;
-  return card.active_version===f.model_version && f.issue_time!.slice(0,13)===ledger.generated_at_utc.slice(0,13) &&
+  return card.status==='qualified' && card.active_version===f.model_version && f.issue_time!.slice(0,13)===ledger.generated_at_utc.slice(0,13) &&
     ledger.entries.some(e=>e.mode==='prospective' && (Object.keys(f) as (keyof Forecast)[]).every(k=>k==='drivers'?
       e.forecast.drivers.length===f.drivers.length&&f.drivers.every((d,i)=>d.feature===e.forecast.drivers[i].feature&&d.value===e.forecast.drivers[i].value):e.forecast[k]===f[k]));
 }
 export function isModelCard(value:unknown):value is ModelCard {
   if(!accepts('ModelCard',value))return false;
   const card=value as ModelCard;
-  return (card.status==='qualified')===(card.active_version==='solarwatch-v2.0-op');
+  return card.status==='qualified' ? card.active_version==='solarwatch-v2.0-op' : card.active_version===null;
 }
 export function isSnapshot(value:unknown):value is Snapshot {
   if(!accepts('Snapshot',value))return false;
