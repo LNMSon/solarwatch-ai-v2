@@ -51,6 +51,29 @@ def resolve(e,now,minutes,catalog,digest):
         yes=any(start<u<=start+360 for ev,_ in reports for u in ev);alert=e['forecast']['classification']=='alert';outcome=('hit' if alert else 'miss') if yes else ('false_alarm' if alert else 'correct_negative')
     proof=hashlib.sha256(encoded([digest,str(t),[r[1] if r is not None else None for r in reports]])).hexdigest();return dict(e,outcome=outcome,reconciled_at=stamp(now),evidence_sha256=proof)
 
+def verify_issuance_replay(recorded, replay, mode):
+    """Compare two schema-validated forecasts, not two versions of ledger history."""
+    from math import isclose, isfinite
+
+    def compare(path, a, b, *, derived=False):
+        if derived and type(a) is float and type(b) is float:
+            matches = isfinite(a) and isfinite(b) and isclose(a, b, rel_tol=0, abs_tol=1e-5)
+        else:
+            matches = type(a) is type(b) and a == b
+        if not matches:
+            raise ValueError(f"{mode} {recorded['issue_time']} {path}: recorded={a!r} replay={b!r}")
+
+    for field in replay:
+        if field == 'drivers':
+            a, b = recorded[field], replay[field]
+            compare('drivers.length', len(a), len(b))
+            for i, (left, right) in enumerate(zip(a, b)):
+                for name in right:
+                    compare(f'drivers[{i}].{name}', left[name], right[name], derived=name == 'value')
+        else:
+            compare(field, recorded[field], replay[field], derived=field in ('probability', 'lower', 'upper'))
+
+
 def verify_public(s,b,ledger,card):
     validate_xrs(s,b);check(ledger);validate('ModelCard',card);f=s['forecast'];check_forecast(f)
     if (card['status']=='qualified')!=(card['active_version']=='solarwatch-v2.0-op'):raise ValueError('invalid model qualification')
@@ -63,7 +86,7 @@ def verify_public(s,b,ledger,card):
         if f['status']=='ok':
             source=next(v for v in s['sources'] if v['source_name']==f['source'])
             replay=forecast(b['samples'],b['source'],issue,datetime.fromisoformat(f['issued_at']),Runtime(),fetched_at=source['fetched_at_utc'],digest=f['input_sha256'])
-            if replay!=f:raise ValueError('receipt does not reproduce issuance')
+            verify_issuance_replay(f,replay,'prospective')
     if ledger['generated_at_utc']<s['generated_at_utc']:raise ValueError('ledger predates ingestion')
 
 def run(path,backfill=False,*,allow_issue=True):

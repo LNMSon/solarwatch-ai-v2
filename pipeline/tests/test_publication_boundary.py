@@ -34,6 +34,33 @@ def test_real_replay_and_root_trees(tmp_path):
         assert dict(before['observation'],status='stale')==after['observation']
 
 
+def test_prospective_replay_preserves_recorded_values(tmp_path,monkeypatch):
+    from pipeline.model import Runtime
+    remote,git,_=local(tmp_path); out=tmp_path/'out'; prepare(remote,out); historical_input(out)
+    original=Runtime.predict
+    monkeypatch.setattr(Runtime,'predict',lambda rt,*args:tuple(x+1e-8 for x in original(rt,*args)))
+    publish(remote,out,require_base=True)
+    assert json.loads(git('show',REF+':snapshot.json'))['forecast']==json.loads((out/'snapshot.json').read_bytes())['forecast']
+
+
+@pytest.mark.parametrize(('field','a','b','accept'),[
+    ('value',0.,1e-5,True), ('value',10000.,10000.00002,False),
+    ('feature','mean_15m','mean_60m',False), ('value',0.,False,False),
+    ('value',0.,0,False), ('value',None,0.,False),
+    ('value',float('inf'),float('inf'),False), ('value',float('nan'),float('nan'),False),
+])
+def test_replay_driver_policy(field,a,b,accept):
+    from pipeline.infer_and_verify import verify_issuance_replay
+    f=json.loads((FALLBACK/'snapshot.json').read_bytes())['forecast']
+    def driver(value):
+        return dict(f,drivers=[dict(f['drivers'][0],**{field:value}),*f['drivers'][1:]])
+    if accept:
+        verify_issuance_replay(driver(a),driver(b),'prospective')
+    else:
+        with pytest.raises(ValueError,match=rf'drivers\[0\]\.{field}: recorded=.* replay='):
+            verify_issuance_replay(driver(a),driver(b),'prospective')
+
+
 @pytest.mark.parametrize('corruption',['absent_image','outage','duplicate','clock','source','swapped','noncanonical','other_card','wrong_buffer','stale_base','issuance'])
 def test_failed_candidate_never_changes_ref(tmp_path,corruption):
     remote,git,main=local(tmp_path); git('update-ref',REF,main)
@@ -53,7 +80,7 @@ def test_failed_candidate_never_changes_ref(tmp_path,corruption):
         buf=out/'xrays_1m_24h.json'; obj=json.loads(buf.read_bytes()); obj['samples'].pop();buf.write_text(json.dumps(obj))
     elif corruption=='stale_base': git('update-ref','-d',REF)
     elif corruption=='issuance':
-        s['forecast']['probability']+=1e-5
+        s['forecast']['probability']+=2e-5
         lp=out/'forecast-ledger.json'; led=json.loads(lp.read_bytes());led['entries'][0]['forecast']=s['forecast']; lp.write_text(json.dumps(led))
     p.write_text(json.dumps(s))
     with pytest.raises((ValueError,FileNotFoundError)):publish(remote,out,require_base=True)
@@ -99,7 +126,7 @@ def test_cold_scheduled_backfill_replays_and_repeat_does_not_backfill(tmp_path,m
     from pipeline import infer_and_verify as iv
     from pipeline.config import Fetch
     from pipeline.publication_fixture import FIXTURES
-    remote,git,main=local(tmp_path); git('update-ref',REF,main)
+    remote,git,main=local(tmp_path)
     out=tmp_path/'cold'; prepare(remote,out); historical_input(out); (out/'forecast-ledger.json').unlink()
     historical=json.loads(gzip.decompress((FIXTURES/'historical-reports.json.gz').read_bytes()))
     reports={r['url']:r for r in historical['reports'].values()}
@@ -111,7 +138,28 @@ def test_cold_scheduled_backfill_replays_and_repeat_does_not_backfill(tmp_path,m
         r=reports[url]; return Fetch(url,datetime.fromisoformat(r['fetched_at']),r['http'],r['text'].encode('ascii'))
     monkeypatch.setattr(iv,'datetime',Clock); monkeypatch.setattr(iv,'fetch',catalog)
     scheduled.cycle(out,Clock.value,False,clock=Clock.now,collect=lambda _:None)
+    # The publish runner has the same pinned model and evidence, not necessarily
+    # the same floating-point kernels. Keep a real prediction underneath the drift.
+    predict=iv.Runtime.predict
+    def shifted(delta):
+        return lambda rt,*args: tuple(x+delta for x in predict(rt,*args))
+    before=git('show-ref')
+    monkeypatch.setattr(iv.Runtime,'predict',shifted(2e-5))
+    with pytest.raises(ValueError,match=r'backfill .*probability: recorded=.* replay='):
+        publish(remote,out,require_base=True)
+    assert git('show-ref')==before
+    monkeypatch.setattr(iv.Runtime,'predict',shifted(1e-8))
+    ledger_path=out/'forecast-ledger.json'
+    raw=ledger_path.read_bytes(); candidate=json.loads(raw)
+    candidate['entries'][-1]['forecast']['threshold']+=1e-10
+    ledger_path.write_text(json.dumps(candidate))
+    with pytest.raises(ValueError,match=r'backfill .*threshold: recorded=.* replay='):
+        publish(remote,out,require_base=True)
+    assert git('show-ref')==before
+    ledger_path.write_bytes(raw)
     first=publish(remote,out,require_base=True)
+    assert git('rev-list','--parents','-1',REF)==first
+    assert json.loads(git('show',REF+':forecast-ledger.json'))==json.loads(raw)
     ledger=json.loads(git('show',REF+':forecast-ledger.json')); assert len(ledger['entries'])>100
     assert all(e['mode']=='backfill' for e in ledger['entries']) and any(e['outcome']=='correct_negative' for e in ledger['entries'])
     repeat=tmp_path/'repeat'; prepare(remote,repeat); assert json.loads((repeat/BASE_FILE).read_bytes())==dict(ref=first,bootstrap=False)

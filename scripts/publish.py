@@ -5,7 +5,7 @@ from pipeline.public_images import proven_images
 from pathlib import Path
 from pipeline.publication_base import REF, BASE_FILE, branch
 
-from pipeline.infer_and_verify import verify_public,load_live,forecast,resolve,CAT
+from pipeline.infer_and_verify import verify_public,verify_issuance_replay,load_live,forecast,resolve,CAT
 from pipeline.catalog import onsets
 from pipeline.model import Runtime
 from pipeline.ledger import successor,key
@@ -59,7 +59,7 @@ def publish(remote,out,*,require_base=False):
             if (digest,fetched)!=(f['input_sha256'],f['input_fetched_at']):raise ValueError('new issuance lacks original input receipt')
             if rt is None:rt=Runtime()
             replay=forecast(ctx['samples'] if back else buf['samples'],source,datetime.fromisoformat(f['issue_time']),datetime.fromisoformat(f['issued_at']),rt,fetched_at=fetched,digest=digest)
-            if replay!=f:raise ValueError('new ledger issuance does not reproduce')
+            verify_issuance_replay(f,replay,e['mode'])
         for filename,obj in [('snapshot.json',snap),('xrays_1m_24h.json',buf)]:
             tree[filename]=('100644','blob',oid('hash-object','-w','--stdin',data=encoded(obj)))
         for name,raw in proven_images(out,snap):
