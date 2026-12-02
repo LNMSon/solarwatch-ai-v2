@@ -8,7 +8,7 @@ npx --no-install tsc --noEmit
 npm run geometry
 for test in tests/*.test.ts tests/*.test.mjs; do
   case "$test" in
-    tests/geometry.test.ts|tests/forecast-anchor.test.mjs) continue ;;
+    tests/geometry.test.ts|tests/forecast-anchor.test.mjs|tests/system-plate.test.mjs) continue ;;
   esac
   printf '\n== %s ==\n' "$test"
   node "$test"
@@ -28,3 +28,4 @@ test -n "$port" || { echo 'Could not start loopback preview' >&2; exit 1; }
 export PREVIEW_URL="http://127.0.0.1:$port"
 export PLAYWRIGHT_MODULE="${PLAYWRIGHT_MODULE:-$(node --input-type=module -e "console.log(import.meta.resolve('playwright-core'))")}"
 node tests/forecast-anchor.test.mjs
+node tests/system-plate.test.mjs

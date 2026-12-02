@@ -149,7 +149,7 @@ function App() {
               <a
                 key={id}
                 aria-current={route.view === id ? "page" : undefined}
-                aria-label={title}
+                aria-label={id === "orbits" ? undefined : title}
                 href={"?" + routeQuery({ ...route, view: id })}
                 onClick={(e) => {
                   if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {

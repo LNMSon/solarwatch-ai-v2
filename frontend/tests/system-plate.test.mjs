@@ -1,0 +1,53 @@
+// Run against a built, locally served archive preview via scripts/check_frontend.sh.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+
+const origin = process.env.PREVIEW_URL || 'http://127.0.0.1:4178';
+assert(['localhost', '127.0.0.1'].includes(new URL(origin).hostname));
+// Nearest whole degrees from the committed Horizons vectors for 2026-12-01 00:00 UTC.
+const bearings = Object.entries({ Mercury: 186, Venus: 91, Earth: 68, Mars: 114,
+  Jupiter: 136, Saturn: 13, Uranus: 63, Neptune: 3 });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
+try {
+  for (const [width, height, navName] of [[320, 740, 'Orbits'], [390, 844, 'Orbits'], [1440, 900, 'Solar System & Light']]) {
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 500 });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+    await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
+    await page.goto(`${origin}/?date=2026-12-01`);
+    const atlas = page.getByRole('region', { name: 'Solar System', exact: true });
+    await atlas.getByRole('link', { name: '4 Mars', exact: true }).waitFor();
+    const ax = await context.newCDPSession(page);
+    async function checkBearings(expected) {
+      const { nodes } = await ax.send('Accessibility.getFullAXTree');
+      for (const [name, degrees] of expected) {
+        const link = nodes.find(node => !node.ignored && node.role?.value === 'link' && new RegExp(`^\\d ${name}$`).test(node.name?.value));
+        assert.match(link?.description?.value || '', new RegExp(`\\b${degrees} degrees\\b`), `${width}px ${name}: no matching bearing in Chromium accessibility tree`);
+      }
+      const plot = nodes.find(node => node.role?.value === 'image' && /eight planetary bearings/.test(node.name?.value));
+      assert.match(plot?.description?.value || '', /J2000.*0°.*right.*counterclockwise/i);
+      assert.equal(await page.locator('nav').getByRole('link', { name: navName, exact: true }).count(), 1, `${width}px: navigation label in name`);
+    }
+    await checkBearings(bearings);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    await atlas.getByRole('link', { name: '4 Mars', exact: true }).press('Enter');
+    assert.match(page.url(), /view=orbits.*planet=mars.*date=2026-12-01/);
+    const play = page.getByRole('button', { name: 'Play', exact: true });
+    const box = await play.boundingBox();
+    assert(box && box.y + box.height < height, `${width}px: Mars Play below the fold`);
+    await play.press('Enter');
+    await page.getByRole('button', { name: 'Pause', exact: true }).waitFor();
+    await page.locator('input[type=date]').fill('2026-12-31');
+    await page.locator('nav').getByRole('link', { name: 'Live Observatory', exact: true }).press('Enter');
+    await atlas.getByRole('link', { name: '4 Mars', exact: true }).waitFor();
+    await checkBearings([['Mars', 128]]); // Independent DE405 reference for the changed date.
+    assert.deepEqual(errors, []);
+    console.log(`${width}×${height}: eight Horizons bearings exposed in AX, dated Mars bearing 114° → 128°, nav “${navName}”, keyboard Play and no overflow or errors.`);
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
