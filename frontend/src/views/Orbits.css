@@ -338,6 +338,13 @@
   }
 }
 @media (max-width: 365px) {
+  .orb-view { grid-template-areas: "heading" "compare" "settings" "map" "method"; }
+  .orb-heading { grid-area: heading; }
+  .orb-settings { grid-area: settings; }
+  .orb-layout { display: contents; }
+  .orb-compare { grid-area: compare; }
+  .orb-map { grid-area: map; }
+  .orb-method { grid-area: method; }
   .orb-date {
     font-size: 0.74rem;
   }
@@ -356,4 +363,7 @@
   .orb-pulse .orb-playback {
     gap: 5px;
   }
+}
+@media (max-width:365px) and (max-height:680px) {
+  .orb-compare .orb-pulse { grid-row: 1; }
 }

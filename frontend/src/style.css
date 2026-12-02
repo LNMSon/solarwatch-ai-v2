@@ -1,11 +1,11 @@
 :root {
   color-scheme: dark;
-  --bg: #060912;
-  --panel: #0d1424;
-  --line: #283549;
-  --text: #edf1f6;
-  --muted: #a8b6c9;
-  --amber: #ffbd63;
+  --bg: #151612;
+  --panel: #1d1f19;
+  --line: #44463b;
+  --text: #f6f2e7;
+  --muted: #bdc0b1;
+  --amber: #f3c482;
   --cyan: #87dbe7;
   --green: #7be2b2;
   --coral: #ff988e;
@@ -107,7 +107,8 @@ main,
   position: sticky;
   z-index: 10;
   top: 0;
-  background: #090e19;
+  background: #eeebdf;
+  color: #23241f;
   border-bottom: 1px solid var(--line);
 }
 .mast-inner {
@@ -120,18 +121,22 @@ main,
   padding: 0.35rem clamp(1rem, 3vw, 3rem);
 }
 .brand {
-  font-size: 1.19rem;
-  font-weight: 680;
-  letter-spacing: -0.045em;
+  font: 600 1.75rem/1 Georgia, serif;
+  letter-spacing: -0.04em;
   display: flex;
   align-items: center;
   gap: 0.52rem;
 }
-.brand-mark {
-  font-size: 1.7rem;
-  color: var(--amber);
-  line-height: 1;
+.brand small {
+  display: block;
+  color: #45473b;
+  font: 500 .68rem/1.4 system-ui,sans-serif;
+  letter-spacing: .045em;
 }
+.mast .actions button { color: #373a31; }
+.mast :focus-visible { outline-color: #526550; }
+.share-response { color: var(--text); }
+::selection { background: #f3c482; color: #171811; }
 .mast nav,
 .actions {
   display: flex;
@@ -140,7 +145,7 @@ main,
 }
 .mast nav a {
   text-decoration: none;
-  color: #b4c1d3;
+  color: #373a31;
   padding: 0.7rem 0.8rem;
   line-height: 1.4;
   font-size: 0.88rem;
@@ -148,8 +153,8 @@ main,
   border-bottom: 2px solid transparent;
 }
 .mast nav a[aria-current="page"] {
-  color: #fff;
-  border-color: var(--amber);
+  color: #161812;
+  border-color: #836332;
 }
 .narrow {
   display: none;

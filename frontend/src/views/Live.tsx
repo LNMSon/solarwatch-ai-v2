@@ -5,6 +5,7 @@ import { healthAt, routeQuery } from "../lib/workspace";
 import type { Observation, Snapshot } from "../types/solarwatch";
 import SolarGlobeCanvas from "./SolarGlobeCanvas";
 import Telemetry from "./Telemetry";
+import SystemPlate from "./SystemPlate";
 import { glow, isDatedBulletin, issuedWindow, pct, utc } from "./liveLogic";
 import "./live.css";
 
@@ -225,12 +226,10 @@ function Disk({ data, route, update, now, generation }: LiveProps) {
     return () => clearTimeout(timer);
   }, [power, sampleAt]);
   return (
-    <section className="live-disk panel">
-      <div className="live-kicker">
-        <span className="eyebrow">Solar observatory</span>
-        <span>{archive ? "SVS / ARCHIVE" : "GOES / SUVI"}</span>
-      </div>
-      <h2>{archive ? "Historical solar map" : "Near-Earth view of the Sun"}</h2>
+    <section className="live-disk plate" aria-labelledby="sun-title">
+      <h1 id="sun-title">{archive ? "Historical solar map" : "The Sun"}</h1>
+      <a className="plate-jump" href="#system-title">Solar System ↓</a>
+      <p className="plate-sub">{archive ? "NASA SVS · April 2011 reconstruction" : `Near-Earth view · GOES SUVI · ${bands[band]}`}</p>
       <div
         className="live-band-controls controls"
         aria-label="Solar viewing mode"
@@ -267,20 +266,19 @@ function Disk({ data, route, update, now, generation }: LiveProps) {
         <span className="live-stage-id">{archive ? "2011" : `${band} Å`}</span>
       </div>
       <div className="live-disk-caption">
-        <h3>{bands[band]}</h3>
+        <div className="plate-clock">
         {archive ? (
           <p>
             April 2011 blended STEREO EUVI / SDO AIA map, not today’s Sun.{" "}
             <a href="https://svs.gsfc.nasa.gov/3851/">NASA/Goddard SVS 3851</a>.
           </p>
         ) : (
-          <>
-            <p>
-              {data.saved
-                ? "Saved observation · not live"
-                : `${health} observation`}{" "}
-              · Composite start {utc(photo?.observation.observed_at_utc)}
-            </p>
+          <p>Composite start <time>{utc(photo?.observation.observed_at_utc)}</time></p>
+        )}
+        </div>
+        {!archive && (
+          <details>
+            <summary>Image provenance</summary>
             <small>
               Index fetched {utc(source(s, `index_${band}`)?.fetched_at_utc)} ·
               Image fetched {utc(photo?.observation.fetched_at_utc)}
@@ -290,19 +288,11 @@ function Disk({ data, route, update, now, generation }: LiveProps) {
                 ? `Illustrated glow from observed XRS-B ${s.xray.current!.b.toExponential(2)} W/m² at ${utc(s.xray.current!.at)}; not a flare location.`
                 : "Illustrated X-ray glow off."}
             </p>
-          </>
+          </details>
         )}
-        <div className="live-disk-footer">
-          <span>
-            {s.active_regions.regions.length} numbered regions in bulletin
-          </span>
-          <a
-            className="live-link"
-            href={`?${routeQuery({ ...route, view: "forecast" })}#recorded-cases`}
-          >
-            Recorded cases <ArrowUpRight size={15} />
-          </a>
-        </div>
+        <a className="live-link solar-cases" href={`?${routeQuery({ ...route, view: "forecast" })}#recorded-cases`}>
+          Recorded cases <ArrowUpRight size={15} />
+        </a>
       </div>
     </section>
   );
@@ -469,22 +459,25 @@ export default function Live(props: LiveProps) {
     b = s.plain_english_brief;
   return (
     <div className="live-view">
+      <div className="atlas">
+        <Disk {...props} />
+        <SystemPlate route={props.route} />
+      </div>
       <div className="live-top">
         <header className="panel live-status">
           <div className="live-kicker">
             <span className="eyebrow">Space weather bulletin</span>
             <span>{data.saved ? "SAVED · NOT LIVE" : "PUBLISHED"}</span>
           </div>
-          <h1 className={b.overall_status === "Storm" ? "live-severe" : ""}>
+          <h2 className={b.overall_status === "Storm" ? "live-severe" : ""}>
             {b.overall_status}
             <span> at capture</span>
-          </h1>
+          </h2>
           <p>{b.headline}</p>
           <small>Bulletin captured {utc(s.generated_at_utc)}</small>
         </header>
         <Outlook {...props} />
         <Impacts s={s} now={now} />
-        <Disk {...props} />
       </div>
       <Provenance s={s} now={now} />
       <Telemetry data={data} />

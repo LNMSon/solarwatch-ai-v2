@@ -10,7 +10,7 @@ import Science from "./views/Science";
 import { isDatedBulletin } from "./views/liveLogic";
 import "./style.css";
 const tabs = [
-  ["live", "Live Observatory", "Live"],
+  ["live", "Live Observatory", "Observatory"],
   ["forecast", "AI Forecast & Track Record", "Forecast"],
   ["orbits", "Solar System & Light", "Orbits"],
   ["science", "Model Card & Science", "Science"],
@@ -141,10 +141,8 @@ function App() {
       <header className="mast" ref={mast}>
         <div className="mast-inner">
           <span className="brand">
-            <span className="brand-mark" aria-hidden="true">
-              ◉
-            </span>{" "}
-            SolarWatch
+            <img src="/sun.svg" alt="" width="32" height="32" />
+            <span>Heliograph<small>Solar Observatory</small></span>
           </span>
           <nav aria-label="Observatory views">
             {tabs.map(([id, title, short]) => (
@@ -248,7 +246,7 @@ function App() {
         )}
       </main>
       <footer className="site-foot">
-        SolarWatch{" "}
+        Heliograph{" "}
         <span>NOAA observations · Research model · All times UTC</span>
       </footer>
     </>

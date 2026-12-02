@@ -1,14 +1,14 @@
-# SolarWatch AI · solar observatory and six-hour flare outlook
+# Heliograph · Solar Observatory
 
-SolarWatch puts NOAA’s X-ray, solar-wind and ultraviolet observations on one clocked bulletin and shows the probability of a new M1+ flare in the next six hours **only when the inputs were available on time**. Its frozen model beat four reference forecasts on a retrospective holdout; one genuine historical prospective forecast is still pending, and an inactive schedule is not accumulating evidence of future skill.
+Heliograph opens on two different views of the Sun’s neighborhood: a near-Earth ultraviolet composite from NOAA’s GOES SUVI instrument and an eight-planet diagram calculated for the selected UTC date. Choose a wavelength, rotate the separate April 2011 NASA map, or select a planet to compare sunlight and light travel time with Earth.
 
-![React and TypeScript](https://img.shields.io/badge/React-TypeScript-235a78) ![Python and ONNX Runtime](https://img.shields.io/badge/Python-ONNX_Runtime-365b45) ![Vite and GitHub Actions](https://img.shields.io/badge/Vite-GitHub_Actions-554979)
+The bulletin below pairs X-ray and solar-wind observations with a six-hour M1+ flare outlook **only when the issue and its inputs qualify**. The frozen model beat four reference forecasts on a retrospective holdout. One historical prospective forecast is still pending; an inactive schedule is not accumulating evidence of future skill.
 
 **Public demo: not deployed.** The saved observatory bulletin is dated **2026-12-02 09:59:18 UTC**. It is not a current warning.
 
-![Desktop observatory showing the dated NOAA bulletin](docs/screenshots/desktop-observatory.png)
+![Heliograph landing: the NOAA solar disk alongside eight estimated planetary bearings](docs/screenshots/desktop-observatory.png)
 
-**Historical issuance replay, not a live probability:** this frame shows the genuine 10:00 UTC issue on 2 December 2026 with the browser clock set inside its original window. The card and Mars frames below use the real browser clock and identify the later published bulletin as dated.
+The landing screenshot uses the bundled archive; the plate’s composite start, the bulletin capture, and the orbital diagram’s midnight calculation are separate clocks. The saved forecast is historical, not a live warning. [Mobile landing, 390 px](docs/screenshots/mobile-observatory.png) · [320 px](docs/screenshots/mobile-observatory-320.png).
 
 | Model card · desktop | Mars comparison · mobile |
 |---|---|
