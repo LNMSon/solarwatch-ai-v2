@@ -74,12 +74,14 @@ export default function SolarGlobeCanvas() {
     const id = requestAnimationFrame(() => draw.current?.(yaw));
     return () => cancelAnimationFrame(id);
   }, [yaw]);
+  if (stage === "error") return <p role="status">Rotating globe unavailable. <a href="/archive/img/svs-3851.webp">Open the April 2011 map as a flat image.</a></p>;
   return (
     <div className="live-globe">
+      <p className="globe-instruction">Drag to rotate, or step by 30°.</p>
       <canvas
         ref={ref}
-        width="400"
-        height="400"
+        width="480"
+        height="480"
         role="img"
         aria-label="Historical Sun globe; rotate with left or right arrow, Home to reset"
         tabIndex={stage === "ready" ? 0 : -1}
@@ -128,9 +130,7 @@ export default function SolarGlobeCanvas() {
         </div>
       ) : (
         <p role="status">
-          {stage === "error"
-            ? "Historical map unavailable."
-            : "Loading historical map…"}
+          Loading historical map…
         </p>
       )}
     </div>

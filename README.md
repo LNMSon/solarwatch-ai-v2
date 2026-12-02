@@ -4,15 +4,17 @@ Heliograph opens on two different views of the Sun’s neighborhood: a near-Eart
 
 The bulletin below pairs X-ray and solar-wind observations with a six-hour M1+ flare outlook **only when the issue and its inputs qualify**. The frozen model beat four reference forecasts on a retrospective holdout. One historical prospective forecast is still pending; an inactive schedule is not accumulating evidence of future skill.
 
-**Public demo: not deployed.** The saved observatory bulletin is dated **2026-12-02 09:59:18 UTC**. It is not a current warning.
+**[Open Heliograph](https://heliograph-gamma.vercel.app/)** · Check the timestamp above the image or bulletin before interpreting it. The local archive shown below was saved on **2026-12-02 at 09:59:18 UTC**; it is not a current warning.
 
 ![Heliograph landing: the NOAA solar disk alongside eight estimated planetary bearings](docs/screenshots/desktop-observatory.png)
 
 The landing screenshot uses the bundled archive; the plate’s composite start, the bulletin capture, and the orbital diagram’s midnight calculation are separate clocks. The saved forecast is historical, not a live warning. [Mobile landing, 390 px](docs/screenshots/mobile-observatory.png) · [320 px](docs/screenshots/mobile-observatory-320.png).
 
-| Model card · desktop | Mars comparison · mobile |
+| Mars in focus · desktop | Follow the light · mobile |
 |---|---|
-| ![Held-out benchmarks, calibration and stress results](docs/screenshots/desktop-model-card.png) | ![Earth and Mars irradiance and light-time comparison](docs/screenshots/mobile-mars-orbits.png) |
+| ![Mars’s highlighted orbital path and the Earth–Mars sunlight comparison](docs/screenshots/desktop-mars-orbits.png) | ![Mars’s path, Play control and two light arrival times at 390 pixels](docs/screenshots/mobile-mars-orbits.png) |
+
+In the local explorer, **Detail ×2** magnifies the NOAA image without projecting it onto a sphere. **3D archive** opens a different source: a rotatable April 2011 reconstruction. Switch the system diagram from **Inclined** to **Overhead** to read the orbital plane face-on. Select a path, a planet, or its numbered link to focus the comparison; **System overview** pulls back without changing the date or destination. [Interaction references and local verification](docs/observatory-plates.md) · [Desktop model card](docs/screenshots/desktop-model-card.png).
 
 ## From measurement to screen
 
@@ -52,7 +54,7 @@ Missing readings are not filled in. The receipt must cover at least 48 of the la
 
 The component and alternate-blend intervals include zero: the experiment did not establish superiority over those alternatives. [Full matched/native tables, reliability and stress](evidence/sprint2-owner-review.md) include Brier intervals, skill scores and confusion counts. The native denominator was 5,058 scheduled hours: candidate 4,839 eligible / 4,199 scored (4,838 passed latest-B); v1 4,831 / 4,198. Eight stress conditions crossed A ×0.6353/1.3647, B ×0.98/1.02 and 0%/50% seeded A dropout. Dropout left zero eligible v1 or matched rows, **not** a zero error score; the B-only champion retained its cohort. On 867 paired GOES-18 minutes on 2026-11-30, median absolute relative SWPC versus same-spacecraft daily-product differences were **36.47% short-band A and 1.75% long-band B**. This is one processing-domain comparison, not operational equivalence or a conversion rule.
 
-The 794,400-byte ensemble took **0.391 ms** warm CPU median (p95 0.421 ms), **model only**. A local production build with no live-data origin configured measured **99,970 gzip bytes**: 93,028 JS and 6,942 CSS (`gzip -9nc` per asset; excludes HTML, observations, imagery and archive). A configured build can differ. The [Sprint 4 size receipt](evidence/sprint4/sizes.json) covers the earlier build and screenshots, not these assets. Neither measurement is a per-visit bandwidth estimate; the legacy 22 MB figure was a theoretical cap.
+The 794,400-byte ensemble took **0.391 ms** warm CPU median (p95 0.421 ms), **model only**. [Sprint 4 sizes](evidence/sprint4/sizes.json) describe that build, not a per-visit bandwidth estimate. The solar imagery and archived bulletin are separate from the application bundle.
 
 ## Run it
 
@@ -72,6 +74,6 @@ npm run dev -- --host 127.0.0.1
 Local development without a configured remote uses the bundled, dated archive. For scientific reproduction and operator commands:
 
 - [Ingest, inference, retrospective backfill, training and frozen-model replay](ENGINEERING.md). Acquisition contacts NOAA; no collection is necessary just to view the archive.
-- [Owner deployment, branch filters, HTTPS checks and cross-origin smoke](docs/deployment.md). No public URL, remote schedule, delivery latency or free-tier capacity is promised.
+- [Owner deployment, branch filters, HTTPS checks and cross-origin smoke](docs/deployment.md). A reachable demo does not establish schedule reliability or delivery latency.
 - [Local release evidence and test commands](evidence/sprint4/handback.md) · [canonical model card](ml/artifacts/production/model_card.json) · [single prospective receipt](evidence/sprint2-prospective.json).
 - [Code license](LICENSE) · [imagery, ephemerides and dataset attribution](ATTRIBUTION.md).

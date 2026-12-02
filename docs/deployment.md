@@ -1,5 +1,7 @@
 # Publish the observatory (owner runbook)
 
+Public observatory: <https://heliograph-gamma.vercel.app/>. This runbook is for operators; browsing the observatory or testing a local UI does not require publishing anything.
+
 Two independent releases: **`main` builds a static frontend; `live-data` publishes only a replaceable data tree.** A new bulletin must not rebuild the site. No public repository, URL, hosted result, Actions run or working schedule is established by a local test. The commands below create public side effects only when the owner chooses to run them. No API keys belong in the frontend.
 
 ## 1. Publish reviewed source to a blank GitHub repository

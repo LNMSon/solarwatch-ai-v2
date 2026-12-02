@@ -206,6 +206,7 @@ function Disk({ data, route, update, now, generation }: LiveProps) {
   const [failed, setFailed] = useState<string | null>(null),
     canShow = !!image && failed !== image;
   const [elapsedAt, setElapsedAt] = useState(0);
+  const [detail, setDetail] = useState(false);
   const power = glow(
     s.xray.current,
     Math.max(elapsedAt, now),
@@ -244,7 +245,7 @@ function Disk({ data, route, update, now, generation }: LiveProps) {
           </button>
         ))}
       </div>
-      <div className="live-disk-stage">
+      <div className="live-disk-stage" data-detail={!archive && detail}>
         <span className="live-stage-label">
           {archive
             ? "Historical map"
@@ -263,7 +264,8 @@ function Disk({ data, route, update, now, generation }: LiveProps) {
         ) : (
           <p>Composite unavailable for {band} Å.</p>
         )}
-        <span className="live-stage-id">{archive ? "2011" : `${band} Å`}</span>
+        {!archive && canShow && <button className="disk-lens" aria-pressed={detail} onClick={() => setDetail(!detail)}>Detail ×2</button>}
+        {archive && <span className="live-stage-id">2011</span>}
       </div>
       <div className="live-disk-caption">
         <div className="plate-clock">
@@ -461,7 +463,7 @@ export default function Live(props: LiveProps) {
     <div className="live-view">
       <div className="atlas">
         <Disk {...props} />
-        <SystemPlate route={props.route} />
+        <SystemPlate route={props.route} update={props.update} />
       </div>
       <div className="live-top">
         <header className="panel live-status">

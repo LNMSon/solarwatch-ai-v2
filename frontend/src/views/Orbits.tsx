@@ -2,110 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { dateWindow, names, positions, sunlight } from "../lib/geometry";
 import type { ViewProps } from "../lib/workspace";
 import { duration, lightJourney, type LightJourney } from "./orbit-light";
+import OrbitalPlate from "./OrbitalPlate";
 import "./Orbits.css";
 
 type System = { xyz: number[]; distance: number }[];
 const example = "2026-12-31";
 
-function Bearings({ p, selected }: { p: System; selected: number }) {
-  return (
-    <figure className="panel orb-map">
-      <figcaption>
-        <span className="eyebrow">Orbital plot</span>
-        <h2>Planetary bearings</h2>
-        <p className="muted">Looking down on the ecliptic · not to scale</p>
-      </figcaption>
-      <svg
-        viewBox="0 0 460 350"
-        role="img"
-        aria-label={`Sun-centred orbital bearings for eight planets. Earth${selected === 2 ? "" : ` and ${names[selected]}`} highlighted. Ring spacing is not to scale.`}
-      >
-        <defs>
-          <radialGradient id="orb-sun-halo">
-            <stop stopColor="#ffc267" stopOpacity=".60" />
-            <stop offset=".25" stopColor="#ffb84c" stopOpacity=".27" />
-            <stop offset="1" stopColor="#ffb84c" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <g transform="translate(230 176)">
-          <path
-            className="orb-axes"
-            d="M-164 0H164 M0 -164V164 M-116 -116L116 116 M-116 116L116 -116"
-          />
-          {p.map((_, i) => (
-            <circle key={i} r={29 + i * 17} className="orb-track" />
-          ))}
-          <circle r="38" fill="url(#orb-sun-halo)" />
-          <circle r="8" fill="#ffbe57" />
-          <text className="orb-sun-label" textAnchor="middle" y="22">
-            SUN
-          </text>
-          {p.map(({ xyz: [x, y] }, i) => {
-            const a = Math.atan2(y, x),
-              r = 29 + i * 17,
-              cx = r * Math.cos(a),
-              cy = -r * Math.sin(a),
-              active = i === selected || i === 2;
-            return (
-              <g
-                key={i}
-                className={
-                  i === 2
-                    ? "orb-earth"
-                    : i === selected
-                      ? "orb-dest"
-                      : "orb-other"
-                }
-              >
-                <title>{names[i]}</title>
-                {active && (
-                  <>
-                    <line
-                      x1={cx * 0.17}
-                      y1={cy * 0.17}
-                      x2={cx}
-                      y2={cy}
-                      stroke="currentColor"
-                      strokeDasharray="2 4"
-                      opacity=".6"
-                    />
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r="8"
-                      fill="none"
-                      stroke="currentColor"
-                      opacity=".5"
-                    />
-                  </>
-                )}
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={active ? 4.5 : 3.4}
-                  fill="currentColor"
-                />
-                {active && (
-                  <text
-                    x={cx + (cx < 0 ? -11 : 11)}
-                    y={cy + (i === 2 ? -8 : 12)}
-                    textAnchor={cx < 0 ? "end" : "start"}
-                  >
-                    {names[i]}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </g>
-      </svg>
-      <p className="orb-map-note">
-        <span>J2000 ecliptic</span>
-        <span>00:00 UTC</span>
-      </p>
-    </figure>
-  );
-}
 
 function Readout({ p, index }: { p: System; index: number }) {
   return (
@@ -253,10 +155,15 @@ export default function Orbits({ route, update, now }: ViewProps) {
   const w = dateWindow(now),
     p = useMemo(() => positions(route.date), [route.date]);
   const selected = names.findIndex((n) => n.toLowerCase() === route.planet);
+  const [focused, setFocused] = useState(true);
+  const angles = useMemo(() => p?.map(({xyz: [x,y]}) => Math.atan2(y,x)), [p]);
+  function pick(i: number) {
+    update({planet: names[i].toLowerCase()});
+    setFocused(true);
+  }
   return (
     <div className="orb-view">
       <header className="orb-heading">
-        <span className="eyebrow">Solar system / Orbital geometry</span>
         <h1>Orbits</h1>
         <p className="muted">
           Compare sunlight and light travel time across the solar system.
@@ -306,16 +213,23 @@ export default function Orbits({ route, update, now }: ViewProps) {
               type="button"
               key={name}
               aria-pressed={selected === i}
-              onClick={() => update({ planet: name.toLowerCase() })}
+              onClick={() => pick(i)}
             >
               {name}
             </button>
           ))}
         </div>
       </section>
-      {p && selected >= 0 ? (
+      {p && angles && selected >= 0 ? (
         <div className="orb-layout">
-          <Bearings p={p} selected={selected} />
+          <figure className="panel orb-map">
+            <figcaption>
+              <h2>{focused ? names[selected] : "System overview"}</h2>
+              <button type="button" onClick={() => setFocused(!focused)}>{focused ? "System overview" : `Focus ${names[selected]}`}</button>
+            </figcaption>
+            <OrbitalPlate angles={angles} focus={focused ? selected : undefined} onPick={pick}/>
+            <p className="orb-map-note"><span>J2000 ecliptic</span><span>Inclined · not to scale</span></p>
+          </figure>
           <div className="orb-compare">
             <div className="orb-readouts">
               <Readout p={p} index={2} />

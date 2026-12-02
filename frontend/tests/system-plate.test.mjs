@@ -9,7 +9,7 @@ const bearings = Object.entries({ Mercury: 186, Venus: 91, Earth: 68, Mars: 114,
   Jupiter: 136, Saturn: 13, Uranus: 63, Neptune: 3 });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
 try {
-  for (const [width, height, navName] of [[320, 740, 'Orbits'], [390, 844, 'Orbits'], [1440, 900, 'Solar System & Light']]) {
+  for (const [width, height, navName] of [[320, 568, 'Orbits'], [320, 740, 'Orbits'], [390, 844, 'Orbits'], [1440, 900, 'Solar System & Light']]) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 500 });
     const page = await context.newPage();
     const errors = [];
@@ -33,6 +33,30 @@ try {
     }
     await checkBearings(bearings);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    async function activate(locator) {
+      if (width < 500) await locator.tap(); else await locator.press('Enter');
+    }
+    const lens = page.getByRole('button', {name:'Detail ×2'});
+    await activate(lens);
+    assert.equal(await lens.getAttribute('aria-pressed'), 'true');
+    const overhead = atlas.getByRole('button', {name:'Overhead'});
+    await activate(overhead);
+    await atlas.getByRole('img', {name:/Overhead diagram/}).waitFor();
+    // A touch on the lower arc selects its planet, not the overlapping SVG viewport.
+    const orbit = atlas.locator('.ephemeris-track').nth(3).locator('ellipse').last();
+    await orbit.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('.ephemeris-camera').getAnimations().length === 0);
+    const pt = await orbit.evaluate(el => new DOMPoint(0, el.ry.baseVal.value).matrixTransform(el.getScreenCTM()).toJSON());
+    if (width < 500) await page.touchscreen.tap(pt.x, pt.y); else await page.mouse.click(pt.x, pt.y);
+    await page.getByRole('img', {name:/Focused on Mars/}).waitFor();
+    await page.goBack();
+    await atlas.getByRole('link', {name:'4 Mars',exact:true}).waitFor();
+    await activate(page.getByRole('button', {name:'3D archive'}));
+    const east = page.getByRole('button', {name:'Rotate east 30 degrees'});
+    await activate(east);
+    assert.match(await page.getByRole('button', {name:'Reset globe rotation'}).innerText(), /30°/);
+    await page.getByRole('img', {name:/Historical Sun globe/}).press('Home');
+    assert.match(await page.getByRole('button', {name:'Reset globe rotation'}).innerText(), /0°/);
     await atlas.getByRole('link', { name: '4 Mars', exact: true }).press('Enter');
     assert.match(page.url(), /view=orbits.*planet=mars.*date=2026-12-01/);
     const play = page.getByRole('button', { name: 'Play', exact: true });
@@ -40,6 +64,17 @@ try {
     assert(box && box.y + box.height < height, `${width}px: Mars Play below the fold`);
     await play.press('Enter');
     await page.getByRole('button', { name: 'Pause', exact: true }).waitFor();
+    await activate(page.getByRole('button', {name:'System overview'}));
+    await page.getByRole('img', {name:/System overview/}).waitFor();
+    await activate(page.getByRole('button', {name:'Saturn', exact:true}));
+    await page.getByRole('img', {name:/Focused on Saturn/}).waitFor();
+    assert.match(page.url(), /planet=saturn/);
+    await page.reload();
+    await page.getByRole('img', {name:/Focused on Saturn/}).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.getByText('Static arrival sequence').waitFor();
+    assert.equal(await page.getByRole('button', {name:'Play',exact:true}).count(), 0);
     await page.locator('input[type=date]').fill('2026-12-31');
     await page.locator('nav').getByRole('link', { name: 'Live Observatory', exact: true }).press('Enter');
     await atlas.getByRole('link', { name: '4 Mars', exact: true }).waitFor();
