@@ -1,5 +1,7 @@
 # Sprint 2: empirical handback
 
+**Post-review correction:** Consult [the owner report](sprint2-owner-review.md) for the superseding native-v1 denominator, available-cohort stress, full intervals and revised scheduler. The original holdout and issuance receipts remain unchanged.
+
 **Retrospective holdout gate: passed. Prospective skill: not established.** The local executable bundle was selected without test metrics. Reported validation differences between the blend and its component learners do not establish a statistically supported test advantage over either component.
 
 ## Acquisition and cohorts

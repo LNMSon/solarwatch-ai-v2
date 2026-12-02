@@ -1,7 +1,7 @@
 import {createRoot} from 'react-dom/client';
 import {useEffect,useState} from 'react';
 import type {Snapshot} from './types/solarwatch';
-import {isSnapshot} from './lib/snapshot';
+import {isSnapshot,bindsIssue} from './lib/snapshot';
 import './style.css';
 const fallback='/fallback-live/';
 type Bulletin={s:Snapshot; base:string; saved:boolean};
@@ -12,6 +12,10 @@ function App(){
      if(!base)continue;
      try{const prefix=String(base).replace(/\/?$/,'/');const r=await fetch(prefix+'snapshot.json',{signal:ctrl.signal,cache:'no-cache'});if(!r.ok)continue;
        const s:unknown=await r.json();if(!isSnapshot(s))continue;
+       if(s.forecast.status==='ok'){
+         const [ledger,card]=await Promise.all(['forecast-ledger.json','model_card.json'].map(async name=>{const a=await fetch(prefix+name,{signal:ctrl.signal,cache:'no-cache'});return a.ok?a.json():null;}));
+         if(!bindsIssue(s,ledger,card))continue;
+       }
        set({s,base:prefix,saved});return;}catch{if(ctrl.signal.aborted)return;}
    }fail(true);
  })();return ()=>ctrl.abort();},[]);

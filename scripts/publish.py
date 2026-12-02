@@ -67,6 +67,9 @@ def publish(remote,out):
             if card['status']!='qualified':raise ValueError('issuance without qualified model')
             f=e['forecast'];back=e['mode']=='backfill';source='xray_7d' if back else buf['source']
             fetched=ctx['fetched_at'] if back else next(s['fetched_at_utc'] for s in snap['sources'] if s['source_name']==source)
+            if not back:
+                generated=datetime.fromisoformat(buf['generated_at_utc']);issue=datetime.fromisoformat(f['issue_time'])
+                if not generated<issue or (datetime.fromisoformat(f['issued_at'])-generated).total_seconds()>600 or not any(s['source_name']==source and s['status']=='ok' for s in snap['sources']):raise ValueError('prospective input was not available before target')
             digest=buf['evidence_sha256'] if back else sha256(encoded(buf)).hexdigest()
             if (digest,fetched)!=(f['input_sha256'],f['input_fetched_at']):raise ValueError('new issuance lacks original input receipt')
             if rt is None:rt=Runtime()

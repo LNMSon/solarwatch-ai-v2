@@ -66,7 +66,7 @@ def verify_public(s,b,ledger,card):
             if replay!=f:raise ValueError('receipt does not reproduce issuance')
     if ledger['generated_at_utc']<s['generated_at_utc']:raise ValueError('ledger predates ingestion')
 
-def run(path,backfill=False):
+def run(path,backfill=False,*,allow_issue=True):
     s,b,ctx=load_live(path)
     now=datetime.now(UTC).replace(microsecond=0)
     hour=now.replace(minute=0,second=0)
@@ -86,7 +86,9 @@ def run(path,backfill=False):
     src=next((v for v in s['sources'] if v['source_name']==b['source']),None)
     fresh=timedelta(0)<=now-at<=timedelta(minutes=10)
     err=None
-    if not fresh or not src or src['status']!='ok':
+    if not allow_issue:
+        err='Observation-only cycle; no on-time prospective acquisition'
+    elif not fresh or not src or src['status']!='ok':
         err='Stale or unavailable operational buffer'
     elif now-hour>=timedelta(minutes=1) or datetime.fromisoformat(src['fetched_at_utc'])>=hour or at>=hour:
         err='Outside as-of issuance window'

@@ -1,0 +1,3253 @@
+{
+  "inputs": {
+    "protocol": "8704f15180a44c5a95bc64dd3682b5138dd25d5315c7447753984f3ee19bb244",
+    "splits": "be740cd09e9eec533f6e5f3cf76c34073f3431d45202d9521d60cd9a3cf38319",
+    "holdout": "918fdb938e865b926717b2b2c545e381aa118a19eb69d2dea5671781f066b876",
+    "validation-lock": "cb09e913a3d9b998d050f6f7376482e9fe8c9f8d9676b67226b3959018210402"
+  },
+  "scheduled": 5058,
+  "candidate_retrospective": 4839,
+  "candidate_recent": 4838,
+  "candidate_recent_scored": 4199,
+  "stale_epoch_minutes": [
+    29814660
+  ],
+  "matched_input": 4815,
+  "block_origin": 29588100,
+  "performance": {
+    "matched": {
+      "climatology": {
+        "n": 4182,
+        "positive": 487,
+        "brier": 0.13519933044038235,
+        "bss_climatology": 0.0,
+        "bss_persistence": -0.11119015127357046,
+        "pr_auc": 0.11645145863223338,
+        "roc_auc": 0.5,
+        "ece": 0.17974652715900713,
+        "bias": 0.17974652715900713,
+        "precision": 0.11645145863223338,
+        "recall": 1.0,
+        "f1": 0.20860998072392375,
+        "tp": 487,
+        "tn": 0,
+        "fp": 3695,
+        "fn": 0,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.1,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.2,
+            "n": 4182,
+            "predicted": 0.2961979857912405,
+            "observed": 0.11645145863223338
+          },
+          {
+            "lower": 0.3,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.4,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.5,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.6,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.7,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.8,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4815,
+        "scheduled": 5058
+      },
+      "persistence": {
+        "n": 4182,
+        "positive": 487,
+        "brier": 0.12167074220863645,
+        "bss_climatology": 0.1000640179775999,
+        "bss_persistence": 0.0,
+        "pr_auc": 0.18029960749492097,
+        "roc_auc": 0.569447863670591,
+        "ece": 0.15694951250544362,
+        "bias": 0.15694951250544364,
+        "precision": 0.5202702702702703,
+        "recall": 0.15811088295687886,
+        "f1": 0.24251968503937008,
+        "tp": 77,
+        "tn": 3624,
+        "fp": 71,
+        "fn": 410,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.1,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.2,
+            "n": 4034,
+            "predicted": 0.260767830834561,
+            "observed": 0.10163609320773426
+          },
+          {
+            "lower": 0.3,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.4,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.5,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.6,
+            "n": 148,
+            "predicted": 0.6177394034536893,
+            "observed": 0.5202702702702703
+          },
+          {
+            "lower": 0.7,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.8,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4815,
+        "scheduled": 5058
+      },
+      "v1_frozen": {
+        "n": 4182,
+        "positive": 487,
+        "brier": 0.08937454615520148,
+        "bss_climatology": 0.33894239073460364,
+        "bss_persistence": 0.26543929515983933,
+        "pr_auc": 0.3569695147708363,
+        "roc_auc": 0.7835301047811433,
+        "ece": 0.033158644507332274,
+        "bias": 0.017175461471859246,
+        "precision": 0.48286604361370716,
+        "recall": 0.3182751540041068,
+        "f1": 0.38366336633663367,
+        "tp": 155,
+        "tn": 3529,
+        "fp": 166,
+        "fn": 332,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 1951,
+            "predicted": 0.07354350935017333,
+            "observed": 0.037929267042542285
+          },
+          {
+            "lower": 0.1,
+            "n": 1680,
+            "predicted": 0.13344974320566144,
+            "observed": 0.11666666666666667
+          },
+          {
+            "lower": 0.2,
+            "n": 292,
+            "predicted": 0.24080309730167682,
+            "observed": 0.2979452054794521
+          },
+          {
+            "lower": 0.3,
+            "n": 99,
+            "predicted": 0.34492693105192185,
+            "observed": 0.47474747474747475
+          },
+          {
+            "lower": 0.4,
+            "n": 74,
+            "predicted": 0.4475381454403098,
+            "observed": 0.4864864864864865
+          },
+          {
+            "lower": 0.5,
+            "n": 47,
+            "predicted": 0.553210646318058,
+            "observed": 0.574468085106383
+          },
+          {
+            "lower": 0.6,
+            "n": 23,
+            "predicted": 0.6520943716114923,
+            "observed": 0.6521739130434783
+          },
+          {
+            "lower": 0.7,
+            "n": 10,
+            "predicted": 0.7453901844049705,
+            "observed": 0.4
+          },
+          {
+            "lower": 0.8,
+            "n": 6,
+            "predicted": 0.8526264051233937,
+            "observed": 0.16666666666666666
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4815,
+        "scheduled": 5058
+      },
+      "v1_refit": {
+        "n": 4182,
+        "positive": 487,
+        "brier": 0.08669121145300983,
+        "bss_climatology": 0.35878963918954254,
+        "bss_persistence": 0.28749336217284704,
+        "pr_auc": 0.3820297053743477,
+        "roc_auc": 0.8062385208937101,
+        "ece": 0.019789693127086568,
+        "bias": -0.014536598521701288,
+        "precision": 0.452970297029703,
+        "recall": 0.3757700205338809,
+        "f1": 0.4107744107744108,
+        "tp": 183,
+        "tn": 3474,
+        "fp": 221,
+        "fn": 304,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 2942,
+            "predicted": 0.0432357369297329,
+            "observed": 0.05166553365057784
+          },
+          {
+            "lower": 0.1,
+            "n": 764,
+            "predicted": 0.13533019715779337,
+            "observed": 0.17539267015706805
+          },
+          {
+            "lower": 0.2,
+            "n": 174,
+            "predicted": 0.24129424779473208,
+            "observed": 0.27586206896551724
+          },
+          {
+            "lower": 0.3,
+            "n": 98,
+            "predicted": 0.3469917059031559,
+            "observed": 0.40816326530612246
+          },
+          {
+            "lower": 0.4,
+            "n": 71,
+            "predicted": 0.4506181815520309,
+            "observed": 0.43661971830985913
+          },
+          {
+            "lower": 0.5,
+            "n": 52,
+            "predicted": 0.551245835773753,
+            "observed": 0.5961538461538461
+          },
+          {
+            "lower": 0.6,
+            "n": 34,
+            "predicted": 0.6463748744567192,
+            "observed": 0.7058823529411765
+          },
+          {
+            "lower": 0.7,
+            "n": 31,
+            "predicted": 0.7474461672638388,
+            "observed": 0.6774193548387096
+          },
+          {
+            "lower": 0.8,
+            "n": 13,
+            "predicted": 0.8509321615226798,
+            "observed": 0.38461538461538464
+          },
+          {
+            "lower": 0.9,
+            "n": 3,
+            "predicted": 0.9191268815641896,
+            "observed": 0.3333333333333333
+          }
+        ],
+        "issued": 4815,
+        "scheduled": 5058
+      },
+      "tree": {
+        "n": 4182,
+        "positive": 487,
+        "brier": 0.08209319227720747,
+        "bss_climatology": 0.39279882518791476,
+        "bss_persistence": 0.32528403470706924,
+        "pr_auc": 0.4949895139791637,
+        "roc_auc": 0.8283514822461121,
+        "ece": 0.03209507840988069,
+        "bias": -0.0320950784098807,
+        "precision": 0.5925925925925926,
+        "recall": 0.29568788501026694,
+        "f1": 0.39452054794520547,
+        "tp": 144,
+        "tn": 3596,
+        "fp": 99,
+        "fn": 343,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 3386,
+            "predicted": 0.043414166867815344,
+            "observed": 0.0564087418783225
+          },
+          {
+            "lower": 0.1,
+            "n": 378,
+            "predicted": 0.13572073947325783,
+            "observed": 0.2037037037037037
+          },
+          {
+            "lower": 0.2,
+            "n": 197,
+            "predicted": 0.24734703600318128,
+            "observed": 0.4263959390862944
+          },
+          {
+            "lower": 0.3,
+            "n": 90,
+            "predicted": 0.3383897028690623,
+            "observed": 0.43333333333333335
+          },
+          {
+            "lower": 0.4,
+            "n": 42,
+            "predicted": 0.4501749866845425,
+            "observed": 0.5476190476190477
+          },
+          {
+            "lower": 0.5,
+            "n": 35,
+            "predicted": 0.5572382889663526,
+            "observed": 0.6571428571428571
+          },
+          {
+            "lower": 0.6,
+            "n": 30,
+            "predicted": 0.6486496236330102,
+            "observed": 0.8666666666666667
+          },
+          {
+            "lower": 0.7,
+            "n": 24,
+            "predicted": 0.7259564975066247,
+            "observed": 1.0
+          },
+          {
+            "lower": 0.8,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4815,
+        "scheduled": 5058
+      },
+      "tcn": {
+        "n": 4182,
+        "positive": 487,
+        "brier": 0.08107468565918542,
+        "bss_climatology": 0.40033219546944276,
+        "bss_persistence": 0.3336550415698001,
+        "pr_auc": 0.49359688562164417,
+        "roc_auc": 0.8416112566790683,
+        "ece": 0.03145151721771028,
+        "bias": -0.03145151721771027,
+        "precision": 0.5928338762214984,
+        "recall": 0.3737166324435318,
+        "f1": 0.45843828715365237,
+        "tp": 182,
+        "tn": 3570,
+        "fp": 125,
+        "fn": 305,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 3310,
+            "predicted": 0.04085368223312559,
+            "observed": 0.052870090634441085
+          },
+          {
+            "lower": 0.1,
+            "n": 464,
+            "predicted": 0.13594538213801596,
+            "observed": 0.2025862068965517
+          },
+          {
+            "lower": 0.2,
+            "n": 175,
+            "predicted": 0.24857956683152327,
+            "observed": 0.38857142857142857
+          },
+          {
+            "lower": 0.3,
+            "n": 83,
+            "predicted": 0.34270534366572586,
+            "observed": 0.5180722891566265
+          },
+          {
+            "lower": 0.4,
+            "n": 44,
+            "predicted": 0.44149121089444404,
+            "observed": 0.6136363636363636
+          },
+          {
+            "lower": 0.5,
+            "n": 42,
+            "predicted": 0.5503879421583856,
+            "observed": 0.6190476190476191
+          },
+          {
+            "lower": 0.6,
+            "n": 51,
+            "predicted": 0.6463722259992646,
+            "observed": 0.8235294117647058
+          },
+          {
+            "lower": 0.7,
+            "n": 12,
+            "predicted": 0.742287263020074,
+            "observed": 0.9166666666666666
+          },
+          {
+            "lower": 0.8,
+            "n": 1,
+            "predicted": 0.8051042398675796,
+            "observed": 1.0
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4815,
+        "scheduled": 5058
+      },
+      "blend25": {
+        "n": 4182,
+        "positive": 487,
+        "brier": 0.0815346251027239,
+        "bss_climatology": 0.3969302596607348,
+        "bss_persistence": 0.329874844003899,
+        "pr_auc": 0.4988771940158361,
+        "roc_auc": 0.8343602126187506,
+        "ece": 0.03284740623832821,
+        "bias": -0.032482397329137776,
+        "precision": 0.6051660516605166,
+        "recall": 0.33675564681724846,
+        "f1": 0.43271767810026385,
+        "tp": 164,
+        "tn": 3588,
+        "fp": 107,
+        "fn": 323,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 3384,
+            "predicted": 0.042174251369352656,
+            "observed": 0.057624113475177305
+          },
+          {
+            "lower": 0.1,
+            "n": 382,
+            "predicted": 0.13591425929210788,
+            "observed": 0.18848167539267016
+          },
+          {
+            "lower": 0.2,
+            "n": 189,
+            "predicted": 0.2464728389693351,
+            "observed": 0.42328042328042326
+          },
+          {
+            "lower": 0.3,
+            "n": 91,
+            "predicted": 0.3394996931357851,
+            "observed": 0.46153846153846156
+          },
+          {
+            "lower": 0.4,
+            "n": 40,
+            "predicted": 0.4568338655656744,
+            "observed": 0.6
+          },
+          {
+            "lower": 0.5,
+            "n": 31,
+            "predicted": 0.5407494719070057,
+            "observed": 0.5161290322580645
+          },
+          {
+            "lower": 0.6,
+            "n": 40,
+            "predicted": 0.6440208452584588,
+            "observed": 0.85
+          },
+          {
+            "lower": 0.7,
+            "n": 25,
+            "predicted": 0.7298575993371166,
+            "observed": 0.96
+          },
+          {
+            "lower": 0.8,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4815,
+        "scheduled": 5058
+      },
+      "blend50": {
+        "n": 4182,
+        "positive": 487,
+        "brier": 0.08118231143725353,
+        "bss_climatology": 0.3995361428727505,
+        "bss_persistence": 0.33277047576446006,
+        "pr_auc": 0.5005166147741398,
+        "roc_auc": 0.837697871311751,
+        "ece": 0.032506065795926804,
+        "bias": -0.03250606579592682,
+        "precision": 0.6037735849056604,
+        "recall": 0.32854209445585214,
+        "f1": 0.425531914893617,
+        "tp": 160,
+        "tn": 3590,
+        "fp": 105,
+        "fn": 327,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 3381,
+            "predicted": 0.04148157576476698,
+            "observed": 0.05649216208222419
+          },
+          {
+            "lower": 0.1,
+            "n": 394,
+            "predicted": 0.13803119308026954,
+            "observed": 0.20304568527918782
+          },
+          {
+            "lower": 0.2,
+            "n": 176,
+            "predicted": 0.24774609331506425,
+            "observed": 0.4147727272727273
+          },
+          {
+            "lower": 0.3,
+            "n": 86,
+            "predicted": 0.3380421499417532,
+            "observed": 0.45348837209302323
+          },
+          {
+            "lower": 0.4,
+            "n": 46,
+            "predicted": 0.4547027568244593,
+            "observed": 0.5869565217391305
+          },
+          {
+            "lower": 0.5,
+            "n": 32,
+            "predicted": 0.5443686222748577,
+            "observed": 0.59375
+          },
+          {
+            "lower": 0.6,
+            "n": 44,
+            "predicted": 0.6496145769487939,
+            "observed": 0.8181818181818182
+          },
+          {
+            "lower": 0.7,
+            "n": 23,
+            "predicted": 0.7318275511400485,
+            "observed": 0.9565217391304348
+          },
+          {
+            "lower": 0.8,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4815,
+        "scheduled": 5058
+      },
+      "blend75": {
+        "n": 4182,
+        "positive": 487,
+        "brier": 0.0810234624677778,
+        "bss_climatology": 0.4007110671046852,
+        "bss_persistence": 0.33407603999947844,
+        "pr_auc": 0.4989864648783903,
+        "roc_auc": 0.8399807720628076,
+        "ece": 0.03212929336048709,
+        "bias": -0.032129293360487095,
+        "precision": 0.6375545851528385,
+        "recall": 0.2997946611909651,
+        "f1": 0.40782122905027934,
+        "tp": 146,
+        "tn": 3612,
+        "fp": 83,
+        "fn": 341,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 3351,
+            "predicted": 0.0409293334430692,
+            "observed": 0.05371530886302596
+          },
+          {
+            "lower": 0.1,
+            "n": 420,
+            "predicted": 0.1364774208075731,
+            "observed": 0.20952380952380953
+          },
+          {
+            "lower": 0.2,
+            "n": 182,
+            "predicted": 0.24769092951548646,
+            "observed": 0.4010989010989011
+          },
+          {
+            "lower": 0.3,
+            "n": 80,
+            "predicted": 0.3432078404993442,
+            "observed": 0.5
+          },
+          {
+            "lower": 0.4,
+            "n": 43,
+            "predicted": 0.4450613199876274,
+            "observed": 0.6046511627906976
+          },
+          {
+            "lower": 0.5,
+            "n": 40,
+            "predicted": 0.547921112440964,
+            "observed": 0.6
+          },
+          {
+            "lower": 0.6,
+            "n": 51,
+            "predicted": 0.6545820269169607,
+            "observed": 0.8235294117647058
+          },
+          {
+            "lower": 0.7,
+            "n": 14,
+            "predicted": 0.741503926742679,
+            "observed": 0.9285714285714286
+          },
+          {
+            "lower": 0.8,
+            "n": 1,
+            "predicted": 0.8049860435022841,
+            "observed": 1.0
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4815,
+        "scheduled": 5058
+      }
+    },
+    "native": {
+      "climatology": {
+        "n": 4199,
+        "positive": 487,
+        "brier": 0.13500716006121796,
+        "bss_climatology": 0.0,
+        "bss_persistence": -0.1115959137756164,
+        "pr_auc": 0.11597999523696118,
+        "roc_auc": 0.5,
+        "ece": 0.18021799055427934,
+        "bias": 0.18021799055427934,
+        "precision": 0.11597999523696118,
+        "recall": 1.0,
+        "f1": 0.2078531796841656,
+        "tp": 487,
+        "tn": 0,
+        "fp": 3712,
+        "fn": 0,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.1,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.2,
+            "n": 4199,
+            "predicted": 0.2961979857912405,
+            "observed": 0.11597999523696118
+          },
+          {
+            "lower": 0.3,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.4,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.5,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.6,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.7,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.8,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4839,
+        "scheduled": 5058
+      },
+      "persistence": {
+        "n": 4199,
+        "positive": 487,
+        "brier": 0.12145345119401917,
+        "bss_climatology": 0.10039251889346434,
+        "bss_persistence": 0.0,
+        "pr_auc": 0.1799026875933571,
+        "roc_auc": 0.5694918638922326,
+        "ece": 0.15736982958369913,
+        "bias": 0.1573698295836992,
+        "precision": 0.5202702702702703,
+        "recall": 0.15811088295687886,
+        "f1": 0.24251968503937008,
+        "tp": 77,
+        "tn": 3641,
+        "fp": 71,
+        "fn": 410,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.1,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.2,
+            "n": 4051,
+            "predicted": 0.260767830834561,
+            "observed": 0.10120957788200444
+          },
+          {
+            "lower": 0.3,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.4,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.5,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.6,
+            "n": 148,
+            "predicted": 0.6177394034536893,
+            "observed": 0.5202702702702703
+          },
+          {
+            "lower": 0.7,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.8,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4839,
+        "scheduled": 5058
+      },
+      "v1_frozen": {
+        "n": 4198,
+        "positive": 487,
+        "brier": 0.08910664968689617,
+        "bss_climatology": 0.3400407962887688,
+        "bss_persistence": 0.26640776444454073,
+        "pr_auc": 0.35630620709209027,
+        "roc_auc": 0.7831752761228757,
+        "ece": 0.033406539260920284,
+        "bias": 0.017613469922729642,
+        "precision": 0.4813664596273292,
+        "recall": 0.3182751540041068,
+        "f1": 0.3831891223733004,
+        "tp": 155,
+        "tn": 3544,
+        "fp": 167,
+        "fn": 332,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 1953,
+            "predicted": 0.07356770051989109,
+            "observed": 0.03789042498719918
+          },
+          {
+            "lower": 0.1,
+            "n": 1693,
+            "predicted": 0.1333984760108351,
+            "observed": 0.11577082102776137
+          },
+          {
+            "lower": 0.2,
+            "n": 293,
+            "predicted": 0.24090678361229206,
+            "observed": 0.29692832764505117
+          },
+          {
+            "lower": 0.3,
+            "n": 99,
+            "predicted": 0.34492693105192185,
+            "observed": 0.47474747474747475
+          },
+          {
+            "lower": 0.4,
+            "n": 74,
+            "predicted": 0.4475381454403098,
+            "observed": 0.4864864864864865
+          },
+          {
+            "lower": 0.5,
+            "n": 47,
+            "predicted": 0.553210646318058,
+            "observed": 0.574468085106383
+          },
+          {
+            "lower": 0.6,
+            "n": 23,
+            "predicted": 0.6520943716114923,
+            "observed": 0.6521739130434783
+          },
+          {
+            "lower": 0.7,
+            "n": 10,
+            "predicted": 0.7453901844049705,
+            "observed": 0.4
+          },
+          {
+            "lower": 0.8,
+            "n": 6,
+            "predicted": 0.8526264051233937,
+            "observed": 0.16666666666666666
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4831,
+        "scheduled": 5058
+      },
+      "v1_refit": {
+        "n": 4198,
+        "positive": 487,
+        "brier": 0.08638810986565122,
+        "bss_climatology": 0.3601753808791479,
+        "bss_persistence": 0.28878880684621566,
+        "pr_auc": 0.3816591992188146,
+        "roc_auc": 0.8062810103930985,
+        "ece": 0.01943352647474299,
+        "bias": -0.014200453192293915,
+        "precision": 0.452970297029703,
+        "recall": 0.3757700205338809,
+        "f1": 0.4107744107744108,
+        "tp": 183,
+        "tn": 3490,
+        "fp": 221,
+        "fn": 304,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 2956,
+            "predicted": 0.04331890554126122,
+            "observed": 0.05142083897158322
+          },
+          {
+            "lower": 0.1,
+            "n": 765,
+            "predicted": 0.1352905094181469,
+            "observed": 0.17516339869281045
+          },
+          {
+            "lower": 0.2,
+            "n": 175,
+            "predicted": 0.24118649042152046,
+            "observed": 0.2742857142857143
+          },
+          {
+            "lower": 0.3,
+            "n": 98,
+            "predicted": 0.3469917059031559,
+            "observed": 0.40816326530612246
+          },
+          {
+            "lower": 0.4,
+            "n": 71,
+            "predicted": 0.4506181815520309,
+            "observed": 0.43661971830985913
+          },
+          {
+            "lower": 0.5,
+            "n": 52,
+            "predicted": 0.551245835773753,
+            "observed": 0.5961538461538461
+          },
+          {
+            "lower": 0.6,
+            "n": 34,
+            "predicted": 0.6463748744567192,
+            "observed": 0.7058823529411765
+          },
+          {
+            "lower": 0.7,
+            "n": 31,
+            "predicted": 0.7474461672638388,
+            "observed": 0.6774193548387096
+          },
+          {
+            "lower": 0.8,
+            "n": 13,
+            "predicted": 0.8509321615226798,
+            "observed": 0.38461538461538464
+          },
+          {
+            "lower": 0.9,
+            "n": 3,
+            "predicted": 0.9191268815641896,
+            "observed": 0.3333333333333333
+          }
+        ],
+        "issued": 4831,
+        "scheduled": 5058
+      },
+      "tree": {
+        "n": 4199,
+        "positive": 487,
+        "brier": 0.08179949539190916,
+        "bss_climatology": 0.3941099467997268,
+        "bss_persistence": 0.3264950926652854,
+        "pr_auc": 0.49409146097540063,
+        "roc_auc": 0.8284250978014587,
+        "ece": 0.031701503522023264,
+        "bias": -0.03170150352202327,
+        "precision": 0.5901639344262295,
+        "recall": 0.29568788501026694,
+        "f1": 0.39398084815321477,
+        "tp": 144,
+        "tn": 3612,
+        "fp": 100,
+        "fn": 343,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 3400,
+            "predicted": 0.04338299132957409,
+            "observed": 0.05617647058823529
+          },
+          {
+            "lower": 0.1,
+            "n": 380,
+            "predicted": 0.135774108194716,
+            "observed": 0.2026315789473684
+          },
+          {
+            "lower": 0.2,
+            "n": 197,
+            "predicted": 0.24734703600318128,
+            "observed": 0.4263959390862944
+          },
+          {
+            "lower": 0.3,
+            "n": 91,
+            "predicted": 0.33811598659484804,
+            "observed": 0.42857142857142855
+          },
+          {
+            "lower": 0.4,
+            "n": 42,
+            "predicted": 0.4501749866845425,
+            "observed": 0.5476190476190477
+          },
+          {
+            "lower": 0.5,
+            "n": 35,
+            "predicted": 0.5572382889663526,
+            "observed": 0.6571428571428571
+          },
+          {
+            "lower": 0.6,
+            "n": 30,
+            "predicted": 0.6486496236330102,
+            "observed": 0.8666666666666667
+          },
+          {
+            "lower": 0.7,
+            "n": 24,
+            "predicted": 0.7259564975066247,
+            "observed": 1.0
+          },
+          {
+            "lower": 0.8,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4839,
+        "scheduled": 5058
+      },
+      "tcn": {
+        "n": 4199,
+        "positive": 487,
+        "brier": 0.0807734140119304,
+        "bss_climatology": 0.4017101465188637,
+        "bss_persistence": 0.3349434436169567,
+        "pr_auc": 0.4930152282557412,
+        "roc_auc": 0.8418177573815764,
+        "ece": 0.03111254038003346,
+        "bias": -0.03111254038003346,
+        "precision": 0.5928338762214984,
+        "recall": 0.3737166324435318,
+        "f1": 0.45843828715365237,
+        "tp": 182,
+        "tn": 3587,
+        "fp": 125,
+        "fn": 305,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 3324,
+            "predicted": 0.04078655636375709,
+            "observed": 0.05264741275571601
+          },
+          {
+            "lower": 0.1,
+            "n": 466,
+            "predicted": 0.1360053127441151,
+            "observed": 0.2017167381974249
+          },
+          {
+            "lower": 0.2,
+            "n": 176,
+            "predicted": 0.24853107134101915,
+            "observed": 0.38636363636363635
+          },
+          {
+            "lower": 0.3,
+            "n": 83,
+            "predicted": 0.34270534366572586,
+            "observed": 0.5180722891566265
+          },
+          {
+            "lower": 0.4,
+            "n": 44,
+            "predicted": 0.44149121089444404,
+            "observed": 0.6136363636363636
+          },
+          {
+            "lower": 0.5,
+            "n": 42,
+            "predicted": 0.5503879421583856,
+            "observed": 0.6190476190476191
+          },
+          {
+            "lower": 0.6,
+            "n": 51,
+            "predicted": 0.6463722259992646,
+            "observed": 0.8235294117647058
+          },
+          {
+            "lower": 0.7,
+            "n": 12,
+            "predicted": 0.742287263020074,
+            "observed": 0.9166666666666666
+          },
+          {
+            "lower": 0.8,
+            "n": 1,
+            "predicted": 0.8051042398675796,
+            "observed": 1.0
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4839,
+        "scheduled": 5058
+      },
+      "blend25": {
+        "n": 4199,
+        "positive": 487,
+        "brier": 0.08123958050802327,
+        "bss_climatology": 0.3982572444958785,
+        "bss_persistence": 0.3311052118375388,
+        "pr_auc": 0.49806247678724724,
+        "roc_auc": 0.8344870733909227,
+        "ece": 0.03246661134597487,
+        "bias": -0.03210308020564757,
+        "precision": 0.6029411764705882,
+        "recall": 0.33675564681724846,
+        "f1": 0.4321475625823452,
+        "tp": 164,
+        "tn": 3604,
+        "fp": 108,
+        "fn": 323,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 3398,
+            "predicted": 0.04213340515976539,
+            "observed": 0.05738669805768099
+          },
+          {
+            "lower": 0.1,
+            "n": 384,
+            "predicted": 0.1359668666733912,
+            "observed": 0.1875
+          },
+          {
+            "lower": 0.2,
+            "n": 190,
+            "predicted": 0.2467381292639684,
+            "observed": 0.42105263157894735
+          },
+          {
+            "lower": 0.3,
+            "n": 91,
+            "predicted": 0.3394996931357851,
+            "observed": 0.46153846153846156
+          },
+          {
+            "lower": 0.4,
+            "n": 40,
+            "predicted": 0.4568338655656744,
+            "observed": 0.6
+          },
+          {
+            "lower": 0.5,
+            "n": 31,
+            "predicted": 0.5407494719070057,
+            "observed": 0.5161290322580645
+          },
+          {
+            "lower": 0.6,
+            "n": 40,
+            "predicted": 0.6440208452584588,
+            "observed": 0.85
+          },
+          {
+            "lower": 0.7,
+            "n": 25,
+            "predicted": 0.7298575993371166,
+            "observed": 0.96
+          },
+          {
+            "lower": 0.8,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4839,
+        "scheduled": 5058
+      },
+      "blend50": {
+        "n": 4199,
+        "positive": 487,
+        "brier": 0.080885438265067,
+        "bss_climatology": 0.40088038124503833,
+        "bss_persistence": 0.3340210799291794,
+        "pr_auc": 0.49980058438722896,
+        "roc_auc": 0.8378603386320187,
+        "ece": 0.03214058528212546,
+        "bias": -0.03214058528212546,
+        "precision": 0.6037735849056604,
+        "recall": 0.32854209445585214,
+        "f1": 0.425531914893617,
+        "tp": 160,
+        "tn": 3607,
+        "fp": 105,
+        "fn": 327,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 3395,
+            "predicted": 0.04143136494787886,
+            "observed": 0.05625920471281296
+          },
+          {
+            "lower": 0.1,
+            "n": 396,
+            "predicted": 0.1380749316198219,
+            "observed": 0.20202020202020202
+          },
+          {
+            "lower": 0.2,
+            "n": 177,
+            "predicted": 0.24791922484281143,
+            "observed": 0.4124293785310734
+          },
+          {
+            "lower": 0.3,
+            "n": 86,
+            "predicted": 0.3380421499417532,
+            "observed": 0.45348837209302323
+          },
+          {
+            "lower": 0.4,
+            "n": 46,
+            "predicted": 0.4547027568244593,
+            "observed": 0.5869565217391305
+          },
+          {
+            "lower": 0.5,
+            "n": 32,
+            "predicted": 0.5443686222748577,
+            "observed": 0.59375
+          },
+          {
+            "lower": 0.6,
+            "n": 44,
+            "predicted": 0.6496145769487939,
+            "observed": 0.8181818181818182
+          },
+          {
+            "lower": 0.7,
+            "n": 23,
+            "predicted": 0.7318275511400485,
+            "observed": 0.9565217391304348
+          },
+          {
+            "lower": 0.8,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4839,
+        "scheduled": 5058
+      },
+      "blend75": {
+        "n": 4199,
+        "positive": 487,
+        "brier": 0.0807245331106903,
+        "bss_climatology": 0.40207220806595456,
+        "bss_persistence": 0.3353459097532381,
+        "pr_auc": 0.4983463714092559,
+        "roc_auc": 0.840172612936345,
+        "ece": 0.03177724421001393,
+        "bias": -0.03177724421001392,
+        "precision": 0.6375545851528385,
+        "recall": 0.2997946611909651,
+        "f1": 0.40782122905027934,
+        "tp": 146,
+        "tn": 3629,
+        "fp": 83,
+        "fn": 341,
+        "bins": [
+          {
+            "lower": 0.0,
+            "n": 3365,
+            "predicted": 0.04087098806967046,
+            "observed": 0.05349182763744428
+          },
+          {
+            "lower": 0.1,
+            "n": 422,
+            "predicted": 0.1365323541775588,
+            "observed": 0.20853080568720378
+          },
+          {
+            "lower": 0.2,
+            "n": 183,
+            "predicted": 0.24775404566700407,
+            "observed": 0.3989071038251366
+          },
+          {
+            "lower": 0.3,
+            "n": 80,
+            "predicted": 0.3432078404993442,
+            "observed": 0.5
+          },
+          {
+            "lower": 0.4,
+            "n": 43,
+            "predicted": 0.4450613199876274,
+            "observed": 0.6046511627906976
+          },
+          {
+            "lower": 0.5,
+            "n": 40,
+            "predicted": 0.547921112440964,
+            "observed": 0.6
+          },
+          {
+            "lower": 0.6,
+            "n": 51,
+            "predicted": 0.6545820269169607,
+            "observed": 0.8235294117647058
+          },
+          {
+            "lower": 0.7,
+            "n": 14,
+            "predicted": 0.741503926742679,
+            "observed": 0.9285714285714286
+          },
+          {
+            "lower": 0.8,
+            "n": 1,
+            "predicted": 0.8049860435022841,
+            "observed": 1.0
+          },
+          {
+            "lower": 0.9,
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ],
+        "issued": 4839,
+        "scheduled": 5058
+      }
+    }
+  },
+  "metric_ci": {
+    "matched": {
+      "climatology": {
+        "brier": [
+          0.11753107021506223,
+          0.15682826860336235
+        ],
+        "bss_climatology": [
+          0.0,
+          0.0
+        ],
+        "bss_persistence": [
+          -0.14788481412264096,
+          -0.08307256168498298
+        ],
+        "pr_auc": [
+          0.07310483054831743,
+          0.1695150611853096
+        ],
+        "roc_auc": [
+          0.5,
+          0.5
+        ],
+        "ece": [
+          0.12668292460593097,
+          0.22309315524292314
+        ],
+        "bias": [
+          0.12668292460593092,
+          0.22309315524292309
+        ],
+        "precision": [
+          0.07310483054831743,
+          0.1695150611853096
+        ],
+        "recall": [
+          1.0,
+          1.0
+        ],
+        "f1": [
+          0.13624918683695492,
+          0.28988948516915514
+        ],
+        "tp": [
+          291.0,
+          726.0
+        ],
+        "tn": [
+          0.0,
+          0.0
+        ],
+        "fp": [
+          3301.95,
+          4059.05
+        ],
+        "fn": [
+          0.0,
+          0.0
+        ]
+      },
+      "persistence": {
+        "brier": [
+          0.10409722306821763,
+          0.14237884816315685
+        ],
+        "bss_climatology": [
+          0.07670082743498938,
+          0.12883244286921308
+        ],
+        "bss_persistence": [
+          0.0,
+          0.0
+        ],
+        "pr_auc": [
+          0.09731651324520547,
+          0.2610830633362421
+        ],
+        "roc_auc": [
+          0.5295713429499723,
+          0.5997037487329243
+        ],
+        "ece": [
+          0.11245456122640739,
+          0.19460992857293252
+        ],
+        "bias": [
+          0.11203620733601384,
+          0.19460992857293252
+        ],
+        "precision": [
+          0.2957612340710932,
+          0.6453543567853989
+        ],
+        "recall": [
+          0.07572237242311593,
+          0.2176484660849986
+        ],
+        "f1": [
+          0.12146094692823665,
+          0.32452855838884465
+        ],
+        "tp": [
+          25.0,
+          146.02499999999998
+        ],
+        "tn": [
+          3226.925,
+          3989.025
+        ],
+        "fp": [
+          46.975,
+          98.0
+        ],
+        "fn": [
+          260.0,
+          580.1249999999999
+        ]
+      },
+      "v1_frozen": {
+        "brier": [
+          0.06393943855851036,
+          0.11618624107376735
+        ],
+        "bss_climatology": [
+          0.2481448198685374,
+          0.4564725472990872
+        ],
+        "bss_persistence": [
+          0.1774921358649713,
+          0.3811160144306703
+        ],
+        "pr_auc": [
+          0.17869830514756815,
+          0.49609091507833475
+        ],
+        "roc_auc": [
+          0.6947987970933434,
+          0.846954866735327
+        ],
+        "ece": [
+          0.020654598447844872,
+          0.05527505951603763
+        ],
+        "bias": [
+          -0.013002229754222543,
+          0.04375205135263735
+        ],
+        "precision": [
+          0.25957560510392,
+          0.5796183573363455
+        ],
+        "recall": [
+          0.12751258879597158,
+          0.45915571294803464
+        ],
+        "f1": [
+          0.17356480960744786,
+          0.5090930856852645
+        ],
+        "tp": [
+          41.975,
+          311.0
+        ],
+        "tn": [
+          3130.85,
+          3886.0
+        ],
+        "fp": [
+          101.975,
+          249.02499999999998
+        ],
+        "fn": [
+          225.925,
+          443.0
+        ]
+      },
+      "v1_refit": {
+        "brier": [
+          0.061088762392007265,
+          0.1128034222994141
+        ],
+        "bss_climatology": [
+          0.25899167037667065,
+          0.48811682337277756
+        ],
+        "bss_persistence": [
+          0.19275341371766308,
+          0.41461983836268884
+        ],
+        "pr_auc": [
+          0.1943887504564093,
+          0.5209307874744341
+        ],
+        "roc_auc": [
+          0.7207266430454774,
+          0.8698269230966037
+        ],
+        "ece": [
+          0.010325436512871641,
+          0.04545972178183815
+        ],
+        "bias": [
+          -0.03885328550674698,
+          0.006624841301402559
+        ],
+        "precision": [
+          0.2581128747795415,
+          0.5277233362535536
+        ],
+        "recall": [
+          0.14895599040335883,
+          0.5634735439830737
+        ],
+        "f1": [
+          0.1861215121512151,
+          0.5357862734729877
+        ],
+        "tp": [
+          47.0,
+          383.07499999999993
+        ],
+        "tn": [
+          3047.825,
+          3854.125
+        ],
+        "fp": [
+          116.975,
+          365.0
+        ],
+        "fn": [
+          203.975,
+          403.0
+        ]
+      },
+      "tree": {
+        "brier": [
+          0.05737534843701521,
+          0.10771020212712938
+        ],
+        "bss_climatology": [
+          0.29155214742840363,
+          0.5172129868272619
+        ],
+        "bss_persistence": [
+          0.2299433817459825,
+          0.4497109681040643
+        ],
+        "pr_auc": [
+          0.2522666324645945,
+          0.6267655914691121
+        ],
+        "roc_auc": [
+          0.7450194262222205,
+          0.8865552658096312
+        ],
+        "ece": [
+          0.01343229127116861,
+          0.05812915185570927
+        ],
+        "bias": [
+          -0.057323568668908004,
+          -0.00960208676809043
+        ],
+        "precision": [
+          0.3157337198929527,
+          0.6644925892317
+        ],
+        "recall": [
+          0.06810608292215922,
+          0.47922931766860893
+        ],
+        "f1": [
+          0.112148484975483,
+          0.5499685315877751
+        ],
+        "tp": [
+          24.975,
+          318.04999999999995
+        ],
+        "tn": [
+          3181.975,
+          3981.0
+        ],
+        "fp": [
+          37.900000000000006,
+          186.0
+        ],
+        "fn": [
+          232.925,
+          452.04999999999995
+        ]
+      },
+      "tcn": {
+        "brier": [
+          0.05644701872242002,
+          0.10686076274366188
+        ],
+        "bss_climatology": [
+          0.30560240257454485,
+          0.5194687849570602
+        ],
+        "bss_persistence": [
+          0.2404428397956887,
+          0.45394908448854315
+        ],
+        "pr_auc": [
+          0.27370260069460045,
+          0.6066241361529144
+        ],
+        "roc_auc": [
+          0.7663628752559116,
+          0.8935443905157945
+        ],
+        "ece": [
+          0.013763560726100285,
+          0.0554486759898171
+        ],
+        "bias": [
+          -0.054478448923791875,
+          -0.010285710126550489
+        ],
+        "precision": [
+          0.40120370370370373,
+          0.660670138803414
+        ],
+        "recall": [
+          0.13078791317094987,
+          0.5515941616008105
+        ],
+        "f1": [
+          0.19922990265969617,
+          0.5943280539962577
+        ],
+        "tp": [
+          46.975,
+          373.04999999999995
+        ],
+        "tn": [
+          3161.925,
+          3959.1
+        ],
+        "fp": [
+          50.975,
+          221.02499999999998
+        ],
+        "fn": [
+          208.0,
+          402.07499999999993
+        ]
+      },
+      "blend25": {
+        "brier": [
+          0.0568215888542395,
+          0.10685411918439357
+        ],
+        "bss_climatology": [
+          0.2968547162987111,
+          0.5198992822769081
+        ],
+        "bss_persistence": [
+          0.2356599635448398,
+          0.45291792135617454
+        ],
+        "pr_auc": [
+          0.2634367551679812,
+          0.6242904456991496
+        ],
+        "roc_auc": [
+          0.7537365466105009,
+          0.8902690092783002
+        ],
+        "ece": [
+          0.014322747582810685,
+          0.058579306302463975
+        ],
+        "bias": [
+          -0.05665090531191838,
+          -0.010723304271943207
+        ],
+        "precision": [
+          0.391304347826087,
+          0.6737934819710792
+        ],
+        "recall": [
+          0.09536751430684264,
+          0.5170796078502908
+        ],
+        "f1": [
+          0.154682944606414,
+          0.5724083905488881
+        ],
+        "tp": [
+          35.0,
+          349.0
+        ],
+        "tn": [
+          3172.925,
+          3976.1749999999997
+        ],
+        "fp": [
+          35.975,
+          199.0
+        ],
+        "fn": [
+          218.0,
+          426.025
+        ]
+      },
+      "blend50": {
+        "brier": [
+          0.05646872928141078,
+          0.10649668430446656
+        ],
+        "bss_climatology": [
+          0.30225016990399806,
+          0.5208682637136653
+        ],
+        "bss_persistence": [
+          0.24170479555669078,
+          0.4542331032687245
+        ],
+        "pr_auc": [
+          0.26767612318995737,
+          0.6211438069377376
+        ],
+        "roc_auc": [
+          0.7585531250216432,
+          0.8918351897620714
+        ],
+        "ece": [
+          0.014225736639277477,
+          0.056892137686630255
+        ],
+        "bias": [
+          -0.05584514473823896,
+          -0.011316840678590285
+        ],
+        "precision": [
+          0.38155034324942794,
+          0.6625030339805825
+        ],
+        "recall": [
+          0.08645395395395396,
+          0.5097750601776277
+        ],
+        "f1": [
+          0.14249469236751938,
+          0.5684334740573745
+        ],
+        "tp": [
+          30.975,
+          344.0
+        ],
+        "tn": [
+          3174.0,
+          3981.025
+        ],
+        "fp": [
+          35.975,
+          194.04999999999995
+        ],
+        "fn": [
+          219.975,
+          431.025
+        ]
+      },
+      "blend75": {
+        "brier": [
+          0.05633832410180087,
+          0.10641480729719373
+        ],
+        "bss_climatology": [
+          0.30474883952315085,
+          0.5206400254407075
+        ],
+        "bss_persistence": [
+          0.24169430158082916,
+          0.4546466560769912
+        ],
+        "pr_auc": [
+          0.2723143375546991,
+          0.6161042167360598
+        ],
+        "roc_auc": [
+          0.7626467377717169,
+          0.8923291146013776
+        ],
+        "ece": [
+          0.014308698934854137,
+          0.05656710688730318
+        ],
+        "bias": [
+          -0.0548783654949444,
+          -0.011116193431149132
+        ],
+        "precision": [
+          0.4283643892339544,
+          0.6807835943729563
+        ],
+        "recall": [
+          0.060258737668243675,
+          0.47275385962120003
+        ],
+        "f1": [
+          0.10502392344497609,
+          0.5545881986961579
+        ],
+        "tp": [
+          18.0,
+          318.025
+        ],
+        "tn": [
+          3201.975,
+          3993.05
+        ],
+        "fp": [
+          24.950000000000003,
+          165.0
+        ],
+        "fn": [
+          227.0,
+          450.025
+        ]
+      }
+    },
+    "native": {
+      "climatology": {
+        "brier": [
+          0.11740580498403422,
+          0.15655332071020825
+        ],
+        "bss_climatology": [
+          0.0,
+          0.0
+        ],
+        "bss_persistence": [
+          -0.14817988616785346,
+          -0.08353675854261294
+        ],
+        "pr_auc": [
+          0.0727975096626178,
+          0.16884051463035632
+        ],
+        "roc_auc": [
+          0.5,
+          0.5
+        ],
+        "ece": [
+          0.12735747116088425,
+          0.22340047612862277
+        ],
+        "bias": [
+          0.12735747116088417,
+          0.2234004761286227
+        ],
+        "precision": [
+          0.0727975096626178,
+          0.16884051463035632
+        ],
+        "recall": [
+          1.0,
+          1.0
+        ],
+        "f1": [
+          0.1357152843015121,
+          0.28890257003438735
+        ],
+        "tp": [
+          291.0,
+          726.0
+        ],
+        "tn": [
+          0.0,
+          0.0
+        ],
+        "fp": [
+          3318.8,
+          4070.0
+        ],
+        "fn": [
+          0.0,
+          0.0
+        ]
+      },
+      "persistence": {
+        "brier": [
+          0.10395497794916977,
+          0.1420344790696826
+        ],
+        "bss_climatology": [
+          0.07709637709885227,
+          0.12905632543869003
+        ],
+        "bss_persistence": [
+          0.0,
+          0.0
+        ],
+        "pr_auc": [
+          0.09707655788071884,
+          0.2605433512930613
+        ],
+        "roc_auc": [
+          0.5296025776109557,
+          0.5997470138579318
+        ],
+        "ece": [
+          0.11321573853336037,
+          0.19483910566777302
+        ],
+        "bias": [
+          0.11284733331539218,
+          0.19483910566777307
+        ],
+        "precision": [
+          0.2957612340710932,
+          0.6453543567853989
+        ],
+        "recall": [
+          0.07572237242311593,
+          0.2176484660849986
+        ],
+        "f1": [
+          0.12146094692823665,
+          0.32452855838884465
+        ],
+        "tp": [
+          25.0,
+          146.02499999999998
+        ],
+        "tn": [
+          3240.925,
+          4001.1499999999996
+        ],
+        "fp": [
+          46.975,
+          98.0
+        ],
+        "fn": [
+          260.0,
+          580.1249999999999
+        ]
+      },
+      "v1_frozen": {
+        "brier": [
+          0.0638861271107572,
+          0.11617473463149668
+        ],
+        "bss_climatology": [
+          0.2489665972659561,
+          0.4583237073757021
+        ],
+        "bss_persistence": [
+          0.17938863585901682,
+          0.38168013429659386
+        ],
+        "pr_auc": [
+          0.17781710596234748,
+          0.49519102095840395
+        ],
+        "roc_auc": [
+          0.6945271192180781,
+          0.846742747089702
+        ],
+        "ece": [
+          0.0206601342207868,
+          0.054963718537979815
+        ],
+        "bias": [
+          -0.012450230842669266,
+          0.044541296789338575
+        ],
+        "precision": [
+          0.25673699655940097,
+          0.578652606373181
+        ],
+        "recall": [
+          0.12751258879597158,
+          0.45915571294803464
+        ],
+        "f1": [
+          0.17261173219444792,
+          0.5088061507341924
+        ],
+        "tp": [
+          41.975,
+          311.0
+        ],
+        "tn": [
+          3144.8,
+          3906.075
+        ],
+        "fp": [
+          103.0,
+          250.0
+        ],
+        "fn": [
+          225.925,
+          443.0
+        ]
+      },
+      "v1_refit": {
+        "brier": [
+          0.06064918502794632,
+          0.11234003931971384
+        ],
+        "bss_climatology": [
+          0.26109204304979866,
+          0.48832360403502534
+        ],
+        "bss_persistence": [
+          0.1943709272469786,
+          0.41559773106156517
+        ],
+        "pr_auc": [
+          0.19357927362131488,
+          0.5206201780632452
+        ],
+        "roc_auc": [
+          0.7207399497969663,
+          0.8695034585770032
+        ],
+        "ece": [
+          0.010169989718547694,
+          0.04497280209176733
+        ],
+        "bias": [
+          -0.03817851555882067,
+          0.006875919130534595
+        ],
+        "precision": [
+          0.2581128747795415,
+          0.5277233362535536
+        ],
+        "recall": [
+          0.14895599040335883,
+          0.5634735439830737
+        ],
+        "f1": [
+          0.1861215121512151,
+          0.5357862734729877
+        ],
+        "tp": [
+          47.0,
+          383.07499999999993
+        ],
+        "tn": [
+          3056.9,
+          3872.025
+        ],
+        "fp": [
+          116.975,
+          365.0
+        ],
+        "fn": [
+          203.975,
+          403.0
+        ]
+      },
+      "tree": {
+        "brier": [
+          0.057077476827253816,
+          0.10724670530318921
+        ],
+        "bss_climatology": [
+          0.2933622384942789,
+          0.5182172125403635
+        ],
+        "bss_persistence": [
+          0.23156330372113018,
+          0.4509269735938982
+        ],
+        "pr_auc": [
+          0.2511606763854585,
+          0.6262278895396898
+        ],
+        "roc_auc": [
+          0.7450350439375281,
+          0.8864175190738677
+        ],
+        "ece": [
+          0.013272709478542836,
+          0.0575172474653947
+        ],
+        "bias": [
+          -0.05675040051986814,
+          -0.009363881103152864
+        ],
+        "precision": [
+          0.3124606092436975,
+          0.6642761446387931
+        ],
+        "recall": [
+          0.06810608292215922,
+          0.47922931766860893
+        ],
+        "f1": [
+          0.11185543374046437,
+          0.5494633465707847
+        ],
+        "tp": [
+          24.975,
+          318.04999999999995
+        ],
+        "tn": [
+          3194.0,
+          3991.1749999999997
+        ],
+        "fp": [
+          37.925000000000004,
+          187.0
+        ],
+        "fn": [
+          232.925,
+          452.04999999999995
+        ]
+      },
+      "tcn": {
+        "brier": [
+          0.056212495387824926,
+          0.10653321747036858
+        ],
+        "bss_climatology": [
+          0.3068712751764453,
+          0.5204850689295089
+        ],
+        "bss_persistence": [
+          0.24166335061567298,
+          0.4554008021860014
+        ],
+        "pr_auc": [
+          0.27305948004641034,
+          0.6053235901398311
+        ],
+        "roc_auc": [
+          0.7669349301646754,
+          0.8935881699255365
+        ],
+        "ece": [
+          0.013689706104114427,
+          0.05485242484319569
+        ],
+        "bias": [
+          -0.05397786918280696,
+          -0.010168163430589308
+        ],
+        "precision": [
+          0.40120370370370373,
+          0.660670138803414
+        ],
+        "recall": [
+          0.13078791317094987,
+          0.5515941616008105
+        ],
+        "f1": [
+          0.19922990265969617,
+          0.5943280539962577
+        ],
+        "tp": [
+          46.975,
+          373.04999999999995
+        ],
+        "tn": [
+          3174.975,
+          3970.1
+        ],
+        "fp": [
+          50.975,
+          221.02499999999998
+        ],
+        "fn": [
+          208.0,
+          402.07499999999993
+        ]
+      },
+      "blend25": {
+        "brier": [
+          0.05659382920672697,
+          0.10636191673179139
+        ],
+        "bss_climatology": [
+          0.29867578471399714,
+          0.5208885333729348
+        ],
+        "bss_persistence": [
+          0.2372947554979123,
+          0.4540251962737203
+        ],
+        "pr_auc": [
+          0.26235486877727915,
+          0.6239180232763551
+        ],
+        "roc_auc": [
+          0.7538321019039639,
+          0.8901866163726984
+        ],
+        "ece": [
+          0.014060494396226416,
+          0.05788280011065543
+        ],
+        "bias": [
+          -0.056094814311295794,
+          -0.010578565895525624
+        ],
+        "precision": [
+          0.3901652242328875,
+          0.6721382136800452
+        ],
+        "recall": [
+          0.09536751430684264,
+          0.5170796078502908
+        ],
+        "f1": [
+          0.15408653015130389,
+          0.5719444920588402
+        ],
+        "tp": [
+          35.0,
+          349.0
+        ],
+        "tn": [
+          3188.925,
+          3987.1499999999996
+        ],
+        "fp": [
+          36.0,
+          199.04999999999995
+        ],
+        "fn": [
+          218.0,
+          426.025
+        ]
+      },
+      "blend50": {
+        "brier": [
+          0.056239359443148826,
+          0.10604618240075475
+        ],
+        "bss_climatology": [
+          0.3039537730669154,
+          0.5217525878773
+        ],
+        "bss_persistence": [
+          0.24289348024352253,
+          0.455379282441159
+        ],
+        "pr_auc": [
+          0.2664222426124572,
+          0.6208979199004553
+        ],
+        "roc_auc": [
+          0.7589985686444795,
+          0.8917819911795625
+        ],
+        "ece": [
+          0.01403523615731957,
+          0.05629881744211851
+        ],
+        "bias": [
+          -0.05530593691851095,
+          -0.011259570978047006
+        ],
+        "precision": [
+          0.38155034324942794,
+          0.6625030339805825
+        ],
+        "recall": [
+          0.08645395395395396,
+          0.5097750601776277
+        ],
+        "f1": [
+          0.14249469236751938,
+          0.5684334740573745
+        ],
+        "tp": [
+          30.975,
+          344.0
+        ],
+        "tn": [
+          3193.975,
+          3992.025
+        ],
+        "fp": [
+          35.975,
+          194.04999999999995
+        ],
+        "fn": [
+          219.975,
+          431.025
+        ]
+      },
+      "blend75": {
+        "brier": [
+          0.05610544450077188,
+          0.10600849802831921
+        ],
+        "bss_climatology": [
+          0.30648370059414376,
+          0.5218932122264344
+        ],
+        "bss_persistence": [
+          0.2428584875770881,
+          0.45606218470655774
+        ],
+        "pr_auc": [
+          0.27155814035720566,
+          0.6150248374891107
+        ],
+        "roc_auc": [
+          0.7631839717931246,
+          0.8925389699891911
+        ],
+        "ece": [
+          0.014128601449625598,
+          0.05608962454628425
+        ],
+        "bias": [
+          -0.05450647498097554,
+          -0.010990671701235768
+        ],
+        "precision": [
+          0.4283643892339544,
+          0.6807835943729563
+        ],
+        "recall": [
+          0.060258737668243675,
+          0.47275385962120003
+        ],
+        "f1": [
+          0.10502392344497609,
+          0.5545881986961579
+        ],
+        "tp": [
+          18.0,
+          318.025
+        ],
+        "tn": [
+          3214.975,
+          4006.1499999999996
+        ],
+        "fp": [
+          24.950000000000003,
+          165.0
+        ],
+        "fn": [
+          227.0,
+          450.025
+        ]
+      }
+    }
+  },
+  "paired_candidate_minus_model_brier_ci": {
+    "matched": {
+      "climatology": [
+        -0.06402996768609019,
+        -0.0451796992555482
+      ],
+      "persistence": [
+        -0.048773741563544436,
+        -0.033000245276048994
+      ],
+      "v1_frozen": [
+        -0.012680215278447789,
+        -0.004611423423856063
+      ],
+      "v1_refit": [
+        -0.008493781346262705,
+        -0.002865082203085589
+      ],
+      "tree": [
+        -0.0024903349819974207,
+        0.00037556991095398913
+      ],
+      "tcn": [
+        -0.0005996825044122269,
+        0.00039151894696605997
+      ],
+      "blend25": [
+        -0.0014198370726302813,
+        0.0004289612737482693
+      ],
+      "blend50": [
+        -0.0006077562754346435,
+        0.0003136274286271072
+      ],
+      "blend75": [
+        0.0,
+        0.0
+      ]
+    },
+    "native": {
+      "climatology": [
+        -0.06405483632735953,
+        -0.04529887340312549
+      ],
+      "persistence": [
+        -0.048828636971147185,
+        -0.03309733489381205
+      ],
+      "v1_frozen": [
+        -0.012680215278447789,
+        -0.004611423423856063
+      ],
+      "v1_refit": [
+        -0.008493781346262705,
+        -0.002865082203085589
+      ],
+      "tree": [
+        -0.002490949980229609,
+        0.0003682023874056813
+      ],
+      "tcn": [
+        -0.0005951491285705112,
+        0.0003929980131184577
+      ],
+      "blend25": [
+        -0.001419178906375974,
+        0.000425325779226816
+      ],
+      "blend50": [
+        -0.0006067343604157156,
+        0.0003095307181514789
+      ],
+      "blend75": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "stress": [
+    {
+      "model": "v1_refit",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": false,
+      "input_eligible": 4815,
+      "issued": 4815,
+      "reference_issued": 4815,
+      "scored": 4182,
+      "brier_delta": -0.0002496061302059843,
+      "bias_delta": 0.0068242183279546
+    },
+    {
+      "model": "v1_refit",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": false,
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": -0.0002440835035101424,
+      "bias_delta": 0.006821917698841789
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": false,
+      "input_eligible": 4815,
+      "issued": 4815,
+      "reference_issued": 4815,
+      "scored": 4182,
+      "brier_delta": 0.0010018946755960823,
+      "bias_delta": -0.030844476699331012
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": false,
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": 0.0009668641484813362,
+      "bias_delta": -0.030852133876665577
+    },
+    {
+      "model": "blend75",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": false,
+      "input_eligible": 4815,
+      "issued": 4815,
+      "reference_issued": 4815,
+      "scored": 4182,
+      "brier_delta": 0.0002669625097831696,
+      "bias_delta": -0.00170281111286711
+    },
+    {
+      "model": "blend75",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": false,
+      "input_eligible": 5058,
+      "issued": 4839,
+      "reference_issued": 4839,
+      "scored": 4199,
+      "brier_delta": 0.0002637561517581516,
+      "bias_delta": -0.0017039889705548553
+    },
+    {
+      "model": "v1_refit",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": true,
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_refit",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": true,
+      "input_eligible": 5058,
+      "issued": 0,
+      "reference_issued": 4831,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": true,
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": true,
+      "input_eligible": 5058,
+      "issued": 0,
+      "reference_issued": 4831,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "blend75",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": true,
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "blend75",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": true,
+      "input_eligible": 5058,
+      "issued": 4839,
+      "reference_issued": 4839,
+      "scored": 4199,
+      "brier_delta": 0.0002637561517581516,
+      "bias_delta": -0.0017039889705548553
+    },
+    {
+      "model": "v1_refit",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": false,
+      "input_eligible": 4815,
+      "issued": 4815,
+      "reference_issued": 4815,
+      "scored": 4182,
+      "brier_delta": 0.0005640785841429519,
+      "bias_delta": -0.008994668049781978
+    },
+    {
+      "model": "v1_refit",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": false,
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": 0.0005565222136425657,
+      "bias_delta": -0.008990935774696594
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": false,
+      "input_eligible": 4815,
+      "issued": 4815,
+      "reference_issued": 4815,
+      "scored": 4182,
+      "brier_delta": 0.0009495631423683537,
+      "bias_delta": 0.024788108716646762
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": false,
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": 0.000977725190115672,
+      "bias_delta": 0.02479623301193045
+    },
+    {
+      "model": "blend75",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": false,
+      "input_eligible": 4815,
+      "issued": 4815,
+      "reference_issued": 4815,
+      "scored": 4182,
+      "brier_delta": 0.0002669625097831696,
+      "bias_delta": -0.00170281111286711
+    },
+    {
+      "model": "blend75",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": false,
+      "input_eligible": 5058,
+      "issued": 4839,
+      "reference_issued": 4839,
+      "scored": 4199,
+      "brier_delta": 0.0002637561517581516,
+      "bias_delta": -0.0017039889705548553
+    },
+    {
+      "model": "v1_refit",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": true,
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_refit",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": true,
+      "input_eligible": 5058,
+      "issued": 0,
+      "reference_issued": 4831,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": true,
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": true,
+      "input_eligible": 5058,
+      "issued": 0,
+      "reference_issued": 4831,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "blend75",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": true,
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "blend75",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": true,
+      "input_eligible": 5058,
+      "issued": 4839,
+      "reference_issued": 4839,
+      "scored": 4199,
+      "brier_delta": 0.0002637561517581516,
+      "bias_delta": -0.0017039889705548553
+    },
+    {
+      "model": "v1_refit",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": false,
+      "input_eligible": 4815,
+      "issued": 4815,
+      "reference_issued": 4815,
+      "scored": 4182,
+      "brier_delta": -0.00034793504696715993,
+      "bias_delta": 0.01290785068388239
+    },
+    {
+      "model": "v1_refit",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": false,
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": -0.000337612963375436,
+      "bias_delta": 0.01290386555649415
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": false,
+      "input_eligible": 4815,
+      "issued": 4815,
+      "reference_issued": 4815,
+      "scored": 4182,
+      "brier_delta": 0.0009724185479306618,
+      "bias_delta": -0.030442864225692593
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": false,
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": 0.0009378479323771671,
+      "bias_delta": -0.030450443145691876
+    },
+    {
+      "model": "blend75",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": false,
+      "input_eligible": 4815,
+      "issued": 4815,
+      "reference_issued": 4815,
+      "scored": 4182,
+      "brier_delta": -0.0002364432746715106,
+      "bias_delta": 0.0017692514163390807
+    },
+    {
+      "model": "blend75",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": false,
+      "input_eligible": 5058,
+      "issued": 4839,
+      "reference_issued": 4839,
+      "scored": 4199,
+      "brier_delta": -0.00023420467234075426,
+      "bias_delta": 0.0017665852525901686
+    },
+    {
+      "model": "v1_refit",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": true,
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_refit",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": true,
+      "input_eligible": 5058,
+      "issued": 0,
+      "reference_issued": 4831,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": true,
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": true,
+      "input_eligible": 5058,
+      "issued": 0,
+      "reference_issued": 4831,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "blend75",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": true,
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "blend75",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": true,
+      "input_eligible": 5058,
+      "issued": 4839,
+      "reference_issued": 4839,
+      "scored": 4199,
+      "brier_delta": -0.00023420467234075426,
+      "bias_delta": 0.0017665852525901686
+    },
+    {
+      "model": "v1_refit",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": false,
+      "input_eligible": 4815,
+      "issued": 4815,
+      "reference_issued": 4815,
+      "scored": 4182,
+      "brier_delta": 0.00019635148357297072,
+      "bias_delta": -0.003656635486905691
+    },
+    {
+      "model": "v1_refit",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": false,
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": 0.0001933213300366471,
+      "bias_delta": -0.003655216683605359
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": false,
+      "input_eligible": 4815,
+      "issued": 4815,
+      "reference_issued": 4815,
+      "scored": 4182,
+      "brier_delta": 0.0009892656873420752,
+      "bias_delta": 0.025362912177806955
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": false,
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": 0.0010180845626347884,
+      "bias_delta": 0.025371241502670422
+    },
+    {
+      "model": "blend75",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": false,
+      "input_eligible": 4815,
+      "issued": 4815,
+      "reference_issued": 4815,
+      "scored": 4182,
+      "brier_delta": -0.0002364432746715106,
+      "bias_delta": 0.0017692514163390807
+    },
+    {
+      "model": "blend75",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": false,
+      "input_eligible": 5058,
+      "issued": 4839,
+      "reference_issued": 4839,
+      "scored": 4199,
+      "brier_delta": -0.00023420467234075426,
+      "bias_delta": 0.0017665852525901686
+    },
+    {
+      "model": "v1_refit",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": true,
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_refit",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": true,
+      "input_eligible": 5058,
+      "issued": 0,
+      "reference_issued": 4831,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": true,
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": true,
+      "input_eligible": 5058,
+      "issued": 0,
+      "reference_issued": 4831,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "blend75",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": true,
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "blend75",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": true,
+      "input_eligible": 5058,
+      "issued": 4839,
+      "reference_issued": 4839,
+      "scored": 4199,
+      "brier_delta": -0.00023420467234075426,
+      "bias_delta": 0.0017665852525901686
+    }
+  ]
+}

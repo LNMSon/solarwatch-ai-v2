@@ -3,11 +3,11 @@
   "candidate": "blend75",
   "active_version": "solarwatch-v2.0-op",
   "target": "New edited-report M1+ onset in (UTC issue, issue+6h].",
-  "coverage": "At least 48/60 and 1008/1440 valid XRS-B history; all 361 verification minutes and finalized touched-day reports.",
+  "coverage": "5,058 scheduled test hours. Retrospective native eligibility: v1 4,831 paired 60-minute histories; candidate 4,839 histories with >=48/60 and >=1008/1440 B minutes, 4,838 also have a B minute in [t-10m,t). Baselines on original B grid. All 361 outcome B minutes and finalized touched-day reports required. Historical SWPC receipt availability unknown.",
   "split_policy": "Frozen chronology; 48h embargo beyond nonoverlapping full windows, global 24h episode separation.",
   "holdout_policy": "Matched Brier against four references, paired 7-day 95% intervals and absolute bias <=0.05.",
   "uncertainty": "Three-seed model spread, not predictive interval coverage.",
-  "limitations": "Science revisions and a single daily operational overlap do not establish as-of SWPC skill. Edited reports can miss events. Displayed drivers are observed values ranked by component-tree gain, not causal explanations.",
+  "limitations": "Post-review supplement, not a new unlock: matched verdict unchanged. Seven-day block resampling is not independent-episode sampling: episodes 179, 189 and 190 cross block edges. Validation reused for stopping, calibration, selection and threshold; no independently timestamped preregistration. Held-out aggregate bias does not ensure local calibration. Science revisions and one archived spacecraft-day overlap are not as-of SWPC parity. Edited reports may miss flares. Three-seed spread is not coverage. Tree gain drivers are not causal. Prospective skill unmeasured.",
   "evidence": [
     {
       "file": "sprint2-protocol.json",
@@ -32,6 +32,10 @@
     {
       "file": "sprint2-export.json",
       "sha256": "a1ef048a2fffa61c29f8988ca03ba818a15b95b006bde6fea6ada1205883e912"
+    },
+    {
+      "file": "sprint2-supplement.json",
+      "sha256": "a2d247ddfb659f115e9f453b7c4f194fdac15d9f1c561571504d11eb6ca065eb"
     }
   ],
   "feature_count": 67,
@@ -103,7 +107,7 @@
       "tn": 0,
       "fp": 3695,
       "fn": 0,
-      "issued": 4839
+      "issued": 4815
     },
     {
       "model": "persistence",
@@ -124,7 +128,7 @@
       "tn": 3624,
       "fp": 71,
       "fn": 410,
-      "issued": 4839
+      "issued": 4815
     },
     {
       "model": "v1_frozen",
@@ -187,7 +191,7 @@
       "tn": 3596,
       "fp": 99,
       "fn": 343,
-      "issued": 4839
+      "issued": 4815
     },
     {
       "model": "tcn",
@@ -208,7 +212,7 @@
       "tn": 3570,
       "fp": 125,
       "fn": 305,
-      "issued": 4839
+      "issued": 4815
     },
     {
       "model": "blend25",
@@ -229,7 +233,7 @@
       "tn": 3588,
       "fp": 107,
       "fn": 323,
-      "issued": 4839
+      "issued": 4815
     },
     {
       "model": "blend50",
@@ -250,7 +254,7 @@
       "tn": 3590,
       "fp": 105,
       "fn": 327,
-      "issued": 4839
+      "issued": 4815
     },
     {
       "model": "blend75",
@@ -271,7 +275,7 @@
       "tn": 3612,
       "fp": 83,
       "fn": 341,
-      "issued": 4839
+      "issued": 4815
     },
     {
       "model": "climatology",
@@ -318,44 +322,44 @@
     {
       "model": "v1_frozen",
       "subset": "native",
-      "n": 4182,
+      "n": 4198,
       "positive": 487,
-      "brier": 0.08937454615520148,
-      "bss_climatology": 0.33894239073460364,
-      "bss_persistence": 0.26543929515983933,
-      "pr_auc": 0.3569695147708363,
-      "roc_auc": 0.7835301047811433,
-      "ece": 0.033158644507332274,
-      "bias": 0.017175461471859246,
-      "precision": 0.48286604361370716,
+      "brier": 0.08910664968689617,
+      "bss_climatology": 0.3400407962887688,
+      "bss_persistence": 0.26640776444454073,
+      "pr_auc": 0.35630620709209027,
+      "roc_auc": 0.7831752761228757,
+      "ece": 0.033406539260920284,
+      "bias": 0.017613469922729642,
+      "precision": 0.4813664596273292,
       "recall": 0.3182751540041068,
-      "f1": 0.38366336633663367,
+      "f1": 0.3831891223733004,
       "tp": 155,
-      "tn": 3529,
-      "fp": 166,
+      "tn": 3544,
+      "fp": 167,
       "fn": 332,
-      "issued": 4815
+      "issued": 4831
     },
     {
       "model": "v1_refit",
       "subset": "native",
-      "n": 4182,
+      "n": 4198,
       "positive": 487,
-      "brier": 0.08669121145300983,
-      "bss_climatology": 0.35878963918954254,
-      "bss_persistence": 0.28749336217284704,
-      "pr_auc": 0.3820297053743477,
-      "roc_auc": 0.8062385208937101,
-      "ece": 0.019789693127086568,
-      "bias": -0.014536598521701288,
+      "brier": 0.08638810986565122,
+      "bss_climatology": 0.3601753808791479,
+      "bss_persistence": 0.28878880684621566,
+      "pr_auc": 0.3816591992188146,
+      "roc_auc": 0.8062810103930985,
+      "ece": 0.01943352647474299,
+      "bias": -0.014200453192293915,
       "precision": 0.452970297029703,
       "recall": 0.3757700205338809,
       "f1": 0.4107744107744108,
       "tp": 183,
-      "tn": 3474,
+      "tn": 3490,
       "fp": 221,
       "fn": 304,
-      "issued": 4815
+      "issued": 4831
     },
     {
       "model": "tree",
@@ -466,631 +470,1621 @@
   "intervals": [
     {
       "model": "climatology",
-      "metric": "brier",
+      "metric": "matched/brier",
       "low": 0.11753107021506223,
       "high": 0.15682826860336235
     },
     {
       "model": "climatology",
-      "metric": "bss_climatology",
+      "metric": "matched/bss_climatology",
       "low": 0.0,
       "high": 0.0
     },
     {
       "model": "climatology",
-      "metric": "bss_persistence",
+      "metric": "matched/bss_persistence",
       "low": -0.14788481412264096,
       "high": -0.08307256168498298
     },
     {
       "model": "climatology",
-      "metric": "pr_auc",
+      "metric": "matched/pr_auc",
       "low": 0.07310483054831743,
       "high": 0.1695150611853096
     },
     {
       "model": "climatology",
-      "metric": "roc_auc",
+      "metric": "matched/roc_auc",
       "low": 0.5,
       "high": 0.5
     },
     {
       "model": "climatology",
-      "metric": "ece",
+      "metric": "matched/ece",
       "low": 0.12668292460593097,
       "high": 0.22309315524292314
     },
     {
       "model": "climatology",
-      "metric": "bias",
+      "metric": "matched/bias",
       "low": 0.12668292460593092,
       "high": 0.22309315524292309
     },
     {
       "model": "climatology",
-      "metric": "precision",
+      "metric": "matched/precision",
       "low": 0.07310483054831743,
       "high": 0.1695150611853096
     },
     {
       "model": "climatology",
-      "metric": "recall",
+      "metric": "matched/recall",
       "low": 1.0,
       "high": 1.0
     },
     {
       "model": "climatology",
-      "metric": "f1",
+      "metric": "matched/f1",
       "low": 0.13624918683695492,
       "high": 0.28988948516915514
     },
     {
       "model": "climatology",
-      "metric": "tp",
+      "metric": "matched/tp",
       "low": 291.0,
       "high": 726.0
     },
     {
       "model": "climatology",
-      "metric": "tn",
+      "metric": "matched/tn",
       "low": 0.0,
       "high": 0.0
     },
     {
       "model": "climatology",
-      "metric": "fp",
+      "metric": "matched/fp",
       "low": 3301.95,
       "high": 4059.05
     },
     {
       "model": "climatology",
-      "metric": "fn",
+      "metric": "matched/fn",
       "low": 0.0,
       "high": 0.0
     },
     {
       "model": "persistence",
-      "metric": "brier",
+      "metric": "matched/brier",
       "low": 0.10409722306821763,
       "high": 0.14237884816315685
     },
     {
       "model": "persistence",
-      "metric": "bss_climatology",
+      "metric": "matched/bss_climatology",
       "low": 0.07670082743498938,
       "high": 0.12883244286921308
     },
     {
       "model": "persistence",
-      "metric": "bss_persistence",
+      "metric": "matched/bss_persistence",
       "low": 0.0,
       "high": 0.0
     },
     {
       "model": "persistence",
-      "metric": "pr_auc",
+      "metric": "matched/pr_auc",
       "low": 0.09731651324520547,
       "high": 0.2610830633362421
     },
     {
       "model": "persistence",
-      "metric": "roc_auc",
+      "metric": "matched/roc_auc",
       "low": 0.5295713429499723,
       "high": 0.5997037487329243
     },
     {
       "model": "persistence",
-      "metric": "ece",
+      "metric": "matched/ece",
       "low": 0.11245456122640739,
       "high": 0.19460992857293252
     },
     {
       "model": "persistence",
-      "metric": "bias",
+      "metric": "matched/bias",
       "low": 0.11203620733601384,
       "high": 0.19460992857293252
     },
     {
       "model": "persistence",
-      "metric": "precision",
+      "metric": "matched/precision",
       "low": 0.2957612340710932,
       "high": 0.6453543567853989
     },
     {
       "model": "persistence",
-      "metric": "recall",
+      "metric": "matched/recall",
       "low": 0.07572237242311593,
       "high": 0.2176484660849986
     },
     {
       "model": "persistence",
-      "metric": "f1",
+      "metric": "matched/f1",
       "low": 0.12146094692823665,
       "high": 0.32452855838884465
     },
     {
       "model": "persistence",
-      "metric": "tp",
+      "metric": "matched/tp",
       "low": 25.0,
       "high": 146.02499999999998
     },
     {
       "model": "persistence",
-      "metric": "tn",
+      "metric": "matched/tn",
       "low": 3226.925,
       "high": 3989.025
     },
     {
       "model": "persistence",
-      "metric": "fp",
+      "metric": "matched/fp",
       "low": 46.975,
       "high": 98.0
     },
     {
       "model": "persistence",
-      "metric": "fn",
+      "metric": "matched/fn",
       "low": 260.0,
       "high": 580.1249999999999
     },
     {
-      "model": "v1_refit",
-      "metric": "brier",
-      "low": 0.061088762392007265,
-      "high": 0.1128034222994141
-    },
-    {
-      "model": "v1_refit",
-      "metric": "bss_climatology",
-      "low": 0.25899167037667065,
-      "high": 0.48811682337277756
-    },
-    {
-      "model": "v1_refit",
-      "metric": "bss_persistence",
-      "low": 0.19275341371766308,
-      "high": 0.41461983836268884
-    },
-    {
-      "model": "v1_refit",
-      "metric": "pr_auc",
-      "low": 0.1943887504564093,
-      "high": 0.5209307874744341
-    },
-    {
-      "model": "v1_refit",
-      "metric": "roc_auc",
-      "low": 0.7207266430454774,
-      "high": 0.8698269230966037
-    },
-    {
-      "model": "v1_refit",
-      "metric": "ece",
-      "low": 0.010325436512871641,
-      "high": 0.04545972178183815
-    },
-    {
-      "model": "v1_refit",
-      "metric": "bias",
-      "low": -0.03885328550674698,
-      "high": 0.006624841301402559
-    },
-    {
-      "model": "v1_refit",
-      "metric": "precision",
-      "low": 0.2581128747795415,
-      "high": 0.5277233362535536
-    },
-    {
-      "model": "v1_refit",
-      "metric": "recall",
-      "low": 0.14895599040335883,
-      "high": 0.5634735439830737
-    },
-    {
-      "model": "v1_refit",
-      "metric": "f1",
-      "low": 0.1861215121512151,
-      "high": 0.5357862734729877
-    },
-    {
-      "model": "v1_refit",
-      "metric": "tp",
-      "low": 47.0,
-      "high": 383.07499999999993
-    },
-    {
-      "model": "v1_refit",
-      "metric": "tn",
-      "low": 3047.825,
-      "high": 3854.125
-    },
-    {
-      "model": "v1_refit",
-      "metric": "fp",
-      "low": 116.975,
-      "high": 365.0
-    },
-    {
-      "model": "v1_refit",
-      "metric": "fn",
-      "low": 203.975,
-      "high": 403.0
-    },
-    {
       "model": "v1_frozen",
-      "metric": "brier",
+      "metric": "matched/brier",
       "low": 0.06393943855851036,
       "high": 0.11618624107376735
     },
     {
       "model": "v1_frozen",
-      "metric": "bss_climatology",
+      "metric": "matched/bss_climatology",
       "low": 0.2481448198685374,
       "high": 0.4564725472990872
     },
     {
       "model": "v1_frozen",
-      "metric": "bss_persistence",
+      "metric": "matched/bss_persistence",
       "low": 0.1774921358649713,
       "high": 0.3811160144306703
     },
     {
       "model": "v1_frozen",
-      "metric": "pr_auc",
+      "metric": "matched/pr_auc",
       "low": 0.17869830514756815,
       "high": 0.49609091507833475
     },
     {
       "model": "v1_frozen",
-      "metric": "roc_auc",
+      "metric": "matched/roc_auc",
       "low": 0.6947987970933434,
       "high": 0.846954866735327
     },
     {
       "model": "v1_frozen",
-      "metric": "ece",
+      "metric": "matched/ece",
       "low": 0.020654598447844872,
       "high": 0.05527505951603763
     },
     {
       "model": "v1_frozen",
-      "metric": "bias",
+      "metric": "matched/bias",
       "low": -0.013002229754222543,
       "high": 0.04375205135263735
     },
     {
       "model": "v1_frozen",
-      "metric": "precision",
+      "metric": "matched/precision",
       "low": 0.25957560510392,
       "high": 0.5796183573363455
     },
     {
       "model": "v1_frozen",
-      "metric": "recall",
+      "metric": "matched/recall",
       "low": 0.12751258879597158,
       "high": 0.45915571294803464
     },
     {
       "model": "v1_frozen",
-      "metric": "f1",
+      "metric": "matched/f1",
       "low": 0.17356480960744786,
       "high": 0.5090930856852645
     },
     {
       "model": "v1_frozen",
-      "metric": "tp",
+      "metric": "matched/tp",
       "low": 41.975,
       "high": 311.0
     },
     {
       "model": "v1_frozen",
-      "metric": "tn",
+      "metric": "matched/tn",
       "low": 3130.85,
       "high": 3886.0
     },
     {
       "model": "v1_frozen",
-      "metric": "fp",
+      "metric": "matched/fp",
       "low": 101.975,
       "high": 249.02499999999998
     },
     {
       "model": "v1_frozen",
-      "metric": "fn",
+      "metric": "matched/fn",
       "low": 225.925,
       "high": 443.0
     },
     {
+      "model": "v1_refit",
+      "metric": "matched/brier",
+      "low": 0.061088762392007265,
+      "high": 0.1128034222994141
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/bss_climatology",
+      "low": 0.25899167037667065,
+      "high": 0.48811682337277756
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/bss_persistence",
+      "low": 0.19275341371766308,
+      "high": 0.41461983836268884
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/pr_auc",
+      "low": 0.1943887504564093,
+      "high": 0.5209307874744341
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/roc_auc",
+      "low": 0.7207266430454774,
+      "high": 0.8698269230966037
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/ece",
+      "low": 0.010325436512871641,
+      "high": 0.04545972178183815
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/bias",
+      "low": -0.03885328550674698,
+      "high": 0.006624841301402559
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/precision",
+      "low": 0.2581128747795415,
+      "high": 0.5277233362535536
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/recall",
+      "low": 0.14895599040335883,
+      "high": 0.5634735439830737
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/f1",
+      "low": 0.1861215121512151,
+      "high": 0.5357862734729877
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/tp",
+      "low": 47.0,
+      "high": 383.07499999999993
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/tn",
+      "low": 3047.825,
+      "high": 3854.125
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/fp",
+      "low": 116.975,
+      "high": 365.0
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/fn",
+      "low": 203.975,
+      "high": 403.0
+    },
+    {
       "model": "tree",
-      "metric": "brier",
+      "metric": "matched/brier",
       "low": 0.05737534843701521,
       "high": 0.10771020212712938
     },
     {
       "model": "tree",
-      "metric": "bss_climatology",
+      "metric": "matched/bss_climatology",
       "low": 0.29155214742840363,
       "high": 0.5172129868272619
     },
     {
       "model": "tree",
-      "metric": "bss_persistence",
+      "metric": "matched/bss_persistence",
       "low": 0.2299433817459825,
       "high": 0.4497109681040643
     },
     {
       "model": "tree",
-      "metric": "pr_auc",
+      "metric": "matched/pr_auc",
       "low": 0.2522666324645945,
       "high": 0.6267655914691121
     },
     {
       "model": "tree",
-      "metric": "roc_auc",
+      "metric": "matched/roc_auc",
       "low": 0.7450194262222205,
       "high": 0.8865552658096312
     },
     {
       "model": "tree",
-      "metric": "ece",
+      "metric": "matched/ece",
       "low": 0.01343229127116861,
       "high": 0.05812915185570927
     },
     {
       "model": "tree",
-      "metric": "bias",
+      "metric": "matched/bias",
       "low": -0.057323568668908004,
       "high": -0.00960208676809043
     },
     {
       "model": "tree",
-      "metric": "precision",
+      "metric": "matched/precision",
       "low": 0.3157337198929527,
       "high": 0.6644925892317
     },
     {
       "model": "tree",
-      "metric": "recall",
+      "metric": "matched/recall",
       "low": 0.06810608292215922,
       "high": 0.47922931766860893
     },
     {
       "model": "tree",
-      "metric": "f1",
+      "metric": "matched/f1",
       "low": 0.112148484975483,
       "high": 0.5499685315877751
     },
     {
       "model": "tree",
-      "metric": "tp",
+      "metric": "matched/tp",
       "low": 24.975,
       "high": 318.04999999999995
     },
     {
       "model": "tree",
-      "metric": "tn",
+      "metric": "matched/tn",
       "low": 3181.975,
       "high": 3981.0
     },
     {
       "model": "tree",
-      "metric": "fp",
+      "metric": "matched/fp",
       "low": 37.900000000000006,
       "high": 186.0
     },
     {
       "model": "tree",
-      "metric": "fn",
+      "metric": "matched/fn",
       "low": 232.925,
       "high": 452.04999999999995
     },
     {
       "model": "tcn",
-      "metric": "brier",
+      "metric": "matched/brier",
       "low": 0.05644701872242002,
       "high": 0.10686076274366188
     },
     {
       "model": "tcn",
-      "metric": "bss_climatology",
+      "metric": "matched/bss_climatology",
       "low": 0.30560240257454485,
       "high": 0.5194687849570602
     },
     {
       "model": "tcn",
-      "metric": "bss_persistence",
+      "metric": "matched/bss_persistence",
       "low": 0.2404428397956887,
       "high": 0.45394908448854315
     },
     {
       "model": "tcn",
-      "metric": "pr_auc",
+      "metric": "matched/pr_auc",
       "low": 0.27370260069460045,
       "high": 0.6066241361529144
     },
     {
       "model": "tcn",
-      "metric": "roc_auc",
+      "metric": "matched/roc_auc",
       "low": 0.7663628752559116,
       "high": 0.8935443905157945
     },
     {
       "model": "tcn",
-      "metric": "ece",
+      "metric": "matched/ece",
       "low": 0.013763560726100285,
       "high": 0.0554486759898171
     },
     {
       "model": "tcn",
-      "metric": "bias",
+      "metric": "matched/bias",
       "low": -0.054478448923791875,
       "high": -0.010285710126550489
     },
     {
       "model": "tcn",
-      "metric": "precision",
+      "metric": "matched/precision",
       "low": 0.40120370370370373,
       "high": 0.660670138803414
     },
     {
       "model": "tcn",
-      "metric": "recall",
+      "metric": "matched/recall",
       "low": 0.13078791317094987,
       "high": 0.5515941616008105
     },
     {
       "model": "tcn",
-      "metric": "f1",
+      "metric": "matched/f1",
       "low": 0.19922990265969617,
       "high": 0.5943280539962577
     },
     {
       "model": "tcn",
-      "metric": "tp",
+      "metric": "matched/tp",
       "low": 46.975,
       "high": 373.04999999999995
     },
     {
       "model": "tcn",
-      "metric": "tn",
+      "metric": "matched/tn",
       "low": 3161.925,
       "high": 3959.1
     },
     {
       "model": "tcn",
-      "metric": "fp",
+      "metric": "matched/fp",
       "low": 50.975,
       "high": 221.02499999999998
     },
     {
       "model": "tcn",
-      "metric": "fn",
+      "metric": "matched/fn",
       "low": 208.0,
       "high": 402.07499999999993
     },
     {
+      "model": "blend25",
+      "metric": "matched/brier",
+      "low": 0.0568215888542395,
+      "high": 0.10685411918439357
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/bss_climatology",
+      "low": 0.2968547162987111,
+      "high": 0.5198992822769081
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/bss_persistence",
+      "low": 0.2356599635448398,
+      "high": 0.45291792135617454
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/pr_auc",
+      "low": 0.2634367551679812,
+      "high": 0.6242904456991496
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/roc_auc",
+      "low": 0.7537365466105009,
+      "high": 0.8902690092783002
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/ece",
+      "low": 0.014322747582810685,
+      "high": 0.058579306302463975
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/bias",
+      "low": -0.05665090531191838,
+      "high": -0.010723304271943207
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/precision",
+      "low": 0.391304347826087,
+      "high": 0.6737934819710792
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/recall",
+      "low": 0.09536751430684264,
+      "high": 0.5170796078502908
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/f1",
+      "low": 0.154682944606414,
+      "high": 0.5724083905488881
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/tp",
+      "low": 35.0,
+      "high": 349.0
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/tn",
+      "low": 3172.925,
+      "high": 3976.1749999999997
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/fp",
+      "low": 35.975,
+      "high": 199.0
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/fn",
+      "low": 218.0,
+      "high": 426.025
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/brier",
+      "low": 0.05646872928141078,
+      "high": 0.10649668430446656
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/bss_climatology",
+      "low": 0.30225016990399806,
+      "high": 0.5208682637136653
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/bss_persistence",
+      "low": 0.24170479555669078,
+      "high": 0.4542331032687245
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/pr_auc",
+      "low": 0.26767612318995737,
+      "high": 0.6211438069377376
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/roc_auc",
+      "low": 0.7585531250216432,
+      "high": 0.8918351897620714
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/ece",
+      "low": 0.014225736639277477,
+      "high": 0.056892137686630255
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/bias",
+      "low": -0.05584514473823896,
+      "high": -0.011316840678590285
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/precision",
+      "low": 0.38155034324942794,
+      "high": 0.6625030339805825
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/recall",
+      "low": 0.08645395395395396,
+      "high": 0.5097750601776277
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/f1",
+      "low": 0.14249469236751938,
+      "high": 0.5684334740573745
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/tp",
+      "low": 30.975,
+      "high": 344.0
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/tn",
+      "low": 3174.0,
+      "high": 3981.025
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/fp",
+      "low": 35.975,
+      "high": 194.04999999999995
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/fn",
+      "low": 219.975,
+      "high": 431.025
+    },
+    {
       "model": "blend75",
-      "metric": "brier",
+      "metric": "matched/brier",
       "low": 0.05633832410180087,
       "high": 0.10641480729719373
     },
     {
       "model": "blend75",
-      "metric": "bss_climatology",
+      "metric": "matched/bss_climatology",
       "low": 0.30474883952315085,
       "high": 0.5206400254407075
     },
     {
       "model": "blend75",
-      "metric": "bss_persistence",
+      "metric": "matched/bss_persistence",
       "low": 0.24169430158082916,
       "high": 0.4546466560769912
     },
     {
       "model": "blend75",
-      "metric": "pr_auc",
+      "metric": "matched/pr_auc",
       "low": 0.2723143375546991,
       "high": 0.6161042167360598
     },
     {
       "model": "blend75",
-      "metric": "roc_auc",
+      "metric": "matched/roc_auc",
       "low": 0.7626467377717169,
       "high": 0.8923291146013776
     },
     {
       "model": "blend75",
-      "metric": "ece",
+      "metric": "matched/ece",
       "low": 0.014308698934854137,
       "high": 0.05656710688730318
     },
     {
       "model": "blend75",
-      "metric": "bias",
+      "metric": "matched/bias",
       "low": -0.0548783654949444,
       "high": -0.011116193431149132
     },
     {
       "model": "blend75",
-      "metric": "precision",
+      "metric": "matched/precision",
       "low": 0.4283643892339544,
       "high": 0.6807835943729563
     },
     {
       "model": "blend75",
-      "metric": "recall",
+      "metric": "matched/recall",
       "low": 0.060258737668243675,
       "high": 0.47275385962120003
     },
     {
       "model": "blend75",
-      "metric": "f1",
+      "metric": "matched/f1",
       "low": 0.10502392344497609,
       "high": 0.5545881986961579
     },
     {
       "model": "blend75",
-      "metric": "tp",
+      "metric": "matched/tp",
       "low": 18.0,
       "high": 318.025
     },
     {
       "model": "blend75",
-      "metric": "tn",
+      "metric": "matched/tn",
       "low": 3201.975,
       "high": 3993.05
     },
     {
       "model": "blend75",
-      "metric": "fp",
+      "metric": "matched/fp",
       "low": 24.950000000000003,
       "high": 165.0
     },
     {
       "model": "blend75",
-      "metric": "fn",
+      "metric": "matched/fn",
       "low": 227.0,
       "high": 450.025
     },
     {
       "model": "climatology",
-      "metric": "candidate_minus_model_brier",
-      "low": -0.06402996768609022,
-      "high": -0.04517969925554823
+      "metric": "native/brier",
+      "low": 0.11740580498403422,
+      "high": 0.15655332071020825
+    },
+    {
+      "model": "climatology",
+      "metric": "native/bss_climatology",
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "model": "climatology",
+      "metric": "native/bss_persistence",
+      "low": -0.14817988616785346,
+      "high": -0.08353675854261294
+    },
+    {
+      "model": "climatology",
+      "metric": "native/pr_auc",
+      "low": 0.0727975096626178,
+      "high": 0.16884051463035632
+    },
+    {
+      "model": "climatology",
+      "metric": "native/roc_auc",
+      "low": 0.5,
+      "high": 0.5
+    },
+    {
+      "model": "climatology",
+      "metric": "native/ece",
+      "low": 0.12735747116088425,
+      "high": 0.22340047612862277
+    },
+    {
+      "model": "climatology",
+      "metric": "native/bias",
+      "low": 0.12735747116088417,
+      "high": 0.2234004761286227
+    },
+    {
+      "model": "climatology",
+      "metric": "native/precision",
+      "low": 0.0727975096626178,
+      "high": 0.16884051463035632
+    },
+    {
+      "model": "climatology",
+      "metric": "native/recall",
+      "low": 1.0,
+      "high": 1.0
+    },
+    {
+      "model": "climatology",
+      "metric": "native/f1",
+      "low": 0.1357152843015121,
+      "high": 0.28890257003438735
+    },
+    {
+      "model": "climatology",
+      "metric": "native/tp",
+      "low": 291.0,
+      "high": 726.0
+    },
+    {
+      "model": "climatology",
+      "metric": "native/tn",
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "model": "climatology",
+      "metric": "native/fp",
+      "low": 3318.8,
+      "high": 4070.0
+    },
+    {
+      "model": "climatology",
+      "metric": "native/fn",
+      "low": 0.0,
+      "high": 0.0
     },
     {
       "model": "persistence",
-      "metric": "candidate_minus_model_brier",
-      "low": -0.04877374156354446,
-      "high": -0.033000245276048994
+      "metric": "native/brier",
+      "low": 0.10395497794916977,
+      "high": 0.1420344790696826
     },
     {
-      "model": "v1_refit",
-      "metric": "candidate_minus_model_brier",
-      "low": -0.008493781346262698,
-      "high": -0.0028650822030855767
+      "model": "persistence",
+      "metric": "native/bss_climatology",
+      "low": 0.07709637709885227,
+      "high": 0.12905632543869003
+    },
+    {
+      "model": "persistence",
+      "metric": "native/bss_persistence",
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "model": "persistence",
+      "metric": "native/pr_auc",
+      "low": 0.09707655788071884,
+      "high": 0.2605433512930613
+    },
+    {
+      "model": "persistence",
+      "metric": "native/roc_auc",
+      "low": 0.5296025776109557,
+      "high": 0.5997470138579318
+    },
+    {
+      "model": "persistence",
+      "metric": "native/ece",
+      "low": 0.11321573853336037,
+      "high": 0.19483910566777302
+    },
+    {
+      "model": "persistence",
+      "metric": "native/bias",
+      "low": 0.11284733331539218,
+      "high": 0.19483910566777307
+    },
+    {
+      "model": "persistence",
+      "metric": "native/precision",
+      "low": 0.2957612340710932,
+      "high": 0.6453543567853989
+    },
+    {
+      "model": "persistence",
+      "metric": "native/recall",
+      "low": 0.07572237242311593,
+      "high": 0.2176484660849986
+    },
+    {
+      "model": "persistence",
+      "metric": "native/f1",
+      "low": 0.12146094692823665,
+      "high": 0.32452855838884465
+    },
+    {
+      "model": "persistence",
+      "metric": "native/tp",
+      "low": 25.0,
+      "high": 146.02499999999998
+    },
+    {
+      "model": "persistence",
+      "metric": "native/tn",
+      "low": 3240.925,
+      "high": 4001.1499999999996
+    },
+    {
+      "model": "persistence",
+      "metric": "native/fp",
+      "low": 46.975,
+      "high": 98.0
+    },
+    {
+      "model": "persistence",
+      "metric": "native/fn",
+      "low": 260.0,
+      "high": 580.1249999999999
     },
     {
       "model": "v1_frozen",
-      "metric": "candidate_minus_model_brier",
-      "low": -0.012680215278447805,
-      "high": -0.004611423423856056
+      "metric": "native/brier",
+      "low": 0.0638861271107572,
+      "high": 0.11617473463149668
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/bss_climatology",
+      "low": 0.2489665972659561,
+      "high": 0.4583237073757021
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/bss_persistence",
+      "low": 0.17938863585901682,
+      "high": 0.38168013429659386
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/pr_auc",
+      "low": 0.17781710596234748,
+      "high": 0.49519102095840395
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/roc_auc",
+      "low": 0.6945271192180781,
+      "high": 0.846742747089702
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/ece",
+      "low": 0.0206601342207868,
+      "high": 0.054963718537979815
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/bias",
+      "low": -0.012450230842669266,
+      "high": 0.044541296789338575
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/precision",
+      "low": 0.25673699655940097,
+      "high": 0.578652606373181
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/recall",
+      "low": 0.12751258879597158,
+      "high": 0.45915571294803464
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/f1",
+      "low": 0.17261173219444792,
+      "high": 0.5088061507341924
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/tp",
+      "low": 41.975,
+      "high": 311.0
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/tn",
+      "low": 3144.8,
+      "high": 3906.075
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/fp",
+      "low": 103.0,
+      "high": 250.0
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/fn",
+      "low": 225.925,
+      "high": 443.0
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/brier",
+      "low": 0.06064918502794632,
+      "high": 0.11234003931971384
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/bss_climatology",
+      "low": 0.26109204304979866,
+      "high": 0.48832360403502534
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/bss_persistence",
+      "low": 0.1943709272469786,
+      "high": 0.41559773106156517
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/pr_auc",
+      "low": 0.19357927362131488,
+      "high": 0.5206201780632452
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/roc_auc",
+      "low": 0.7207399497969663,
+      "high": 0.8695034585770032
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/ece",
+      "low": 0.010169989718547694,
+      "high": 0.04497280209176733
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/bias",
+      "low": -0.03817851555882067,
+      "high": 0.006875919130534595
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/precision",
+      "low": 0.2581128747795415,
+      "high": 0.5277233362535536
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/recall",
+      "low": 0.14895599040335883,
+      "high": 0.5634735439830737
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/f1",
+      "low": 0.1861215121512151,
+      "high": 0.5357862734729877
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/tp",
+      "low": 47.0,
+      "high": 383.07499999999993
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/tn",
+      "low": 3056.9,
+      "high": 3872.025
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/fp",
+      "low": 116.975,
+      "high": 365.0
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/fn",
+      "low": 203.975,
+      "high": 403.0
     },
     {
       "model": "tree",
-      "metric": "candidate_minus_model_brier",
-      "low": -0.002490334981997414,
-      "high": 0.00037556991095399054
+      "metric": "native/brier",
+      "low": 0.057077476827253816,
+      "high": 0.10724670530318921
+    },
+    {
+      "model": "tree",
+      "metric": "native/bss_climatology",
+      "low": 0.2933622384942789,
+      "high": 0.5182172125403635
+    },
+    {
+      "model": "tree",
+      "metric": "native/bss_persistence",
+      "low": 0.23156330372113018,
+      "high": 0.4509269735938982
+    },
+    {
+      "model": "tree",
+      "metric": "native/pr_auc",
+      "low": 0.2511606763854585,
+      "high": 0.6262278895396898
+    },
+    {
+      "model": "tree",
+      "metric": "native/roc_auc",
+      "low": 0.7450350439375281,
+      "high": 0.8864175190738677
+    },
+    {
+      "model": "tree",
+      "metric": "native/ece",
+      "low": 0.013272709478542836,
+      "high": 0.0575172474653947
+    },
+    {
+      "model": "tree",
+      "metric": "native/bias",
+      "low": -0.05675040051986814,
+      "high": -0.009363881103152864
+    },
+    {
+      "model": "tree",
+      "metric": "native/precision",
+      "low": 0.3124606092436975,
+      "high": 0.6642761446387931
+    },
+    {
+      "model": "tree",
+      "metric": "native/recall",
+      "low": 0.06810608292215922,
+      "high": 0.47922931766860893
+    },
+    {
+      "model": "tree",
+      "metric": "native/f1",
+      "low": 0.11185543374046437,
+      "high": 0.5494633465707847
+    },
+    {
+      "model": "tree",
+      "metric": "native/tp",
+      "low": 24.975,
+      "high": 318.04999999999995
+    },
+    {
+      "model": "tree",
+      "metric": "native/tn",
+      "low": 3194.0,
+      "high": 3991.1749999999997
+    },
+    {
+      "model": "tree",
+      "metric": "native/fp",
+      "low": 37.925000000000004,
+      "high": 187.0
+    },
+    {
+      "model": "tree",
+      "metric": "native/fn",
+      "low": 232.925,
+      "high": 452.04999999999995
     },
     {
       "model": "tcn",
-      "metric": "candidate_minus_model_brier",
-      "low": -0.0005996825044122308,
-      "high": 0.0003915189469660525
+      "metric": "native/brier",
+      "low": 0.056212495387824926,
+      "high": 0.10653321747036858
+    },
+    {
+      "model": "tcn",
+      "metric": "native/bss_climatology",
+      "low": 0.3068712751764453,
+      "high": 0.5204850689295089
+    },
+    {
+      "model": "tcn",
+      "metric": "native/bss_persistence",
+      "low": 0.24166335061567298,
+      "high": 0.4554008021860014
+    },
+    {
+      "model": "tcn",
+      "metric": "native/pr_auc",
+      "low": 0.27305948004641034,
+      "high": 0.6053235901398311
+    },
+    {
+      "model": "tcn",
+      "metric": "native/roc_auc",
+      "low": 0.7669349301646754,
+      "high": 0.8935881699255365
+    },
+    {
+      "model": "tcn",
+      "metric": "native/ece",
+      "low": 0.013689706104114427,
+      "high": 0.05485242484319569
+    },
+    {
+      "model": "tcn",
+      "metric": "native/bias",
+      "low": -0.05397786918280696,
+      "high": -0.010168163430589308
+    },
+    {
+      "model": "tcn",
+      "metric": "native/precision",
+      "low": 0.40120370370370373,
+      "high": 0.660670138803414
+    },
+    {
+      "model": "tcn",
+      "metric": "native/recall",
+      "low": 0.13078791317094987,
+      "high": 0.5515941616008105
+    },
+    {
+      "model": "tcn",
+      "metric": "native/f1",
+      "low": 0.19922990265969617,
+      "high": 0.5943280539962577
+    },
+    {
+      "model": "tcn",
+      "metric": "native/tp",
+      "low": 46.975,
+      "high": 373.04999999999995
+    },
+    {
+      "model": "tcn",
+      "metric": "native/tn",
+      "low": 3174.975,
+      "high": 3970.1
+    },
+    {
+      "model": "tcn",
+      "metric": "native/fp",
+      "low": 50.975,
+      "high": 221.02499999999998
+    },
+    {
+      "model": "tcn",
+      "metric": "native/fn",
+      "low": 208.0,
+      "high": 402.07499999999993
+    },
+    {
+      "model": "blend25",
+      "metric": "native/brier",
+      "low": 0.05659382920672697,
+      "high": 0.10636191673179139
+    },
+    {
+      "model": "blend25",
+      "metric": "native/bss_climatology",
+      "low": 0.29867578471399714,
+      "high": 0.5208885333729348
+    },
+    {
+      "model": "blend25",
+      "metric": "native/bss_persistence",
+      "low": 0.2372947554979123,
+      "high": 0.4540251962737203
+    },
+    {
+      "model": "blend25",
+      "metric": "native/pr_auc",
+      "low": 0.26235486877727915,
+      "high": 0.6239180232763551
+    },
+    {
+      "model": "blend25",
+      "metric": "native/roc_auc",
+      "low": 0.7538321019039639,
+      "high": 0.8901866163726984
+    },
+    {
+      "model": "blend25",
+      "metric": "native/ece",
+      "low": 0.014060494396226416,
+      "high": 0.05788280011065543
+    },
+    {
+      "model": "blend25",
+      "metric": "native/bias",
+      "low": -0.056094814311295794,
+      "high": -0.010578565895525624
+    },
+    {
+      "model": "blend25",
+      "metric": "native/precision",
+      "low": 0.3901652242328875,
+      "high": 0.6721382136800452
+    },
+    {
+      "model": "blend25",
+      "metric": "native/recall",
+      "low": 0.09536751430684264,
+      "high": 0.5170796078502908
+    },
+    {
+      "model": "blend25",
+      "metric": "native/f1",
+      "low": 0.15408653015130389,
+      "high": 0.5719444920588402
+    },
+    {
+      "model": "blend25",
+      "metric": "native/tp",
+      "low": 35.0,
+      "high": 349.0
+    },
+    {
+      "model": "blend25",
+      "metric": "native/tn",
+      "low": 3188.925,
+      "high": 3987.1499999999996
+    },
+    {
+      "model": "blend25",
+      "metric": "native/fp",
+      "low": 36.0,
+      "high": 199.04999999999995
+    },
+    {
+      "model": "blend25",
+      "metric": "native/fn",
+      "low": 218.0,
+      "high": 426.025
+    },
+    {
+      "model": "blend50",
+      "metric": "native/brier",
+      "low": 0.056239359443148826,
+      "high": 0.10604618240075475
+    },
+    {
+      "model": "blend50",
+      "metric": "native/bss_climatology",
+      "low": 0.3039537730669154,
+      "high": 0.5217525878773
+    },
+    {
+      "model": "blend50",
+      "metric": "native/bss_persistence",
+      "low": 0.24289348024352253,
+      "high": 0.455379282441159
+    },
+    {
+      "model": "blend50",
+      "metric": "native/pr_auc",
+      "low": 0.2664222426124572,
+      "high": 0.6208979199004553
+    },
+    {
+      "model": "blend50",
+      "metric": "native/roc_auc",
+      "low": 0.7589985686444795,
+      "high": 0.8917819911795625
+    },
+    {
+      "model": "blend50",
+      "metric": "native/ece",
+      "low": 0.01403523615731957,
+      "high": 0.05629881744211851
+    },
+    {
+      "model": "blend50",
+      "metric": "native/bias",
+      "low": -0.05530593691851095,
+      "high": -0.011259570978047006
+    },
+    {
+      "model": "blend50",
+      "metric": "native/precision",
+      "low": 0.38155034324942794,
+      "high": 0.6625030339805825
+    },
+    {
+      "model": "blend50",
+      "metric": "native/recall",
+      "low": 0.08645395395395396,
+      "high": 0.5097750601776277
+    },
+    {
+      "model": "blend50",
+      "metric": "native/f1",
+      "low": 0.14249469236751938,
+      "high": 0.5684334740573745
+    },
+    {
+      "model": "blend50",
+      "metric": "native/tp",
+      "low": 30.975,
+      "high": 344.0
+    },
+    {
+      "model": "blend50",
+      "metric": "native/tn",
+      "low": 3193.975,
+      "high": 3992.025
+    },
+    {
+      "model": "blend50",
+      "metric": "native/fp",
+      "low": 35.975,
+      "high": 194.04999999999995
+    },
+    {
+      "model": "blend50",
+      "metric": "native/fn",
+      "low": 219.975,
+      "high": 431.025
     },
     {
       "model": "blend75",
-      "metric": "candidate_minus_model_brier",
+      "metric": "native/brier",
+      "low": 0.05610544450077188,
+      "high": 0.10600849802831921
+    },
+    {
+      "model": "blend75",
+      "metric": "native/bss_climatology",
+      "low": 0.30648370059414376,
+      "high": 0.5218932122264344
+    },
+    {
+      "model": "blend75",
+      "metric": "native/bss_persistence",
+      "low": 0.2428584875770881,
+      "high": 0.45606218470655774
+    },
+    {
+      "model": "blend75",
+      "metric": "native/pr_auc",
+      "low": 0.27155814035720566,
+      "high": 0.6150248374891107
+    },
+    {
+      "model": "blend75",
+      "metric": "native/roc_auc",
+      "low": 0.7631839717931246,
+      "high": 0.8925389699891911
+    },
+    {
+      "model": "blend75",
+      "metric": "native/ece",
+      "low": 0.014128601449625598,
+      "high": 0.05608962454628425
+    },
+    {
+      "model": "blend75",
+      "metric": "native/bias",
+      "low": -0.05450647498097554,
+      "high": -0.010990671701235768
+    },
+    {
+      "model": "blend75",
+      "metric": "native/precision",
+      "low": 0.4283643892339544,
+      "high": 0.6807835943729563
+    },
+    {
+      "model": "blend75",
+      "metric": "native/recall",
+      "low": 0.060258737668243675,
+      "high": 0.47275385962120003
+    },
+    {
+      "model": "blend75",
+      "metric": "native/f1",
+      "low": 0.10502392344497609,
+      "high": 0.5545881986961579
+    },
+    {
+      "model": "blend75",
+      "metric": "native/tp",
+      "low": 18.0,
+      "high": 318.025
+    },
+    {
+      "model": "blend75",
+      "metric": "native/tn",
+      "low": 3214.975,
+      "high": 4006.1499999999996
+    },
+    {
+      "model": "blend75",
+      "metric": "native/fp",
+      "low": 24.950000000000003,
+      "high": 165.0
+    },
+    {
+      "model": "blend75",
+      "metric": "native/fn",
+      "low": 227.0,
+      "high": 450.025
+    },
+    {
+      "model": "climatology",
+      "metric": "matched/candidate_minus_model_brier",
+      "low": -0.06402996768609019,
+      "high": -0.0451796992555482
+    },
+    {
+      "model": "persistence",
+      "metric": "matched/candidate_minus_model_brier",
+      "low": -0.048773741563544436,
+      "high": -0.033000245276048994
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "matched/candidate_minus_model_brier",
+      "low": -0.012680215278447789,
+      "high": -0.004611423423856063
+    },
+    {
+      "model": "v1_refit",
+      "metric": "matched/candidate_minus_model_brier",
+      "low": -0.008493781346262705,
+      "high": -0.002865082203085589
+    },
+    {
+      "model": "tree",
+      "metric": "matched/candidate_minus_model_brier",
+      "low": -0.0024903349819974207,
+      "high": 0.00037556991095398913
+    },
+    {
+      "model": "tcn",
+      "metric": "matched/candidate_minus_model_brier",
+      "low": -0.0005996825044122269,
+      "high": 0.00039151894696605997
+    },
+    {
+      "model": "blend25",
+      "metric": "matched/candidate_minus_model_brier",
+      "low": -0.0014198370726302813,
+      "high": 0.0004289612737482693
+    },
+    {
+      "model": "blend50",
+      "metric": "matched/candidate_minus_model_brier",
+      "low": -0.0006077562754346435,
+      "high": 0.0003136274286271072
+    },
+    {
+      "model": "blend75",
+      "metric": "matched/candidate_minus_model_brier",
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "model": "climatology",
+      "metric": "native/candidate_minus_model_brier",
+      "low": -0.06405483632735953,
+      "high": -0.04529887340312549
+    },
+    {
+      "model": "persistence",
+      "metric": "native/candidate_minus_model_brier",
+      "low": -0.048828636971147185,
+      "high": -0.03309733489381205
+    },
+    {
+      "model": "v1_frozen",
+      "metric": "native/candidate_minus_model_brier",
+      "low": -0.012680215278447789,
+      "high": -0.004611423423856063
+    },
+    {
+      "model": "v1_refit",
+      "metric": "native/candidate_minus_model_brier",
+      "low": -0.008493781346262705,
+      "high": -0.002865082203085589
+    },
+    {
+      "model": "tree",
+      "metric": "native/candidate_minus_model_brier",
+      "low": -0.002490949980229609,
+      "high": 0.0003682023874056813
+    },
+    {
+      "model": "tcn",
+      "metric": "native/candidate_minus_model_brier",
+      "low": -0.0005951491285705112,
+      "high": 0.0003929980131184577
+    },
+    {
+      "model": "blend25",
+      "metric": "native/candidate_minus_model_brier",
+      "low": -0.001419178906375974,
+      "high": 0.000425325779226816
+    },
+    {
+      "model": "blend50",
+      "metric": "native/candidate_minus_model_brier",
+      "low": -0.0006067343604157156,
+      "high": 0.0003095307181514789
+    },
+    {
+      "model": "blend75",
+      "metric": "native/candidate_minus_model_brier",
       "low": 0.0,
       "high": 0.0
     }
@@ -1729,38 +2723,12 @@
   ],
   "stress": [
     {
-      "model": "v1_frozen",
-      "a_scale": 0.6353,
-      "b_scale": 0.98,
-      "dropout": "no",
-      "subset": "matched",
-      "input_eligible": 4839,
-      "issued": 4815,
-      "reference_issued": 4815,
-      "scored": 4182,
-      "brier_delta": 0.0010018946755960823,
-      "bias_delta": -0.030844476699331012
-    },
-    {
-      "model": "v1_frozen",
-      "a_scale": 0.6353,
-      "b_scale": 0.98,
-      "dropout": "no",
-      "subset": "available",
-      "input_eligible": 4839,
-      "issued": 4815,
-      "reference_issued": 4815,
-      "scored": 4182,
-      "brier_delta": 0.0010018946755960823,
-      "bias_delta": -0.030844476699331012
-    },
-    {
       "model": "v1_refit",
+      "subset": "matched",
       "a_scale": 0.6353,
       "b_scale": 0.98,
       "dropout": "no",
-      "subset": "matched",
-      "input_eligible": 4839,
+      "input_eligible": 4815,
       "issued": 4815,
       "reference_issued": 4815,
       "scored": 4182,
@@ -1769,24 +2737,50 @@
     },
     {
       "model": "v1_refit",
+      "subset": "available",
       "a_scale": 0.6353,
       "b_scale": 0.98,
       "dropout": "no",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": -0.0002440835035101424,
+      "bias_delta": 0.006821917698841789
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": "no",
+      "input_eligible": 4815,
       "issued": 4815,
       "reference_issued": 4815,
       "scored": 4182,
-      "brier_delta": -0.0002496061302059843,
-      "bias_delta": 0.0068242183279546
+      "brier_delta": 0.0010018946755960823,
+      "bias_delta": -0.030844476699331012
     },
     {
-      "model": "blend75",
+      "model": "v1_frozen",
+      "subset": "available",
       "a_scale": 0.6353,
       "b_scale": 0.98,
       "dropout": "no",
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": 0.0009668641484813362,
+      "bias_delta": -0.030852133876665577
+    },
+    {
+      "model": "blend75",
       "subset": "matched",
-      "input_eligible": 4839,
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": "no",
+      "input_eligible": 4815,
       "issued": 4815,
       "reference_issued": 4815,
       "scored": 4182,
@@ -1795,11 +2789,11 @@
     },
     {
       "model": "blend75",
+      "subset": "available",
       "a_scale": 0.6353,
       "b_scale": 0.98,
       "dropout": "no",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
       "issued": 4839,
       "reference_issued": 4839,
       "scored": 4199,
@@ -1807,38 +2801,12 @@
       "bias_delta": -0.0017039889705548553
     },
     {
-      "model": "v1_frozen",
-      "a_scale": 0.6353,
-      "b_scale": 0.98,
-      "dropout": "yes",
-      "subset": "matched",
-      "input_eligible": 4839,
-      "issued": 0,
-      "reference_issued": 0,
-      "scored": 0,
-      "brier_delta": null,
-      "bias_delta": null
-    },
-    {
-      "model": "v1_frozen",
-      "a_scale": 0.6353,
-      "b_scale": 0.98,
-      "dropout": "yes",
-      "subset": "available",
-      "input_eligible": 4839,
-      "issued": 0,
-      "reference_issued": 4815,
-      "scored": 0,
-      "brier_delta": null,
-      "bias_delta": null
-    },
-    {
       "model": "v1_refit",
+      "subset": "matched",
       "a_scale": 0.6353,
       "b_scale": 0.98,
       "dropout": "yes",
-      "subset": "matched",
-      "input_eligible": 4839,
+      "input_eligible": 0,
       "issued": 0,
       "reference_issued": 0,
       "scored": 0,
@@ -1847,24 +2815,50 @@
     },
     {
       "model": "v1_refit",
+      "subset": "available",
       "a_scale": 0.6353,
       "b_scale": 0.98,
       "dropout": "yes",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
       "issued": 0,
-      "reference_issued": 4815,
+      "reference_issued": 4831,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": "yes",
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 0.98,
+      "dropout": "yes",
+      "input_eligible": 5058,
+      "issued": 0,
+      "reference_issued": 4831,
       "scored": 0,
       "brier_delta": null,
       "bias_delta": null
     },
     {
       "model": "blend75",
+      "subset": "matched",
       "a_scale": 0.6353,
       "b_scale": 0.98,
       "dropout": "yes",
-      "subset": "matched",
-      "input_eligible": 4839,
+      "input_eligible": 0,
       "issued": 0,
       "reference_issued": 0,
       "scored": 0,
@@ -1873,11 +2867,11 @@
     },
     {
       "model": "blend75",
+      "subset": "available",
       "a_scale": 0.6353,
       "b_scale": 0.98,
       "dropout": "yes",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
       "issued": 4839,
       "reference_issued": 4839,
       "scored": 4199,
@@ -1885,38 +2879,12 @@
       "bias_delta": -0.0017039889705548553
     },
     {
-      "model": "v1_frozen",
-      "a_scale": 1.3647,
-      "b_scale": 0.98,
-      "dropout": "no",
-      "subset": "matched",
-      "input_eligible": 4839,
-      "issued": 4815,
-      "reference_issued": 4815,
-      "scored": 4182,
-      "brier_delta": 0.0009495631423683537,
-      "bias_delta": 0.024788108716646762
-    },
-    {
-      "model": "v1_frozen",
-      "a_scale": 1.3647,
-      "b_scale": 0.98,
-      "dropout": "no",
-      "subset": "available",
-      "input_eligible": 4839,
-      "issued": 4815,
-      "reference_issued": 4815,
-      "scored": 4182,
-      "brier_delta": 0.0009495631423683537,
-      "bias_delta": 0.024788108716646762
-    },
-    {
       "model": "v1_refit",
+      "subset": "matched",
       "a_scale": 1.3647,
       "b_scale": 0.98,
       "dropout": "no",
-      "subset": "matched",
-      "input_eligible": 4839,
+      "input_eligible": 4815,
       "issued": 4815,
       "reference_issued": 4815,
       "scored": 4182,
@@ -1925,24 +2893,50 @@
     },
     {
       "model": "v1_refit",
+      "subset": "available",
       "a_scale": 1.3647,
       "b_scale": 0.98,
       "dropout": "no",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": 0.0005565222136425657,
+      "bias_delta": -0.008990935774696594
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": "no",
+      "input_eligible": 4815,
       "issued": 4815,
       "reference_issued": 4815,
       "scored": 4182,
-      "brier_delta": 0.0005640785841429519,
-      "bias_delta": -0.008994668049781978
+      "brier_delta": 0.0009495631423683537,
+      "bias_delta": 0.024788108716646762
     },
     {
-      "model": "blend75",
+      "model": "v1_frozen",
+      "subset": "available",
       "a_scale": 1.3647,
       "b_scale": 0.98,
       "dropout": "no",
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": 0.000977725190115672,
+      "bias_delta": 0.02479623301193045
+    },
+    {
+      "model": "blend75",
       "subset": "matched",
-      "input_eligible": 4839,
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": "no",
+      "input_eligible": 4815,
       "issued": 4815,
       "reference_issued": 4815,
       "scored": 4182,
@@ -1951,11 +2945,11 @@
     },
     {
       "model": "blend75",
+      "subset": "available",
       "a_scale": 1.3647,
       "b_scale": 0.98,
       "dropout": "no",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
       "issued": 4839,
       "reference_issued": 4839,
       "scored": 4199,
@@ -1963,38 +2957,12 @@
       "bias_delta": -0.0017039889705548553
     },
     {
-      "model": "v1_frozen",
-      "a_scale": 1.3647,
-      "b_scale": 0.98,
-      "dropout": "yes",
-      "subset": "matched",
-      "input_eligible": 4839,
-      "issued": 0,
-      "reference_issued": 0,
-      "scored": 0,
-      "brier_delta": null,
-      "bias_delta": null
-    },
-    {
-      "model": "v1_frozen",
-      "a_scale": 1.3647,
-      "b_scale": 0.98,
-      "dropout": "yes",
-      "subset": "available",
-      "input_eligible": 4839,
-      "issued": 0,
-      "reference_issued": 4815,
-      "scored": 0,
-      "brier_delta": null,
-      "bias_delta": null
-    },
-    {
       "model": "v1_refit",
+      "subset": "matched",
       "a_scale": 1.3647,
       "b_scale": 0.98,
       "dropout": "yes",
-      "subset": "matched",
-      "input_eligible": 4839,
+      "input_eligible": 0,
       "issued": 0,
       "reference_issued": 0,
       "scored": 0,
@@ -2003,24 +2971,50 @@
     },
     {
       "model": "v1_refit",
+      "subset": "available",
       "a_scale": 1.3647,
       "b_scale": 0.98,
       "dropout": "yes",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
       "issued": 0,
-      "reference_issued": 4815,
+      "reference_issued": 4831,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": "yes",
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 0.98,
+      "dropout": "yes",
+      "input_eligible": 5058,
+      "issued": 0,
+      "reference_issued": 4831,
       "scored": 0,
       "brier_delta": null,
       "bias_delta": null
     },
     {
       "model": "blend75",
+      "subset": "matched",
       "a_scale": 1.3647,
       "b_scale": 0.98,
       "dropout": "yes",
-      "subset": "matched",
-      "input_eligible": 4839,
+      "input_eligible": 0,
       "issued": 0,
       "reference_issued": 0,
       "scored": 0,
@@ -2029,11 +3023,11 @@
     },
     {
       "model": "blend75",
+      "subset": "available",
       "a_scale": 1.3647,
       "b_scale": 0.98,
       "dropout": "yes",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
       "issued": 4839,
       "reference_issued": 4839,
       "scored": 4199,
@@ -2041,38 +3035,12 @@
       "bias_delta": -0.0017039889705548553
     },
     {
-      "model": "v1_frozen",
-      "a_scale": 0.6353,
-      "b_scale": 1.02,
-      "dropout": "no",
-      "subset": "matched",
-      "input_eligible": 4839,
-      "issued": 4815,
-      "reference_issued": 4815,
-      "scored": 4182,
-      "brier_delta": 0.0009724185479306618,
-      "bias_delta": -0.030442864225692593
-    },
-    {
-      "model": "v1_frozen",
-      "a_scale": 0.6353,
-      "b_scale": 1.02,
-      "dropout": "no",
-      "subset": "available",
-      "input_eligible": 4839,
-      "issued": 4815,
-      "reference_issued": 4815,
-      "scored": 4182,
-      "brier_delta": 0.0009724185479306618,
-      "bias_delta": -0.030442864225692593
-    },
-    {
       "model": "v1_refit",
+      "subset": "matched",
       "a_scale": 0.6353,
       "b_scale": 1.02,
       "dropout": "no",
-      "subset": "matched",
-      "input_eligible": 4839,
+      "input_eligible": 4815,
       "issued": 4815,
       "reference_issued": 4815,
       "scored": 4182,
@@ -2081,24 +3049,50 @@
     },
     {
       "model": "v1_refit",
+      "subset": "available",
       "a_scale": 0.6353,
       "b_scale": 1.02,
       "dropout": "no",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": -0.000337612963375436,
+      "bias_delta": 0.01290386555649415
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": "no",
+      "input_eligible": 4815,
       "issued": 4815,
       "reference_issued": 4815,
       "scored": 4182,
-      "brier_delta": -0.00034793504696715993,
-      "bias_delta": 0.01290785068388239
+      "brier_delta": 0.0009724185479306618,
+      "bias_delta": -0.030442864225692593
     },
     {
-      "model": "blend75",
+      "model": "v1_frozen",
+      "subset": "available",
       "a_scale": 0.6353,
       "b_scale": 1.02,
       "dropout": "no",
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": 0.0009378479323771671,
+      "bias_delta": -0.030450443145691876
+    },
+    {
+      "model": "blend75",
       "subset": "matched",
-      "input_eligible": 4839,
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": "no",
+      "input_eligible": 4815,
       "issued": 4815,
       "reference_issued": 4815,
       "scored": 4182,
@@ -2107,11 +3101,11 @@
     },
     {
       "model": "blend75",
+      "subset": "available",
       "a_scale": 0.6353,
       "b_scale": 1.02,
       "dropout": "no",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
       "issued": 4839,
       "reference_issued": 4839,
       "scored": 4199,
@@ -2119,38 +3113,12 @@
       "bias_delta": 0.0017665852525901686
     },
     {
-      "model": "v1_frozen",
-      "a_scale": 0.6353,
-      "b_scale": 1.02,
-      "dropout": "yes",
-      "subset": "matched",
-      "input_eligible": 4839,
-      "issued": 0,
-      "reference_issued": 0,
-      "scored": 0,
-      "brier_delta": null,
-      "bias_delta": null
-    },
-    {
-      "model": "v1_frozen",
-      "a_scale": 0.6353,
-      "b_scale": 1.02,
-      "dropout": "yes",
-      "subset": "available",
-      "input_eligible": 4839,
-      "issued": 0,
-      "reference_issued": 4815,
-      "scored": 0,
-      "brier_delta": null,
-      "bias_delta": null
-    },
-    {
       "model": "v1_refit",
+      "subset": "matched",
       "a_scale": 0.6353,
       "b_scale": 1.02,
       "dropout": "yes",
-      "subset": "matched",
-      "input_eligible": 4839,
+      "input_eligible": 0,
       "issued": 0,
       "reference_issued": 0,
       "scored": 0,
@@ -2159,24 +3127,50 @@
     },
     {
       "model": "v1_refit",
+      "subset": "available",
       "a_scale": 0.6353,
       "b_scale": 1.02,
       "dropout": "yes",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
       "issued": 0,
-      "reference_issued": 4815,
+      "reference_issued": 4831,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": "yes",
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "available",
+      "a_scale": 0.6353,
+      "b_scale": 1.02,
+      "dropout": "yes",
+      "input_eligible": 5058,
+      "issued": 0,
+      "reference_issued": 4831,
       "scored": 0,
       "brier_delta": null,
       "bias_delta": null
     },
     {
       "model": "blend75",
+      "subset": "matched",
       "a_scale": 0.6353,
       "b_scale": 1.02,
       "dropout": "yes",
-      "subset": "matched",
-      "input_eligible": 4839,
+      "input_eligible": 0,
       "issued": 0,
       "reference_issued": 0,
       "scored": 0,
@@ -2185,11 +3179,11 @@
     },
     {
       "model": "blend75",
+      "subset": "available",
       "a_scale": 0.6353,
       "b_scale": 1.02,
       "dropout": "yes",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
       "issued": 4839,
       "reference_issued": 4839,
       "scored": 4199,
@@ -2197,38 +3191,12 @@
       "bias_delta": 0.0017665852525901686
     },
     {
-      "model": "v1_frozen",
-      "a_scale": 1.3647,
-      "b_scale": 1.02,
-      "dropout": "no",
-      "subset": "matched",
-      "input_eligible": 4839,
-      "issued": 4815,
-      "reference_issued": 4815,
-      "scored": 4182,
-      "brier_delta": 0.0009892656873420752,
-      "bias_delta": 0.025362912177806955
-    },
-    {
-      "model": "v1_frozen",
-      "a_scale": 1.3647,
-      "b_scale": 1.02,
-      "dropout": "no",
-      "subset": "available",
-      "input_eligible": 4839,
-      "issued": 4815,
-      "reference_issued": 4815,
-      "scored": 4182,
-      "brier_delta": 0.0009892656873420752,
-      "bias_delta": 0.025362912177806955
-    },
-    {
       "model": "v1_refit",
+      "subset": "matched",
       "a_scale": 1.3647,
       "b_scale": 1.02,
       "dropout": "no",
-      "subset": "matched",
-      "input_eligible": 4839,
+      "input_eligible": 4815,
       "issued": 4815,
       "reference_issued": 4815,
       "scored": 4182,
@@ -2237,24 +3205,50 @@
     },
     {
       "model": "v1_refit",
+      "subset": "available",
       "a_scale": 1.3647,
       "b_scale": 1.02,
       "dropout": "no",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": 0.0001933213300366471,
+      "bias_delta": -0.003655216683605359
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": "no",
+      "input_eligible": 4815,
       "issued": 4815,
       "reference_issued": 4815,
       "scored": 4182,
-      "brier_delta": 0.00019635148357297072,
-      "bias_delta": -0.003656635486905691
+      "brier_delta": 0.0009892656873420752,
+      "bias_delta": 0.025362912177806955
     },
     {
-      "model": "blend75",
+      "model": "v1_frozen",
+      "subset": "available",
       "a_scale": 1.3647,
       "b_scale": 1.02,
       "dropout": "no",
+      "input_eligible": 5058,
+      "issued": 4831,
+      "reference_issued": 4831,
+      "scored": 4198,
+      "brier_delta": 0.0010180845626347884,
+      "bias_delta": 0.025371241502670422
+    },
+    {
+      "model": "blend75",
       "subset": "matched",
-      "input_eligible": 4839,
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": "no",
+      "input_eligible": 4815,
       "issued": 4815,
       "reference_issued": 4815,
       "scored": 4182,
@@ -2263,11 +3257,11 @@
     },
     {
       "model": "blend75",
+      "subset": "available",
       "a_scale": 1.3647,
       "b_scale": 1.02,
       "dropout": "no",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
       "issued": 4839,
       "reference_issued": 4839,
       "scored": 4199,
@@ -2275,38 +3269,12 @@
       "bias_delta": 0.0017665852525901686
     },
     {
-      "model": "v1_frozen",
-      "a_scale": 1.3647,
-      "b_scale": 1.02,
-      "dropout": "yes",
-      "subset": "matched",
-      "input_eligible": 4839,
-      "issued": 0,
-      "reference_issued": 0,
-      "scored": 0,
-      "brier_delta": null,
-      "bias_delta": null
-    },
-    {
-      "model": "v1_frozen",
-      "a_scale": 1.3647,
-      "b_scale": 1.02,
-      "dropout": "yes",
-      "subset": "available",
-      "input_eligible": 4839,
-      "issued": 0,
-      "reference_issued": 4815,
-      "scored": 0,
-      "brier_delta": null,
-      "bias_delta": null
-    },
-    {
       "model": "v1_refit",
+      "subset": "matched",
       "a_scale": 1.3647,
       "b_scale": 1.02,
       "dropout": "yes",
-      "subset": "matched",
-      "input_eligible": 4839,
+      "input_eligible": 0,
       "issued": 0,
       "reference_issued": 0,
       "scored": 0,
@@ -2315,24 +3283,50 @@
     },
     {
       "model": "v1_refit",
+      "subset": "available",
       "a_scale": 1.3647,
       "b_scale": 1.02,
       "dropout": "yes",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
       "issued": 0,
-      "reference_issued": 4815,
+      "reference_issued": 4831,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "matched",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": "yes",
+      "input_eligible": 0,
+      "issued": 0,
+      "reference_issued": 0,
+      "scored": 0,
+      "brier_delta": null,
+      "bias_delta": null
+    },
+    {
+      "model": "v1_frozen",
+      "subset": "available",
+      "a_scale": 1.3647,
+      "b_scale": 1.02,
+      "dropout": "yes",
+      "input_eligible": 5058,
+      "issued": 0,
+      "reference_issued": 4831,
       "scored": 0,
       "brier_delta": null,
       "bias_delta": null
     },
     {
       "model": "blend75",
+      "subset": "matched",
       "a_scale": 1.3647,
       "b_scale": 1.02,
       "dropout": "yes",
-      "subset": "matched",
-      "input_eligible": 4839,
+      "input_eligible": 0,
       "issued": 0,
       "reference_issued": 0,
       "scored": 0,
@@ -2341,11 +3335,11 @@
     },
     {
       "model": "blend75",
+      "subset": "available",
       "a_scale": 1.3647,
       "b_scale": 1.02,
       "dropout": "yes",
-      "subset": "available",
-      "input_eligible": 4839,
+      "input_eligible": 5058,
       "issued": 4839,
       "reference_issued": 4839,
       "scored": 4199,

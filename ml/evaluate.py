@@ -19,19 +19,23 @@ def metrics(y,p,cut,bc,bp):
         bins.append(dict(lower=k/10,n=n,predicted=pred,observed=obs))
     return dict(n=len(y),positive=int(y.sum()),brier=bs,bss_climatology=1-bs/bc if bc else None,bss_persistence=1-bs/bp if bp else None,pr_auc=float(average_precision_score(y,p)) if y.any() else None,roc_auc=float(roc_auc_score(y,p)) if np.unique(y).size==2 else None,ece=ece,bias=float((p-y).mean()),precision=div(tp,tp+fp),recall=div(tp,tp+fn),f1=div(2*tp,2*tp+fp+fn),tp=tp,tn=tn,fp=fp,fn=fn,bins=bins)
 
-def unlock():
-    dest=EVID/'sprint2-holdout.json'; guard=RUN/'holdout-unlocked';lockpath=EVID/'sprint2-validation-lock.json';lock=json.loads(lockpath.read_bytes());data=OUT/'issues.npz'
-    if dest.exists() or guard.exists():raise RuntimeError('holdout already unlocked')
-    if hashlib.file_digest(data.open('rb'),'sha256').hexdigest()!=lock['dataset_sha256'] or any(hashlib.sha256((RUN/n).read_bytes()).hexdigest()!=h for n,h in lock['artifacts'].items()):raise ValueError('frozen inputs changed')
-    guard.touch(exist_ok=False);d=np.load(data);test=d['split']==2;times=d['times'][test]; y=d['y'][test];x=d['tab'][test];s=d['seq'][test];v=d['v1'][test];vok=np.isfinite(v).all(1);champ=lock['candidate']; scale=np.load(RUN/'scale.npz'); tree=lgb.Booster(model_file=str(RUN/'tree.txt'));refit=pickle.loads((RUN/'v1.pkl').read_bytes()); nets=[]
+def frozen_predictor(lock):
+    scale=np.load(RUN/'scale.npz'); tree=lgb.Booster(model_file=str(RUN/'tree.txt'));refit=pickle.loads((RUN/'v1.pkl').read_bytes()); nets=[]
     for seed in SEEDS:
-        net=Net(x.shape[1]).cuda().eval();net.load_state_dict(torch.load(RUN/f'net-{seed}.pt',weights_only=True));nets.append(net)
+        net=Net(len(lock['features'])).cuda().eval();net.load_state_dict(torch.load(RUN/f'net-{seed}.pt',weights_only=True));nets.append(net)
     def predict(x,s,v):
         tab=normalize(x,scale['mu'],scale['sd']); seq=normalize(s,scale['cm'][:,None],scale['cs'][:,None]);tp=tree.predict(tab,num_threads=4); vt=np.isfinite(v).all(1);pred=dict(climatology=np.full(len(x),lock['baseline_prevalence']),persistence=np.asarray(lock['persistence_rates'])[(x[:,NAMES.index('max_60m')]>=-5).astype(int)],v1_frozen=frozen(v),v1_refit=np.full(len(x),np.nan));
         if vt.any():pred['v1_refit'][vt]=refit.predict_proba(v[vt])[:,1]
         with torch.inference_mode():nn=np.mean([np.concatenate([net(torch.from_numpy(tab[i:i+128]).cuda(),torch.from_numpy(seq[i:i+128]).cuda()).sigmoid().cpu().numpy() for i in range(0,len(x),128)]) for net in nets],axis=0)
         for k,m in lock['models'].items():pred[k]=calibrated((1-m['weight'])*tp+m['weight']*nn,m['calibration'])
         return pred
+    return predict,tree,refit
+
+def unlock():
+    dest=EVID/'sprint2-holdout.json'; guard=RUN/'holdout-unlocked';lockpath=EVID/'sprint2-validation-lock.json';lock=json.loads(lockpath.read_bytes());data=OUT/'issues.npz'
+    if dest.exists() or guard.exists():raise RuntimeError('holdout already unlocked')
+    if hashlib.file_digest(data.open('rb'),'sha256').hexdigest()!=lock['dataset_sha256'] or any(hashlib.sha256((RUN/n).read_bytes()).hexdigest()!=h for n,h in lock['artifacts'].items()):raise ValueError('frozen inputs changed')
+    guard.touch(exist_ok=False);d=np.load(data);test=d['split']==2;times=d['times'][test]; y=d['y'][test];x=d['tab'][test];s=d['seq'][test];v=d['v1'][test];vok=np.isfinite(v).all(1);champ=lock['candidate'];predict,tree,refit=frozen_predictor(lock)
     pred=predict(x,s,v); thresholds=lock['thresholds']|{k:m['threshold'] for k,m in lock['models'].items()};masks={'matched':vok&(y>=0),'native':y>=0};summary={};
     for group,mask in masks.items():
         summary[group]={}

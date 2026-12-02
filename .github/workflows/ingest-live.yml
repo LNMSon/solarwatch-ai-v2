@@ -2,6 +2,7 @@ name: Publish NOAA observations
 on:
   schedule:
     - cron: '*/15 * * * *'
+    - cron: '53 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +14,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
+      - name: Bind this job to its actual UTC start (never retarget a missed hour)
+        run: echo "CYCLE_START=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: actions/setup-python@v5
@@ -34,8 +37,10 @@ jobs:
               git show FETCH_HEAD:forecast-ledger.json > data/live/forecast-ledger.json
             fi
           else test "$status" = 2; fi
-      - run: python -m pipeline.ingest --out data/live
-      - run: python -m pipeline.infer_and_verify --live-dir data/live
+      - name: Publish quarter-hour observations or attempt the dedicated pre-hour cycle
+        env:
+          HOURLY: ${{ github.event.schedule == '53 * * * *' && 'yes' || 'no' }}
+        run: python -m pipeline.scheduled --out data/live --started "$CYCLE_START" --hourly "$HOURLY"
       - uses: actions/upload-artifact@v4
         with: {name: observations, path: data/live/, retention-days: 1}
   publish:

@@ -57,6 +57,10 @@ def export():
     splits=json.loads((EVID/'sprint2-splits.json').read_bytes())['splits']
     splits=[dict(name=('train','validation','test')[p['split']],**{k:v for k,v in p.items() if k not in ('split','episode_purged')}) for p in splits]
     card=dict(status='qualified' if qual else 'evaluated_but_rejected',candidate=name,active_version=version,target='New edited-report M1+ onset in (UTC issue, issue+6h].',coverage='At least 48/60 and 1008/1440 valid XRS-B history; all 361 verification minutes and finalized touched-day reports.',split_policy='Frozen chronology; 48h embargo beyond nonoverlapping full windows, global 24h episode separation.',holdout_policy='Matched Brier against four references, paired 7-day 95% intervals and absolute bias <=0.05.',uncertainty='Three-seed model spread, not predictive interval coverage.',limitations='Science revisions and a single daily operational overlap do not establish as-of SWPC skill. Edited reports can miss events. Displayed drivers are observed values ranked by component-tree gain, not causal explanations.',evidence=evidence,feature_count=len(lock['features']),sequence_channels=lock['channels'],splits=splits,metrics=metrics,intervals=intervals,reliability=reliability,stress=[dict(r,dropout='yes' if r['dropout'] else 'no') for r in result['stress']],importance=[dict(feature=r['feature'],value=r['gain']) for r in result['top_ten']],threshold=lock['models'][name]['threshold'] if name else None,runtime_bytes=perf['bytes'] if qual else None,cpu_p95_ms=perf['warm_cpu_p95_ms'] if qual else None)
+    from .supplement_card import apply,NAME
+    if (EVID/NAME).exists():
+        apply(card,EVID)
+        for folder in (PRODUCTION,public):(folder/NAME).write_bytes((EVID/NAME).read_bytes())
     raw=json.dumps(card,indent=2,allow_nan=False)+'\n';validate('ModelCard',json.loads(raw))
     for folder in (PRODUCTION,public):(folder/'model_card.json').write_text(raw)
     print(card['status'],version)
