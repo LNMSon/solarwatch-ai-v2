@@ -37,13 +37,18 @@ def check(root):
     require(re.fullmatch('[a-f0-9]{64}', b['evidence_sha256'] or ''), 'invalid buffer evidence digest')
     verify_public(s, b, ledger, card)
     frozen = Path(__file__).resolve().parents[1] / 'frontend/public/fallback-live'
-    old = {(e['mode'], e['forecast']['issue_time']): e['forecast'] for e in
-           json.loads((frozen/'forecast-ledger.json').read_bytes())['entries']}
+    # The bundled archive is not the live branch's predecessor. Each bootstrap
+    # reconstructs backfills from its own fetch; only prospective issues are
+    # historical commitments across these artifacts. Publication checks both
+    # modes against the actual branch predecessor with ledger.successor.
+    old = {e['forecast']['issue_time']: e['forecast'] for e in
+           json.loads((frozen/'forecast-ledger.json').read_bytes())['entries'] if e['mode'] == 'prospective'}
     for e in ledger['entries']:
         f = e['forecast']
         require((f['threshold'], f['model_version']) == (card['threshold'], card['active_version']), 'ledger qualification mismatch')
-        previous = old.get((e['mode'], f['issue_time']))
-        require(previous is None or f == previous, 'reviewed historical issuance changed')
+        if e['mode'] == 'prospective':
+            previous = old.get(f['issue_time'])
+            require(previous is None or f == previous, 'reviewed historical issuance changed')
     now = datetime.fromisoformat(s['generated_at_utc'])
     sources = {v['source_name']: v for v in s['sources']}
     bands = {195, 131, 304}
