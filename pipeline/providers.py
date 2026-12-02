@@ -31,7 +31,7 @@ def pairs(raw,now):
         bucket=grouped[t,sat]; key=bands[band]; bucket[key]=f if bucket.get(key,f)==f else None
     by_time=defaultdict(list)
     for (t,sat),b in grouped.items():
-        if b.get('a') and b.get('b'): by_time[t].append(dict(at=stamp(t),satellite=sat,**b))
+        if b.get('b'): by_time[t].append(dict(at=stamp(t),satellite=sat,a=b.get('a'),b=b['b']))
     return [by_time[t][0] for t in sorted(by_time) if len(by_time[t])==1]
 
 def buckets(rows,minutes):

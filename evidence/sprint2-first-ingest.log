@@ -1,0 +1,19 @@
+{"source_name": "xray_1d", "source_url": "https://services.swpc.noaa.gov/json/goes/primary/xrays-1-day.json", "observed_at_utc": "2026-12-02T09:17:00Z", "fetched_at_utc": "2026-12-02T09:21:15Z", "http_status": 200, "status": "ok", "age_minutes": 4.256}
+{"source_name": "xray_7d", "source_url": "https://services.swpc.noaa.gov/json/goes/primary/xrays-7-day.json", "observed_at_utc": "2026-12-02T09:18:00Z", "fetched_at_utc": "2026-12-02T09:21:15Z", "http_status": 200, "status": "ok", "age_minutes": 3.265}
+{"source_name": "plasma", "source_url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json", "observed_at_utc": "2026-12-02T09:16:00Z", "fetched_at_utc": "2026-12-02T09:21:15Z", "http_status": 200, "status": "ok", "age_minutes": 5.257}
+{"source_name": "magnetic", "source_url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json", "observed_at_utc": "2026-12-02T09:17:00Z", "fetched_at_utc": "2026-12-02T09:21:15Z", "http_status": 200, "status": "ok", "age_minutes": 4.259}
+{"source_name": "flares", "source_url": "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-day.json", "observed_at_utc": "2026-12-02T09:02:00Z", "fetched_at_utc": "2026-12-02T09:21:15Z", "http_status": 200, "status": "ok", "age_minutes": 19.252}
+{"source_name": "regions", "source_url": "https://services.swpc.noaa.gov/json/solar_regions.json", "observed_at_utc": null, "fetched_at_utc": "2026-12-02T09:21:15Z", "http_status": 200, "status": "ok", "age_minutes": null}
+{"source_name": "kp", "source_url": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json", "observed_at_utc": "2026-12-02T06:00:00Z", "fetched_at_utc": "2026-12-02T09:21:15Z", "http_status": 200, "status": "ok", "age_minutes": 201.251}
+{"source_name": "scales", "source_url": "https://services.swpc.noaa.gov/products/noaa-scales.json", "observed_at_utc": "2026-12-02T09:19:00Z", "fetched_at_utc": "2026-12-02T09:21:15Z", "http_status": 200, "status": "ok", "age_minutes": 2.26}
+{"source_name": "index_195", "source_url": "https://services.swpc.noaa.gov/products/animations/suvi-primary-195.json", "observed_at_utc": "2026-12-02T09:12:00Z", "fetched_at_utc": "2026-12-02T09:21:15Z", "http_status": 200, "status": "ok", "age_minutes": 9.266}
+{"source_name": "suvi_195", "source_url": "https://services.swpc.noaa.gov/images/animations/suvi/primary/195/or_suvi-l2-ci195_g19_s20261202T091200Z_e20261202T091600Z_v1-0-2.png", "observed_at_utc": "2026-12-02T09:12:00Z", "fetched_at_utc": "2026-12-02T09:21:17Z", "http_status": 200, "status": "ok", "age_minutes": 9.292}
+{"source_name": "index_131", "source_url": "https://services.swpc.noaa.gov/products/animations/suvi-primary-131.json", "observed_at_utc": "2026-12-02T09:12:00Z", "fetched_at_utc": "2026-12-02T09:21:16Z", "http_status": 200, "status": "ok", "age_minutes": 9.269}
+{"source_name": "suvi_131", "source_url": "https://services.swpc.noaa.gov/images/animations/suvi/primary/131/or_suvi-l2-ci131_g19_s20261202T091200Z_e20261202T091600Z_v1-0-2.png", "observed_at_utc": "2026-12-02T09:12:00Z", "fetched_at_utc": "2026-12-02T09:21:17Z", "http_status": 200, "status": "ok", "age_minutes": 9.294}
+{"source_name": "index_304", "source_url": "https://services.swpc.noaa.gov/products/animations/suvi-primary-304.json", "observed_at_utc": "2026-12-02T09:12:00Z", "fetched_at_utc": "2026-12-02T09:21:16Z", "http_status": 200, "status": "ok", "age_minutes": 9.268}
+{"source_name": "suvi_304", "source_url": "https://services.swpc.noaa.gov/images/animations/suvi/primary/304/or_suvi-l2-ci304_g19_s20261202T091200Z_e20261202T091600Z_v1-0-2.png", "observed_at_utc": "2026-12-02T09:12:00Z", "fetched_at_utc": "2026-12-02T09:21:17Z", "http_status": 200, "status": "ok", "age_minutes": 9.294}
+images/suvi-195.webp: 24508 bytes
+images/suvi-131.webp: 32390 bytes
+images/suvi-304.webp: 45588 bytes
+xrays_1m_24h.json: 117552 bytes
+snapshot.json: 68490 bytes

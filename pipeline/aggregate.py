@@ -13,7 +13,8 @@ def aggregate(feeds,now):
         periods[k]=rows; record(k,rows[-1]['at'] if rows else None)
     choices=[k for k in periods if periods[k]]; key=max(choices,key=lambda k:(periods[k][-1]['at'],k=='xray_1d'),default=None)
     rows=periods.get(key,[]); latest=rows[-1] if rows else None
-    conflict=len(choices)==2 and periods[choices[0]][-1]['at']==periods[choices[1]][-1]['at'] and periods[choices[0]][-1]!=periods[choices[1]][-1]
+    last=[periods[k][-1] for k in choices]
+    conflict=len(last)==2 and last[0]['at']==last[1]['at'] and any(last[0][f]!=last[1][f] for f in ('b','satellite'))
     if conflict:
         key=None; rows=[]; latest=None
         for period in choices: sources[period]['status']='unavailable'

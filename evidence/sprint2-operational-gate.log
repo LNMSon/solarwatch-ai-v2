@@ -1,0 +1,6 @@
+issue 2026-12-02 09:21:17+00:00 source xray_7d trend {'direction': 'unknown', 'sample_count': 12, 'delta_log10': None, 'slope_log10_per_min': None}
+window minutes, B, paired
+15 12 0
+60 57 21
+1440 1436 138
+/home/sonlele/miniforge3/envs/lele 2.16.0.dev20261017+cu130 NVIDIA GeForce RTX 5060 Ti (12, 0) torch.bfloat16 cuda:0 3920.0

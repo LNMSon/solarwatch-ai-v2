@@ -17,7 +17,7 @@ export interface Observation {
 export interface Pair {
   at: string;
   satellite: number;
-  a: number;
+  a: number | null;
   b: number;
 }
 

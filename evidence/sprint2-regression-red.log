@@ -1,0 +1,39 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________________________ test_pairs __________________________________
+
+    def test_pairs():
+        rows=[row(1,A),row(1,B,19),row(0,A),dict(row(0,B),electron_contaminaton=True),row(-1,A),row(-1,B),row(2,A),row(2,B,flux=float('inf'))]
+>       assert pairs(rows,NOW)==[dict(at=row(1,B)['time_tag'],satellite=19,a=None,b=1e-6)]
+E       AssertionError: assert [] == [{'at': '2026..., 'b': 1e-06}]
+E         
+E         Right contains one more item: {'at': '2026-01-02T00:59:00Z', 'satellite': 19, 'a': None, 'b': 1e-06}
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     {
+E         -         'at': '2026-01-02T00:59:00Z',
+E         -         'satellite': 19,
+E         -         'a': None,
+E         -         'b': 1e-06,
+E         -     },
+E         - ]
+
+pipeline/tests/test_ingest.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED pipeline/tests/test_ingest.py::test_pairs - AssertionError: assert [] == [{'at': '2026..., 'b': 1e-06}]
+  
+  Right contains one more item: {'at': '2026-01-02T00:59:00Z', 'satellite': 19, 'a': None, 'b': 1e-06}
+  
+  Full diff:
+  + []
+  - [
+  -     {
+  -         'at': '2026-01-02T00:59:00Z',
+  -         'satellite': 19,
+  -         'a': None,
+  -         'b': 1e-06,
+  -     },
+  - ]
+1 failed in 0.36s

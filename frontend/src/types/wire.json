@@ -1,7 +1,7 @@
 {
   "fields": {
     "Observation": "source_name:str source_url:url observed_at_utc:utc? fetched_at_utc:utc? status:Health age_minutes:nonnegative? http_status:int?",
-    "Pair": "at:utc satellite:int a:positive b:positive",
+    "Pair": "at:utc satellite:int a:positive? b:positive",
     "Trend": "direction:Direction sample_count:int delta_log10:num? slope_log10_per_min:num?",
     "Xray": "source:str? current:Pair? noaa_class:str? trace_5m:Pair[] trend_15m:Trend",
     "Point": "at:utc value:num instrument:str",

@@ -14,7 +14,7 @@ def series(minutes):
 
 def test_pairs():
     rows=[row(1,A),row(1,B,19),row(0,A),dict(row(0,B),electron_contaminaton=True),row(-1,A),row(-1,B),row(2,A),row(2,B,flux=float('inf'))]
-    assert pairs(rows,NOW)==[]
+    assert pairs(rows,NOW)==[dict(at=row(1,B)['time_tag'],satellite=19,a=None,b=1e-6)]
 
 @pytest.mark.parametrize('minutes,expected',[(range(15),'rising'),(range(10),'unknown'),([0,1,2,3,4,5,6,7,13,14],'unknown'),(range(2,15),'unknown')])
 def test_trend(minutes,expected):
@@ -88,7 +88,10 @@ def test_issue_boundary(delay,expected):
     ({'electron_contaminaton':None},False),({'electron_contamination':'false'},False)])
 def test_flag_spellings(flags,valid):
     a=row(1,A); del a['electron_contaminaton']; a.update(flags)
-    assert bool(pairs([a,row(1,B)],NOW)) is valid
+    result=pairs([a,row(1,B)],NOW)
+    assert result==[dict(at=a['time_tag'],satellite=18,a=1e-6 if valid else None,b=1e-6)]
+    b=dict(a,energy=B)
+    assert bool(pairs([row(1,A),b],NOW)) is valid
 
 def test_kp_scales_expire_after_retrieval():
     from pipeline.aggregate import aggregate

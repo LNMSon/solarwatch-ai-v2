@@ -5,3 +5,6 @@ dist/
 __pycache__/
 .pytest_cache/
 *.pyc
+ml/data_raw/
+ml/data_processed/
+ml/runs/

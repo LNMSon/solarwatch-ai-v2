@@ -1,0 +1,100 @@
+[
+  {
+    "url": "https://services.swpc.noaa.gov/json/goes/primary/xrays-1-day.json",
+    "http": 200,
+    "fetched_at": "2026-12-02T09:17:22Z",
+    "envelope_sha256": "6779eed74905b79fb97389df697f016c749a241054886ff335dcf12b8f461415",
+    "record_count": 2874,
+    "bands": {
+      "0.05-0.4nm": 1437,
+      "0.1-0.8nm": 1437
+    },
+    "satellites": {
+      "18": 2874
+    },
+    "flags": {
+      "0.05-0.4nm:[True]": 1298,
+      "0.1-0.8nm:[False]": 1437,
+      "0.05-0.4nm:[False]": 139
+    },
+    "invalid": {
+      "0.05-0.4nm:flag": 1298,
+      "0.05-0.4nm:flux": 1,
+      "0.1-0.8nm:flux": 1
+    },
+    "duplicate_extra": 0,
+    "conflict_keys": 0,
+    "full_period_good_a": 138,
+    "full_period_good_b": 1436,
+    "full_period_pairs": 138,
+    "first_b": "2026-12-01T09:18:00Z",
+    "last_b": "2026-12-02T09:14:00Z",
+    "interval_seconds": {
+      "60": 1434,
+      "120": 1
+    },
+    "window_counts": {
+      "15": {
+        "b": 12,
+        "paired": 0
+      },
+      "60": {
+        "b": 57,
+        "paired": 25
+      },
+      "1440": {
+        "b": 1436,
+        "paired": 138
+      }
+    }
+  },
+  {
+    "url": "https://services.swpc.noaa.gov/json/goes/primary/xrays-7-day.json",
+    "http": 200,
+    "fetched_at": "2026-12-02T09:17:22Z",
+    "envelope_sha256": "696f79e21c1af1b89a0ff0f4ef248fcc818fc8c824cf88330e386c2b6d8c6af3",
+    "record_count": 20154,
+    "bands": {
+      "0.05-0.4nm": 10077,
+      "0.1-0.8nm": 10077
+    },
+    "satellites": {
+      "18": 20154
+    },
+    "flags": {
+      "0.05-0.4nm:[False]": 3514,
+      "0.1-0.8nm:[False]": 10077,
+      "0.05-0.4nm:[True]": 6563
+    },
+    "invalid": {
+      "0.05-0.4nm:flag": 6563,
+      "0.05-0.4nm:flux": 1,
+      "0.1-0.8nm:flux": 1
+    },
+    "duplicate_extra": 0,
+    "conflict_keys": 0,
+    "full_period_good_a": 3513,
+    "full_period_good_b": 10076,
+    "full_period_pairs": 3513,
+    "first_b": "2026-11-25T09:17:00Z",
+    "last_b": "2026-12-02T09:13:00Z",
+    "interval_seconds": {
+      "60": 10074,
+      "120": 1
+    },
+    "window_counts": {
+      "15": {
+        "b": 11,
+        "paired": 0
+      },
+      "60": {
+        "b": 56,
+        "paired": 25
+      },
+      "1440": {
+        "b": 1435,
+        "paired": 138
+      }
+    }
+  }
+]
