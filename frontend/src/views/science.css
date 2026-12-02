@@ -4,6 +4,12 @@
   min-width: 0;
   color: #e3eaf3;
 }
+.sci-evidence { display: grid; gap: inherit; min-width: 0; }
+.sci-evidence > section { min-width: 0; }
+@media (min-width: 1080px) {
+  .sci-evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sci-evidence > :first-child { grid-column: 1 / -1; }
+}
 .sci-view > * {
   min-width: 0;
 }

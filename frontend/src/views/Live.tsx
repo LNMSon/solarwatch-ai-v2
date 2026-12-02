@@ -5,7 +5,7 @@ import { healthAt, routeQuery } from "../lib/workspace";
 import type { Observation, Snapshot } from "../types/solarwatch";
 import SolarGlobeCanvas from "./SolarGlobeCanvas";
 import Telemetry from "./Telemetry";
-import { glow, issuedWindow, pct, utc } from "./liveLogic";
+import { glow, isDatedBulletin, issuedWindow, pct, utc } from "./liveLogic";
 import "./live.css";
 
 const bands = {
@@ -93,7 +93,8 @@ function Provenance({ s, now }: { s: Snapshot; now: number }) {
 }
 function Outlook({ data, now, route }: ViewProps) {
   const f = data.snapshot.forecast,
-    w = issuedWindow(f, data.rejected, now);
+    dated = !data.saved && isDatedBulletin(data.snapshot.generated_at_utc, now),
+    w = dated ? null : issuedWindow(f, data.rejected, now);
   return (
     <section className="live-outlook panel">
       <div className="live-kicker">
@@ -161,15 +162,19 @@ function Outlook({ data, now, route }: ViewProps) {
       ) : (
         <div role="status">
           <strong>
-            {data.rejected
-              ? "Forecast withheld"
+            {dated
+              ? "No current forecast"
+              : data.rejected
+                ? "Forecast withheld"
               : f.status === "abstained"
                 ? "Model abstained"
                 : "Forecast unavailable"}
           </strong>
           <p>
-            {data.rejected
-              ? "The issue could not be verified against the ledger and qualified model card."
+            {dated
+              ? "This dated bulletin is not a current outlook. Historical issues remain in the forecast record."
+              : data.rejected
+                ? "The issue could not be verified against the ledger and qualified model card."
               : f.reason}
           </p>
           <small>
@@ -186,13 +191,17 @@ function Outlook({ data, now, route }: ViewProps) {
     </section>
   );
 }
-function Disk({ data, route, update, now }: ViewProps) {
+type LiveProps = ViewProps & { generation: number };
+function Disk({ data, route, update, now, generation }: LiveProps) {
   const { band } = route,
     s = data.snapshot,
     archive = band === "archive",
     photo = s.suvi.find((i) => String(i.wavelength) === band),
     health = freshness(photo?.observation, now),
-    image = photo?.path ? data.base + photo.path : null;
+    // An explicit refresh must not reuse the decoded image from this document.
+    image = photo?.path
+      ? data.base + photo.path + (!data.saved && generation ? `?refresh=${performance.timeOrigin}-${generation}` : "")
+      : null;
   const [failed, setFailed] = useState<string | null>(null),
     canShow = !!image && failed !== image;
   const [elapsedAt, setElapsedAt] = useState(0);
@@ -247,6 +256,7 @@ function Disk({ data, route, update, now }: ViewProps) {
         ) : canShow ? (
           <img
             src={image}
+            crossOrigin="anonymous"
             alt={`NOAA near-Earth ultraviolet composite at ${band} angstroms: ${bands[band]}`}
             onError={() => setFailed(image)}
             style={{ "--glow": power } as CSSProperties}
@@ -453,7 +463,7 @@ function Catalogs({ s }: { s: Snapshot }) {
     </section>
   );
 }
-export default function Live(props: ViewProps) {
+export default function Live(props: LiveProps) {
   const { data, now } = props,
     s = data.snapshot,
     b = s.plain_english_brief;

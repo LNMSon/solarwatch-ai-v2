@@ -7,6 +7,7 @@ import Live from "./views/Live";
 import Forecast from "./views/Forecast";
 import Orbits from "./views/Orbits";
 import Science from "./views/Science";
+import { isDatedBulletin } from "./views/liveLogic";
 import "./style.css";
 const tabs = [
   ["live", "Live Observatory", "Live"],
@@ -46,7 +47,9 @@ function App() {
   useEffect(() => {
     function restore() {
       const r = parseRoute(location.search);
-      history.replaceState(null, "", "?" + routeQuery(r) + location.hash);
+      const params = new URLSearchParams(location.search);
+      if ([...params].some(([k, v]) => !Object.hasOwn(r, k) || String(r[k as keyof Route]) !== v || params.getAll(k).length > 1))
+        history.replaceState(null, "", "?" + routeQuery(r) + location.hash);
       setRoute(r);
       setShare(null);
       shareSeq.current++;
@@ -129,8 +132,7 @@ function App() {
     stale =
       data &&
       !data.saved &&
-      (now - Date.parse(data.snapshot.generated_at_utc) > 30 * 60000 ||
-        now < Date.parse(data.snapshot.generated_at_utc));
+      isDatedBulletin(data.snapshot.generated_at_utc, now);
   return (
     <>
       <a className="skip" href="#content">
@@ -232,7 +234,7 @@ function App() {
         }}
       >
         {data ? (
-          <View data={data} route={route} now={now} update={update} />
+          <View data={data} route={route} now={now} update={update} generation={generation} />
         ) : (
           <section className="empty-state">
             <h1>Solar observatory</h1>

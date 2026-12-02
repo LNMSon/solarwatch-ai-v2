@@ -5,6 +5,7 @@ import pytest
 from pipeline import scheduled, infer_and_verify as iv
 from scripts.publish import publish, REF
 from test_issuance import HOUR,collect
+from pipeline.publication_fixture import retain_saved_images
 
 @pytest.mark.parametrize('scenario',['nominal','slow_collect','late_start','unavailable','quarter'])
 def test_clock_to_local_publication(tmp_path,monkeypatch,scenario):
@@ -18,6 +19,7 @@ def test_clock_to_local_publication(tmp_path,monkeypatch,scenario):
     def ingest(out):
         if scenario=='slow_collect':wait(110)
         collect(out,Clock.value,0 if scenario=='unavailable' else 1e-6)
+        f=out/'snapshot.json'; snap=json.loads(f.read_bytes()); retain_saved_images(out,snap); f.write_text(json.dumps(snap))
     monkeypatch.setattr(iv,'datetime',Clock)
     scheduled.cycle(path,start,scenario!='quarter',clock=Clock.now,sleep=wait,collect=ingest)
     first=json.loads((path/'snapshot.json').read_bytes())['forecast'];publish(str(remote),path)

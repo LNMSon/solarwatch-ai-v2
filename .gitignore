@@ -9,3 +9,6 @@ ml/data_raw/
 ml/data_processed/
 ml/runs/
 data/hourly-proof/
+.env
+.env.*
+!.env.example

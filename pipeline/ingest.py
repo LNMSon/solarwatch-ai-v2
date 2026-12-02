@@ -23,17 +23,26 @@ def context(feeds,issued):
 def run(out):
     with ThreadPoolExecutor(max_workers=6) as pool:
         feeds=dict(zip(PATHS,pool.map(fetch,[BASE+p for p in PATHS.values()])))
-        images=list(pool.map(lambda w:image(w,feeds[f'index_{w}']),(195,131,304)))
+        def collect_image(w):
+            def download(url,binary):
+                nonlocal source
+                source=fetch(url,binary); return source
+            source=None
+            item,index,blob=image(w,feeds[f'index_{w}'],download)
+            return item,index,blob,source.data if blob else None
+        images=list(pool.map(collect_image,(195,131,304)))
     issued=datetime.now(UTC).replace(microsecond=0)
     snapshot,buffer=aggregate(feeds,issued); files={}
     import hashlib
     files['verification-context.json']=encoded(context(feeds,issued))
     buffer['evidence_sha256']=hashlib.sha256(files['verification-context.json']).hexdigest()
-    for item,index,blob in images:
+    for item,index,blob,original in images:
         for src in (index,item['observation']):
             src['status']=issue_status(clock(src['observed_at_utc'],issued),issued,30)
         snapshot['sources'].extend([index,item['observation']]); snapshot['suvi'].append(item)
-        if blob: files[item['path']]=blob
+        if blob:
+            files[item['path']]=blob
+            files[f"suvi-proof/{item['wavelength']}.png"]=original
     validate('Snapshot',snapshot); validate('Buffer',buffer)
     validate_xrs(snapshot,buffer)
     files['xrays_1m_24h.json']=encoded(buffer); files['snapshot.json']=encoded(snapshot)

@@ -1,0 +1,36 @@
+{
+  "files": {
+    "index-C8L6OfTJ.js": {
+      "raw": 294283,
+      "gzip": 92381
+    },
+    "index-DybFFryQ.css": {
+      "raw": 22958,
+      "gzip": 6078
+    }
+  },
+  "total_gzip": 98459,
+  "screenshots": {
+    "desktop-model-card.png": {
+      "px": [
+        1440,
+        900
+      ],
+      "bytes": 165786
+    },
+    "desktop-observatory.png": {
+      "px": [
+        1440,
+        900
+      ],
+      "bytes": 244907
+    },
+    "mobile-mars-orbits.png": {
+      "px": [
+        390,
+        844
+      ],
+      "bytes": 60081
+    }
+  }
+}

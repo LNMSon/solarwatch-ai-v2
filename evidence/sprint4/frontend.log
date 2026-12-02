@@ -1,0 +1,88 @@
+
+> geometry
+> node tests/geometry.test.ts
+
+┌─────────┬───────────┬────────────────────┬──────────────────────┬──────────────────────┐
+│ (index) │ name      │ bearingArcsec      │ distancePct          │ sunlightPct          │
+├─────────┼───────────┼────────────────────┼──────────────────────┼──────────────────────┤
+│ 0       │ 'Mercury' │ 27.623679169801107 │ 0.003595192793603985 │ 0.016724764802011904 │
+│ 1       │ 'Venus'   │ 23.26022607558116  │ 0.005733987343625735 │ 0.017319487233602437 │
+│ 2       │ 'Earth'   │ 27.46644079024918  │ 0.00803804841376099  │ 0                    │
+│ 3       │ 'Mars'    │ 68.31662234958458  │ 0.017034067262433616 │ 0.04283726263422105  │
+│ 4       │ 'Jupiter' │ 156.29058209515279 │ 0.055815994215391296 │ 0.12774028036817153  │
+│ 5       │ 'Saturn'  │ 266.6334309249123  │ 0.060443325427295136 │ 0.12487196689292546  │
+│ 6       │ 'Uranus'  │ 36.20789667911595  │ 0.03931898283926483  │ 0.09050759607827086  │
+│ 7       │ 'Neptune' │ 34.273737745979815 │ 0.016340313443286014 │ 0.04024749951876405  │
+└─────────┴───────────┴────────────────────┴──────────────────────┴──────────────────────┘
+PASS 8 preserved Horizons and 1461 × 8 daily DE405 vectors; closest sampled Mercury: {
+  day: '2028-10-14',
+  r: 0.3075029187531028,
+  estimated: 0.3074995442992847
+}
+
+== tests/forecast-view.test.ts ==
+Six archived cases, missing evidence, clock boundaries and artifact errors passed
+
+== tests/ledger.test.ts ==
+qualification: matching inactive versions rejected; null-version nonqualified cards valid but cannot authorize issuance
+saved bundle passes; six ledger mutations, substituted driver and missing snapshot digest rejected
+
+== tests/live.test.ts ==
+PASS: saved/future/stale glow, six-minute cutoff, withheld and expired issuance, gap/instrument breaks, nearest observed sample
+
+== tests/orbits.test.ts ==
+PASS: all eight destinations, Mars sunlight, unrounded arrival difference, inner-planet order, Earth-only arrival
+
+== tests/workspace.test.ts ==
+URL normalization, source clocks, origin isolation, rejection, abstention and abort passed
+
+== tests/science.test.mjs ==
+PASS: matched/native metrics and paired CI, 10 reliability bins, pointer selection, both fixed B scales × dropout states, rejected and missing card.
+
+> build
+> vite build --outDir /tmp/tmp.Sdwh60og31/dist
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2150 modules transformed.
+
+(!) outDir /tmp/tmp.Sdwh60og31/dist is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+../../../../../../../../tmp/tmp.Sdwh60og31/dist/index.html                   0.44 kB │ gzip:  0.30 kB
+../../../../../../../../tmp/tmp.Sdwh60og31/dist/assets/index-DybFFryQ.css   22.95 kB │ gzip:  6.12 kB
+../../../../../../../../tmp/tmp.Sdwh60og31/dist/assets/index-DoejF3j5.js   294.22 kB │ gzip: 93.59 kB
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/Icon.mjs" may not be preserved when bundling.
+   ╭─[ node_modules/lucide-react/dist/esm/Icon.mjs:2:1 ]
+   │
+ 2 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/context.mjs" may not be preserved when bundling.
+   ╭─[ node_modules/lucide-react/dist/esm/context.mjs:2:1 ]
+   │
+ 2 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+✓ built in 100ms
+
+> postbuild
+> node hosting/pages-headers.mjs
+
+direct load {"headerBottom":119.125,"top":126.84375,"bottom":167.515625,"viewport":844}
+fully mounted native fragment {"headerBottom":119.125,"top":127.5,"bottom":153.71875,"viewport":844}
+native Back {"headerBottom":119.125,"top":126.84375,"bottom":167.515625,"viewport":844}
+cross-view link {"headerBottom":119.125,"top":480.5,"bottom":506.71875,"viewport":844}
+cross-view Back {"headerBottom":119.125,"top":127.5,"bottom":153.71875,"viewport":844}
+Hashless load at y=0; no page errors.

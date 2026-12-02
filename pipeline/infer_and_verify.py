@@ -128,7 +128,9 @@ def run(path,backfill=False,*,allow_issue=True):
         if resolved is not e:resolved['reconciled_at']=stamp(datetime.now(UTC))
         updated.append(resolved)
     save(reports_path,receipts)
-    ledger=assemble(updated,datetime.now(UTC));successor(old,ledger);validate('Snapshot',s);verify_public(s,b,ledger,card);save(lp,ledger);save(path/'model_card.json',card);save(path/'snapshot.json',s);print(json.dumps(dict(forecast=s['forecast'],entries=len(ledger['entries']),summaries=ledger['summaries'],skipped=skipped,backfill_hours=168 if backfill else 0)))
+    ledger=assemble(updated,datetime.now(UTC));successor(old,ledger);validate('Snapshot',s);verify_public(s,b,ledger,card);save(lp,ledger)
+    (path/'model_card.json').write_bytes(card_path.read_bytes() if card_path.exists() else encoded(card))
+    save(path/'snapshot.json',s);print(json.dumps(dict(forecast=s['forecast'],entries=len(ledger['entries']),summaries=ledger['summaries'],skipped=skipped,backfill_hours=168 if backfill else 0)))
 
 def cli(backfill=False):
     p=argparse.ArgumentParser();p.add_argument('--live-dir',required=True,type=Path);run(p.parse_args().live_dir,backfill)

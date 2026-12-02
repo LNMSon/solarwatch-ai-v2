@@ -3,6 +3,10 @@ export const minute = 60000,
   hour = 60 * minute;
 export const utc = (at: string | null | undefined) =>
   at ? at.replace("T", " ").replace("Z", " UTC") : "Unknown";
+export function isDatedBulletin(capturedAt: string, now: number) {
+  const age = now - Date.parse(capturedAt);
+  return age < 0 || age > 30 * minute;
+}
 export const pct = (n: number) => `${(100 * n).toFixed(1)}%`;
 export function issuedWindow(f: Forecast, rejected: boolean, now: number) {
   if (rejected || f.status !== "ok" || !f.issue_time || f.probability === null)

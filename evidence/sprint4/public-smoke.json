@@ -1,0 +1,382 @@
+{
+  "checked_at": "2026-12-02T15:17:06.916Z",
+  "scope": "Loopback only; no public deployment",
+  "app": "http://127.0.0.1:42563/",
+  "data": "https://127.0.0.1:40395/live-data/",
+  "releaseCSP": "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' https://raw.githubusercontent.com; connect-src 'self' https://raw.githubusercontent.com; font-src 'self'; worker-src 'self'; manifest-src 'self'",
+  "testCSP": "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' https://127.0.0.1:40395; connect-src 'self' https://127.0.0.1:40395; font-src 'self'; worker-src 'self'; manifest-src 'self'",
+  "cli": {
+    "command": [
+      "scripts/verify_public_deploy.mjs",
+      "--app-url",
+      "http://127.0.0.1:42563/",
+      "--data-url",
+      "https://127.0.0.1:40395/live-data/"
+    ],
+    "checked_at": "2026-12-02T15:17:03.929Z",
+    "errors": []
+  },
+  "served": {
+    "/": "no-cache",
+    "/assets/index-DybFFryQ.css": "public, max-age=31536000, immutable",
+    "/assets/index-0hE12jOY.js": "public, max-age=31536000, immutable",
+    "/fallback-live/snapshot.json": "no-cache",
+    "/fallback-live/forecast-ledger.json": "no-cache",
+    "/sun.svg": "no-cache",
+    "/fallback-live/model_card.json": "no-cache",
+    "/fallback-live/xrays_1m_24h.json": "no-cache",
+    "/fallback-live/images/suvi-195.webp": "no-cache",
+    "/archive/trace-0.json": "no-cache"
+  },
+  "negative": {
+    "missing-cors": "rejected; labeled archive in Chromium",
+    "bad-cors": "rejected; labeled archive in Chromium",
+    "multiple-cors": "rejected",
+    "extra-key": "rejected; labeled archive in Chromium",
+    "wrong-source": "rejected",
+    "unbound-band": "rejected",
+    "unbound-buffer": "rejected",
+    "reencoded-card": "rejected",
+    "wrong-mime": "rejected",
+    "short-webp": "rejected",
+    "swapped-webp": "rejected",
+    "shipped-csp": {
+      "violations": [
+        {
+          "directive": "connect-src",
+          "blocked": "https://127.0.0.1:40395/live-data/snapshot.json"
+        },
+        {
+          "directive": "connect-src",
+          "blocked": "https://127.0.0.1:40395/live-data/forecast-ledger.json"
+        },
+        {
+          "directive": "connect-src",
+          "blocked": "https://127.0.0.1:40395/live-data/model_card.json"
+        },
+        {
+          "directive": "connect-src",
+          "blocked": "https://127.0.0.1:40395/live-data/xrays_1m_24h.json"
+        }
+      ],
+      "fallback": "Archived bulletin · not live"
+    }
+  },
+  "current": {
+    "generated_at": "2026-12-02T10:21:38Z",
+    "files": {
+      "snapshot.json": {
+        "mime": "text/plain",
+        "cors": "*",
+        "bytes": 69522,
+        "sha256": "9a41201355cffa8e1e47433123043df33736c873dcca30da1419819ad5a894a8"
+      },
+      "xrays_1m_24h.json": {
+        "mime": "text/plain",
+        "cors": "*",
+        "bytes": 118504,
+        "sha256": "467d6ea75adc6bc294974e3498319cf81c1e70ade689c0523358e0919d0d840d"
+      },
+      "forecast-ledger.json": {
+        "mime": "text/plain",
+        "cors": "*",
+        "bytes": 1060,
+        "sha256": "645e0314dca23d4fac0aa8e7a499386b2dd2e672e2f08cc5814ea98a2d81439c"
+      },
+      "model_card.json": {
+        "mime": "text/plain",
+        "cors": "*",
+        "bytes": 78931,
+        "sha256": "a69d8ba6cbe0ded9ab94ee4b9e859e3b3d4f16873d893f8f9059e2fcc49843a6"
+      },
+      "images/suvi-195.webp": {
+        "mime": "image/webp",
+        "cors": "*",
+        "bytes": 24760,
+        "sha256": "b9cb864ee7198ccd489718e5844f5da364afbaa4292b58847698ca083444b56f"
+      },
+      "images/suvi-131.webp": {
+        "mime": "image/webp",
+        "cors": "*",
+        "bytes": 32450,
+        "sha256": "c2243da4286da2d5abdcaff3ea8ecfd45cd5e0a152831dea66a7e9506d72d677"
+      },
+      "images/suvi-304.webp": {
+        "mime": "image/webp",
+        "cors": "*",
+        "bytes": 46384,
+        "sha256": "476d358814732ffe9ebdf4560aacd0d3c9b81b7c92fc6f52b31bf9712c3c1b21"
+      }
+    },
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "chromium": "155.0.8059.84",
+      "overflow": {
+        "live": [
+          1440,
+          1440
+        ],
+        "forecast": [
+          1440,
+          1440
+        ],
+        "orbits": [
+          1440,
+          1440
+        ],
+        "science": [
+          1440,
+          1440
+        ]
+      },
+      "screenshots": {
+        "desktop-model-card.png": {
+          "bytes": 165786,
+          "sha256": "6b2d8f2c4393cb01edcc327bac3b55b842adacc8e533f39b4f61c6fb916cd21e"
+        }
+      },
+      "contentSecurityPolicy": "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' https://127.0.0.1:40395; connect-src 'self' https://127.0.0.1:40395; font-src 'self'; worker-src 'self'; manifest-src 'self'",
+      "viewingClock": "2026-12-02T15:17:04.354Z",
+      "dated": true,
+      "outlook": "suppressed",
+      "bands": [
+        {
+          "band": 195,
+          "size": [
+            768,
+            768
+          ],
+          "refreshed": true
+        },
+        {
+          "band": 131,
+          "size": [
+            768,
+            768
+          ],
+          "refreshed": true
+        },
+        {
+          "band": 304,
+          "size": [
+            768,
+            768
+          ],
+          "refreshed": true
+        }
+      ],
+      "benchmark": {
+        "x": 145,
+        "y": 240.375,
+        "width": 1150,
+        "height": 41.203125
+      },
+      "reliability": {
+        "x": 145,
+        "y": 646.453125,
+        "width": 308.25,
+        "height": 229.34375
+      },
+      "stress": {
+        "x": 762.59375,
+        "y": 804.84375,
+        "width": 539.140625,
+        "height": 41.203125
+      },
+      "errors": [],
+      "requests": 33
+    },
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "chromium": "155.0.8059.84",
+      "overflow": {
+        "orbits": [
+          390,
+          390
+        ],
+        "live": [
+          390,
+          390
+        ],
+        "forecast": [
+          390,
+          390
+        ],
+        "science": [
+          390,
+          390
+        ]
+      },
+      "screenshots": {
+        "mobile-mars-orbits.png": {
+          "bytes": 60081,
+          "sha256": "fc0e97a8f687422084845652a7fbc331890ac34130633887502262260ffcd72e"
+        }
+      },
+      "contentSecurityPolicy": "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' https://127.0.0.1:40395; connect-src 'self' https://127.0.0.1:40395; font-src 'self'; worker-src 'self'; manifest-src 'self'",
+      "mars": {
+        "x": 280.546875,
+        "y": 335.25,
+        "width": 78.0625,
+        "height": 36,
+        "bottom": 371.25
+      },
+      "earth": {
+        "x": 14.390625,
+        "y": 441.25,
+        "width": 175.609375,
+        "height": 186.21875,
+        "bottom": 627.46875
+      },
+      "destination": {
+        "x": 200,
+        "y": 441.25,
+        "width": 175.609375,
+        "height": 186.21875,
+        "bottom": 627.46875
+      },
+      "play": {
+        "x": 31.390625,
+        "y": 770.078125,
+        "width": 78,
+        "height": 36,
+        "bottom": 806.078125
+      },
+      "viewingClock": "2026-12-02T15:17:05.447Z",
+      "dated": true,
+      "outlook": "suppressed",
+      "bands": [
+        {
+          "band": 195,
+          "size": [
+            768,
+            768
+          ],
+          "refreshed": true
+        },
+        {
+          "band": 131,
+          "size": [
+            768,
+            768
+          ],
+          "refreshed": true
+        },
+        {
+          "band": 304,
+          "size": [
+            768,
+            768
+          ],
+          "refreshed": true
+        }
+      ],
+      "errors": [],
+      "requests": 32
+    }
+  },
+  "replay": {
+    "generated_at": "2026-12-02T09:59:18Z",
+    "files": {
+      "snapshot.json": {
+        "mime": "text/plain",
+        "cors": "http://127.0.0.1:42563",
+        "bytes": 68950,
+        "sha256": "063ef4438092dd4d2d3bc14b878d61ce48b8c4caaa534710de17665a78c86cc0"
+      },
+      "xrays_1m_24h.json": {
+        "mime": "text/plain",
+        "cors": "http://127.0.0.1:42563",
+        "bytes": 118019,
+        "sha256": "789a8d7c4305da7d56f2b8e0c3dc6b541c931e17e069c049b67d1b75af7297f1"
+      },
+      "forecast-ledger.json": {
+        "mime": "text/plain",
+        "cors": "http://127.0.0.1:42563",
+        "bytes": 1060,
+        "sha256": "a2d1765fc79459c3b2789afb7b9d903341dd8da2a1bf8710cd62b89bfd3b2f1a"
+      },
+      "model_card.json": {
+        "mime": "text/plain",
+        "cors": "http://127.0.0.1:42563",
+        "bytes": 78931,
+        "sha256": "a69d8ba6cbe0ded9ab94ee4b9e859e3b3d4f16873d893f8f9059e2fcc49843a6"
+      },
+      "images/suvi-195.webp": {
+        "mime": "image/webp",
+        "cors": "http://127.0.0.1:42563",
+        "bytes": 24760,
+        "sha256": "b9cb864ee7198ccd489718e5844f5da364afbaa4292b58847698ca083444b56f"
+      },
+      "images/suvi-131.webp": {
+        "mime": "image/webp",
+        "cors": "http://127.0.0.1:42563",
+        "bytes": 32450,
+        "sha256": "c2243da4286da2d5abdcaff3ea8ecfd45cd5e0a152831dea66a7e9506d72d677"
+      },
+      "images/suvi-304.webp": {
+        "mime": "image/webp",
+        "cors": "http://127.0.0.1:42563",
+        "bytes": 46384,
+        "sha256": "476d358814732ffe9ebdf4560aacd0d3c9b81b7c92fc6f52b31bf9712c3c1b21"
+      }
+    },
+    "historical": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "chromium": "155.0.8059.84",
+      "overflow": {
+        "live": [
+          1440,
+          1440
+        ]
+      },
+      "screenshots": {
+        "desktop-observatory.png": {
+          "bytes": 244907,
+          "sha256": "53d9ac0666ea8cb16963f97e1d4d10a792bbaf8e84e7ca576371c842f2d22855"
+        }
+      },
+      "contentSecurityPolicy": "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' https://127.0.0.1:40395; connect-src 'self' https://127.0.0.1:40395; font-src 'self'; worker-src 'self'; manifest-src 'self'",
+      "viewingClock": "2026-12-02T10:00:01.000Z",
+      "dated": false,
+      "outlook": "6.5%",
+      "bands": [
+        {
+          "band": 195,
+          "size": [
+            768,
+            768
+          ],
+          "refreshed": true
+        },
+        {
+          "band": 131,
+          "size": [
+            768,
+            768
+          ],
+          "refreshed": true
+        },
+        {
+          "band": 304,
+          "size": [
+            768,
+            768
+          ],
+          "refreshed": true
+        }
+      ],
+      "errors": [],
+      "requests": 29
+    }
+  }
+}

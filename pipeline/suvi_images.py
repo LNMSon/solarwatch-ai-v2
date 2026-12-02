@@ -17,20 +17,23 @@ def capture(path,w,now):
 def indexed(raw,w,now):
     return max(((t,r['url']) for r in records(raw) if (t:=capture(r.get('url'),w,now))),default=None)
 
+def render_png(raw,start,fetched):
+    if not isinstance(raw,bytes): raise ValueError('not an image')
+    with Image.open(BytesIO(raw)) as im:
+        if im.format!='PNG' or im.width!=im.height or not 768<=im.width<=4096: raise ValueError('invalid dimensions or format')
+        if start is None: start=clock(im.info.get('DATE-OBS'),fetched)
+        if not start: raise ValueError('unknown capture')
+        im.load(); rgb=im.convert('RGB').resize((768,768),Image.Resampling.LANCZOS)
+        if all(lo==hi for lo,hi in rgb.getextrema()): raise ValueError('blank image')
+        buf=BytesIO(); rgb.save(buf,'WEBP',quality=84,method=6); return start,buf.getvalue()
+
 def image(w,index,download=fetch):
     selected=indexed(index.data,w,index.at); start,path=selected or (None,f'/images/animations/suvi/primary/{w}/latest.png')
     ix=observation(f'index_{w}',index.url,start,index.at,30,index.http)
     r=download(BASE+path,True); output=None
     try:
-        if not isinstance(r.data,bytes): raise ValueError('not an image')
-        with Image.open(BytesIO(r.data)) as im:
-            if im.format!='PNG' or im.width!=im.height or not 768<=im.width<=4096: raise ValueError('invalid dimensions or format')
-            if not selected: start=clock(im.info.get('DATE-OBS'),r.at)
-            im.load()
-            if not start: raise ValueError('unknown capture')
-            rgb=im.convert('RGB').resize((768,768),Image.Resampling.LANCZOS)
-            if all(lo==hi for lo,hi in rgb.getextrema()): raise ValueError('blank image')
-            buf=BytesIO(); rgb.save(buf,'WEBP',quality=84,method=6); output=buf.getvalue()
+        if r.http!=200: raise ValueError('source unavailable')
+        start,output=render_png(r.data,start,r.at)
     except (OSError,ValueError,UnidentifiedImageError,Image.DecompressionBombError): start=None
     obs=observation(f'suvi_{w}',r.url,start,r.at,30,r.http)
     return dict(wavelength=w,path=f'images/suvi-{w}.webp' if output else None,observation=obs),ix,output

@@ -21,28 +21,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: python -m pip install -r requirements-ci.txt
-      - name: Read prior ledger (missing branch is valid; transport failures are not)
-        run: |
-          mkdir -p data/live
-          set +e
-          git ls-remote --exit-code origin refs/heads/live-data > /tmp/live-ref
-          status=$?
-          set -e
-          if [ "$status" = 0 ]; then
-            git fetch --no-tags origin refs/heads/live-data
-            test "$(git rev-parse FETCH_HEAD)" = "$(cut -f1 /tmp/live-ref)"
-            git ls-tree FETCH_HEAD -- forecast-ledger.json > /tmp/ledger-ref
-            if test -s /tmp/ledger-ref; then
-              grep -Eq '^100644 blob ' /tmp/ledger-ref
-              git show FETCH_HEAD:forecast-ledger.json > data/live/forecast-ledger.json
-            fi
-          else test "$status" = 2; fi
+      - name: Establish anonymous remote baseline; never use a checked-in ledger
+        run: python -m pipeline.publication_base "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/observations"
       - name: Publish quarter-hour observations or attempt the dedicated pre-hour cycle
         env:
           HOURLY: ${{ github.event.schedule == '53 * * * *' && 'yes' || 'no' }}
-        run: python -m pipeline.scheduled --out data/live --started "$CYCLE_START" --hourly "$HOURLY"
+        run: python -m pipeline.scheduled --out "$RUNNER_TEMP/observations" --started "$CYCLE_START" --hourly "$HOURLY"
       - uses: actions/upload-artifact@v4
-        with: {name: observations, path: data/live/, retention-days: 1}
+        with: {name: observations, path: '${{ runner.temp }}/observations', retention-days: 1}
   publish:
     needs: collect
     runs-on: ubuntu-latest
@@ -62,4 +48,4 @@ jobs:
         run: |
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          python -m scripts.publish "https://github.com/${GITHUB_REPOSITORY}.git" data/live
+          python -m scripts.publish --require-base "https://github.com/${GITHUB_REPOSITORY}.git" data/live

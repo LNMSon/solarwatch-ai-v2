@@ -5,9 +5,10 @@ from pipeline.aggregate import aggregate
 from pipeline.config import BASE,PATHS,Fetch,stamp
 import pytest
 from scripts.publish import publish, REF
+from pipeline.publication_fixture import retain_saved_images
 
 def artifacts(available=True):
-    now=datetime(2026,1,2,1,tzinfo=UTC)
+    now=datetime(2026,12,3,1,tzinfo=UTC)
     feeds={k:Fetch(BASE+p,now,503,None) for k,p in PATHS.items()}
     if available:
         feeds['xray_1d'].http=200
@@ -21,9 +22,10 @@ def test_repeat_with_ledger_and_fail_closed(tmp_path):
     from pipeline.model import PRODUCTION
     from pipeline.ledger import assemble
     (out/'model_card.json').write_bytes((PRODUCTION/'model_card.json').read_bytes())
-    ledger=json.dumps(assemble([],datetime(2026,1,2,1,tzinfo=UTC))).encode()
+    ledger=json.dumps(assemble([],datetime(2026,12,3,1,tzinfo=UTC))).encode()
     (out/'forecast-ledger.json').write_bytes(ledger)
     def install(s,b):
+        retain_saved_images(out,s)
         src=next(v for v in s['sources'] if v['source_name']=='xray_7d')
         ctx=json.dumps(dict(generated_at_utc=s['generated_at_utc'],url=src['source_url'],http=src['http_status'],fetched_at=src['fetched_at_utc'],samples=[])).encode()
         b=dict(b,evidence_sha256=hashlib.sha256(ctx).hexdigest())
@@ -44,7 +46,7 @@ def test_repeat_with_ledger_and_fail_closed(tmp_path):
     assert git('rev-list','--count',REF)=='1' and git('rev-parse',REF+':forecast-ledger.json')==blob
     changes=[('b','source',None),('b','source','xray_7d'),('b','samples',[]),('b','generated_at_utc','2026-01-01T00:00:00Z'),
              ('x','current',None),('x','trace_5m',[]),('x','noaa_class','M2.0'),('x','trend_15m',dict(s['xray']['trend_15m'],sample_count=2))]
-    for at in ('2026-01-02T01:01:00Z','2026-01-01T01:00:00Z',b['samples'][0]['at'],'2026-01-02T00:47:01Z'):
+    for at in ('2026-12-03T01:01:00Z','2026-12-02T01:00:00Z',b['samples'][0]['at'],'2026-12-03T00:47:01Z'):
         rows=deepcopy(b['samples']);rows[1]['at']=at;changes.append(('b','samples',rows))
     for target,k,v in changes:
         bad_s,bad_b=deepcopy(s),deepcopy(b)

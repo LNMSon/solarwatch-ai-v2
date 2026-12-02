@@ -7,7 +7,7 @@ from pipeline.aggregate import aggregate
 from pipeline.ingest import context,encoded
 from pipeline.config import BASE,PATHS,Fetch,stamp
 
-HOUR=datetime(2026,1,2,1,tzinfo=UTC)
+HOUR=datetime(2026,12,3,1,tzinfo=UTC)
 
 def collect(path,at,flux):
     feeds={k:Fetch(BASE+p,at,503,None) for k,p in PATHS.items()};samples=[]

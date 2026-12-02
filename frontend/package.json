@@ -16,7 +16,11 @@
   "private": true,
   "scripts": {
     "build": "vite build",
+    "postbuild": "node hosting/pages-headers.mjs",
     "geometry": "node tests/geometry.test.ts",
     "dev": "vite"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
   }
 }

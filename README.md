@@ -1,68 +1,77 @@
-# SolarWatch AI · observations and six-hour flare outlook
+# SolarWatch AI · solar observatory and six-hour flare outlook
 
-SolarWatch displays a dated NOAA observation bulletin and, when qualified inputs were available at an aligned UTC hour, the probability of a new M1+ flare onset in the next six hours. The saved bulletin is **not live**. The model passed a retrospective holdout gate; that is not evidence of prospective operational skill. No remote deployment or schedule has been activated.
+SolarWatch puts NOAA’s X-ray, solar-wind and ultraviolet observations on one clocked bulletin and shows the probability of a new M1+ flare in the next six hours **only when the inputs were available on time**. Its frozen model beat four reference forecasts on a retrospective holdout; one genuine historical prospective forecast is still pending, and an inactive schedule is not accumulating evidence of future skill.
 
-## Run locally
+![React and TypeScript](https://img.shields.io/badge/React-TypeScript-235a78) ![Python and ONNX Runtime](https://img.shields.io/badge/Python-ONNX_Runtime-365b45) ![Vite and GitHub Actions](https://img.shields.io/badge/Vite-GitHub_Actions-554979)
 
-Use active Conda Python ≥3.12 and Node 24 or newer. Collection and inference use CPU dependencies only; no Torch or LightGBM installation is needed to serve the exported model.
+**Public demo: not deployed.** The saved observatory bulletin is dated **2026-12-02 09:59:18 UTC**. It is not a current warning.
+
+![Desktop observatory showing the dated NOAA bulletin](docs/screenshots/desktop-observatory.png)
+
+**Historical issuance replay, not a live probability:** this frame shows the genuine 10:00 UTC issue on 2 December 2026 with the browser clock set inside its original window. The card and Mars frames below use the real browser clock and identify the later published bulletin as dated.
+
+| Model card · desktop | Mars comparison · mobile |
+|---|---|
+| ![Held-out benchmarks, calibration and stress results](docs/screenshots/desktop-model-card.png) | ![Earth and Mars irradiance and light-time comparison](docs/screenshots/mobile-mars-orbits.png) |
+
+## From measurement to screen
+
+```mermaid
+flowchart TD
+  A[NOAA SWPC: GOES XRS 1d/7d, flare list, SUVI indices and plates] --> C[Collect observations with separate capture and retrieval clocks]
+  B[NOAA SWPC: RTSW plasma and magnetic field, Kp, R/S/G scales, regions] --> C
+  C --> D[Snapshot, 24h B-minute buffer, 7d verification context, WebP plates]
+  D --> E[Quarter-hour/manual: observations and outcome reconciliation]
+  D --> F[Dedicated :53 UTC runner: collect at T minus 75s, wait for hour T]
+  F --> G[Issue before T plus 60s only with fresh pre-hour receipt and sufficient B coverage]
+  E --> H[Validate snapshot, ledger continuity, receipt replay and frozen model card]
+  G --> H
+  H --> I[Replace parentless live-data branch using expected-ref lease]
+  I --> J[Static app: validate published data or identify dated archive fallback]
+```
+
+Missing readings are not filled in. The receipt must cover at least 48 of the last 60 and 1,008 of the last 1,440 XRS-B minutes. A delayed runner abstains rather than pretending it issued on time. A SUVI plate’s clock is its four-minute composite start, not the picture download time. Wind plasma and magnetic clocks are independent; Kp refers to a three-hour bin; numbered regions have a date, not a measured instant. This is not an official warning service: the forecast does not localize a flare, predict particle dose or tell an observer what they will see.
+
+## What was tested
+
+**January 2024–October 2026:** 34 months, 1,035 science days (462 GOES-16 days in 2024–25; 573 GOES-19 days in 2025–26), 1,022 accepted edited reports and 13 missing/ambiguous catalogue days. GOES-18 was probed, not spliced into the training archive. The train/validation/holdout cohorts represent **135 / 31 / 28 episodes** (194 total) with a 48-hour embargo. The separate legacy v1 April holdout represented five episodes; that is not the size of v1’s entire dataset.
+
+**Matched Sprint 2 holdout.** All nine rows use the same 4,182 scored hours out of 4,815 input-eligible hours: 487 positive hours, 127 distinct onsets and 28 episodes. Lower Brier is better; the interval is the paired seven-day-block 95% interval for champion minus reference Brier. These figures are not a service-uptime estimate.
+
+| Estimator | Brier | Signed bias | AP | ROC AUC | Paired difference interval |
+|---|---:|---:|---:|---:|---:|
+| Climatology | 0.135199 | +0.179747 | 0.11645 | 0.50000 | [−0.064030, −0.045180] |
+| Persistence | 0.121671 | +0.156950 | 0.18030 | 0.56945 | [−0.048774, −0.033000] |
+| Frozen v1 | 0.089375 | +0.017175 | 0.35697 | 0.78353 | [−0.012680, −0.004611] |
+| Refit v1 | 0.086691 | −0.014537 | 0.38203 | 0.80624 | [−0.008494, −0.002865] |
+| Tree | 0.082093 | −0.032095 | 0.49499 | 0.82835 | [−0.002490, +0.000376] |
+| Temporal convolution | 0.081075 | −0.031452 | 0.49360 | 0.84161 | [−0.000600, +0.000392] |
+| 25% temporal blend | 0.081535 | −0.032482 | 0.49888 | 0.83436 | [−0.001420, +0.000429] |
+| 50% temporal blend | 0.081182 | −0.032506 | 0.50052 | 0.83770 | [−0.000608, +0.000314] |
+| **75% temporal blend** | **0.081023** | **−0.032129** | **0.49899** | **0.83998** | [0, 0] |
+
+The component and alternate-blend intervals include zero: the experiment did not establish superiority over those alternatives. [Full matched/native tables, reliability and stress](evidence/sprint2-owner-review.md) include Brier intervals, skill scores and confusion counts. The native denominator was 5,058 scheduled hours: candidate 4,839 eligible / 4,199 scored (4,838 passed latest-B); v1 4,831 / 4,198. Eight stress conditions crossed A ×0.6353/1.3647, B ×0.98/1.02 and 0%/50% seeded A dropout. Dropout left zero eligible v1 or matched rows, **not** a zero error score; the B-only champion retained its cohort. On 867 paired GOES-18 minutes on 2026-11-30, median absolute relative SWPC versus same-spacecraft daily-product differences were **36.47% short-band A and 1.75% long-band B**. This is one processing-domain comparison, not operational equivalence or a conversion rule.
+
+The 794,400-byte ensemble took **0.391 ms** warm CPU median (p95 0.421 ms), **model only**. The release frontend’s [measured JS + CSS](evidence/sprint4/sizes.json) totaled **98,459 gzip bytes** (separate level-9 streams; excludes HTML, observations, imagery and archive). The historical 22 MB legacy figure was a theoretical cap, not a measured per-user download; these are not a per-visit bandwidth comparison.
+
+## Run it
+
+Use your active Conda environment (Python ≥3.12), Node ≥24 and Chromium. From the repository root:
 
 ```sh
 python -m pip install -r requirements-ci.txt
-python -m pipeline.ingest --out data/live
-python -m pipeline.infer_and_verify --live-dir data/live
-python -m pipeline.backfill_recent --live-dir data/live  # separate retrospective ledger mode
 pytest pipeline/tests
 cd frontend
 npm ci
 npx tsc --noEmit
 npm run geometry
 npm run build
-npm run dev -- --host 127.0.0.1 --port 4178 --strictPort
+npm run dev -- --host 127.0.0.1
 ```
 
-`data/live/` is ignored. Complete files replace their predecessors individually; snapshot is installed last. This directory is not a multi-file transaction. Use a commit-pinned published tree. The snapshot stays under 200,000 bytes; the B-minute buffer and verification context are separate. At build time set `VITE_LIVE_DATA_BASE_URL` (formerly `VITE_LIVE_BASE_URL`) to a verified HTTPS directory with CORS and relative image paths, such as a commit-pinned GitHub raw directory. With no configured origin or a failed retrieval the locally served built app uses its bundled, dated archive. This is not a service-worker offline install. No public origin is configured.
+Local development without a configured remote uses the bundled, dated archive. For scientific reproduction and operator commands:
 
-## What the clocks and numbers mean
-
-The Sprint 1 [ingest receipt](evidence/review-ingest.log) and [artifact hashes](evidence/review-artifacts.log) describe an earlier paired-band bulletin, not today's fallback or the composition of the unretained historical responses. The [Sprint 2 raw-feed profile](evidence/sprint2-xrs-probe.json) independently counts quality by band. `unavailable` means no safely interpretable observation; stale retains its clock without establishing present conditions. HTTP 200 alone does not establish freshness. Missing samples are never interpolated.
-
-`age_minutes` is the fetch-minus-observation interval. Display freshness instead uses the bulletin issue time; stale observations do not establish current conditions. Input availability for forecasts is independently checked against the **actual retrieval clock**. Matching the observation time does not prove the same revision was available earlier.
-
-| Product | Selection and caveats |
-|---|---|
-| GOES XRS 1-day and 7-day | XRS-B must be positive, finite and explicitly uncontaminated. Add A only for the same minute and spacecraft when A independently passes; otherwise A is null. Reject conflicting B duplicates or ambiguous satellites. Select the whole series with latest valid B; prefer 1-day on a tie, withhold on unresolved simultaneous B/satellite disagreement. No stitching. Freshness 10 min; the trace uses the last real B per UTC five-minute bucket. |
-| Display trend | Fit log10(B) over the latest 15 UTC minute slots; require ≥10 valid B minutes from one satellite, ≤1 missing slot at either edge and ≤3 min between points. ≥+0.01 dex/min rising; ≤−0.01 falling. No fit is not evidence of steady conditions. |
-| GOES flare list | Newest begin first. Max/end and region can be null. Source clock is latest reported event milestone, not catalogue issue time. A 24h stale-event threshold is descriptive, **not** a completeness test. |
-| Solar wind | Requested `products/solar-wind/{plasma,mag}-1-day.json` returned HTTP 404 at 08:30:22 UTC on 2026-12-02. The [published RTSW directory](https://services.swpc.noaa.gov/json/rtsw/) supplies `rtsw_wind_1m.json` and `rtsw_mag_1m.json`, HTTP 200 object arrays. Select active spacecraft with `overall_quality=0`, in the last 24h; never mix inactive ACE/IMAP into an active SOLAR1 row. Each metric keeps instrument, time, range and last real value per 15-minute bucket. Plasma and magnetic clocks are independent. Freshness 20 min. |
-| Kp / NOAA scales | Three-hour planetary Kp **interval start**, not instantaneous Kp. Latest available and 24h peak are distinct; accept age ≤390 min to allow completed-bin reporting. R/S/G are integers 0–5 from entry `0` and its own date/time (30 min limit), never tomorrow’s forecast or the `-1` summary. `67 − 2 × Kp` is only a schematic magnetic-latitude guide for the midnight oval, not a local visibility boundary. |
-| Numbered regions | Latest `observed_date` only, conflicted duplicates omitted; rank delta/gamma/beta complexity then area. Location, Hale code, reported area (millionths of solar hemisphere) and reported C/M/X percentages are not inferred. Product supplies a **date**, not an exact observation instant. Age and observation time are null. Freshness is conservatively bounded from the start of the date (≤36 h). |
-| SUVI | Per-wavelength 4-minute composites. Parse the exact `_s…_e…` filename interval from NOAA’s animation index; use its start as the observation clock. It is **not** the individual exposure timestamp burned into a plate. Index fetch, image fetch and composite start remain separate. Accept only NOAA’s matching wavelength/path and nonfuture window. For an unavailable/unusable index try `latest.png` but require explicit capture metadata; all three aliases probed HTTP 200 with only software/DPI metadata and cannot establish capture independently. Decode pixels, reject blanks, optimize to 768² WebP. Freshness 30 min. |
-
-Storm/Active requires positive current evidence. Quiet requires fresh XRS-B, scales, Kp and all five wind metrics, no storm/active trigger, Kp<4, B below C, speed <600 km/s and Bz above −10 nT. Otherwise Unsettled can mean insufficient coverage. These rules are explanatory, not operational warnings.
-
-## Forecast, verification and reproduction
-
-The [full model card](frontend/public/archive/model_card.json) contains the frozen selection, split counts, benchmark, reliability bins, uncertainty and perturbation results. The [protocol](evidence/sprint2-protocol.json) preceded training. The [validation lock](evidence/sprint2-validation-lock.json) identifies estimator hashes and calibration before holdout unlock. [Daily receipts](evidence/sprint2-manifest.json.gz) identify data bytes; none of those raw products is published here.
-
-The [review supplement](evidence/sprint2-supplement.json) supersedes the original native-v1 and available-stress denominators; its `matched` and `native` interval sets include all nine estimators. Protocol, validation lock and first holdout were committed together; their hashes and data-flow guards are not an independently timestamped preregistration. See the [owner report](evidence/sprint2-owner-review.md).
-
-Training: in an active compatible CUDA environment, install `ml/requirements-train.txt`, then `python -m ml.acquire_multiyear --start 2024-01-01 --end 2026-10-31 --workers 8`, `python -m ml.build_dataset`, `python -m ml.train`, `python -m ml.evaluate`, `python -m ml.export_onnx`. Use a separate experiment checkout for a new fit: existing locks deliberately refuse a new fit/unlock. Science products and edited report revisions are not as-of operational inputs. See [NOAA product references](evidence/sprint2-noaa-products.txt) and the [measured overlap](evidence/sprint2-product-overlap.json).
-
-The model consumes 67 tabular features and 5×288 sequence inputs from UTC `[t−24h,t)`; exact order, normalization, blend and Platt transform are in `ml/artifacts/production/bundle.json`. No interpolation. Background is the 24h twentieth percentile of observed log B. Drivers are actual feature values ranked by the tree component's training gain, not causal explanations. Coverage limits are 48/60 and 1008/1440 valid B minutes. A forecast needs a fresh pre-hour receipt and actual issue within the first UTC minute. For a prospective trial, run ingestion just **before** the hour, then inference immediately after it. A normal delayed automation run abstains rather than backdating the prediction.
-
-Predictions and their actual issuance clocks are append-once per `(mode, issue_time)`. Pending outcomes begin reconciliation after 6h15m. All 361 future B minutes and a validated, post-day edited report for every touched UTC date are required to score either sign. Allow three days for late reports, then record unscorable. The 30-day ledger separates real-time prospective entries from retrospective backfill, whose input retrieval and actual issuance clocks are later than simulated issue times. No blend of these populations measures prospective skill.
-
-## Publication (workflow definitions only)
-
-The local workflow definition publishes a single root commit to `refs/heads/live-data` only with an explicit expected-old-ref lease. Validate current snapshot, bound context, model card and incoming ledger first. Previously issued fields and finalized outcomes must survive; only pending outcomes can transition. CAS refuses a concurrent ref change during publication; it is **not** cryptographic immutability or permanent history. Remote permissions and branch retention are outside this repository. No deploy job is shipped.
-
-The dedicated `53 * * * *` UTC workflow path binds the upcoming hour at runner start, waits until 75 seconds before it to collect, then waits on the same runner for minute zero. Quarter-hour and manual jobs only refresh observations/reconcile and retain a valid issuance for that hour. Runner or provider delays, failed coverage, or late completion cause abstention; missing the window never authorizes backdating. Proved locally with a controlled UTC clock and isolated bare branches, not on GitHub. Browser guards validate the loaded snapshot, and for an issued forecast require a coherent ledger and qualified card at that origin. They check entry/summary semantics, not raw receipt replay, CAS, or cryptographic authenticity.
-
-`pytest pipeline/tests/test_publication.py` uses an isolated local bare remote and exercises first and repeat publication, ledger byte identity, single reachable commit, unchanged main, and rejection of an unsafe ledger. Nothing in local verification contacts a Git remote outside the machine. [GitHub’s schedule reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) documents default-branch execution, potential delay or dropped jobs under load, and 60-day inactivity disabling for public repositories. The requested UTC `*/15 * * * *` schedule is best-effort. Actions and storage quotas vary; **zero cost is not guaranteed**. A Git branch is not a verified CDN or a browser delivery guarantee.
-
-## Layout, credits and evidence
-
-- `pipeline/` owns provider parsing, collection, shared B features, CPU inference and ledger reconciliation. Closed wire contracts live in `frontend/src/types/`; `scripts/publish.py` checks cross-file invariants before branch replacement.
-- Live observations/imagery: [NOAA SWPC](https://www.swpc.noaa.gov/), GOES XRS/SUVI and real-time solar wind. The fallback is an unchanged real collection, not a baseline simulation. Local receipts and [browser capture](evidence/bulletin.png) preserve the verification context.
-- Legacy `frontend/public/seed.json`, its `archive/img/20263350930597.webp`, archived traces/outcomes 0–5 and `study/results.json` are historical material, not current observations or operational forecasts. Preserved SVS map: [NASA/Goddard Space Flight Center Scientific Visualization Studio, ID 3851](https://svs.gsfc.nasa.gov/3851/), STEREO EUVI and SDO AIA. It is a blended 2011 visualization, not today's Sun.
-- `frontend/src/lib/geometry.ts` retains the JPL approximate-position calculations. Test inputs and `reference.py` are self-contained under `frontend/tests/`, including original Horizons text, `horizons.json`, and digest-checked DE405 coefficients. [JPL approximate positions](https://ssd.jpl.nasa.gov/planets/approx_pos.html), [Horizons](https://ssd.jpl.nasa.gov/horizons/) and [DE405](https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de405/). Validated only for 2025–2028; see [numerical evidence](evidence/geometry.log).
+- [Ingest, inference, retrospective backfill, training and frozen-model replay](ENGINEERING.md). Acquisition contacts NOAA; no collection is necessary just to view the archive.
+- [Owner deployment, branch filters, HTTPS checks and cross-origin smoke](docs/deployment.md). No public URL, remote schedule, delivery latency or free-tier capacity is promised.
+- [Local release evidence and test commands](evidence/sprint4/handback.md) · [canonical model card](ml/artifacts/production/model_card.json) · [single prospective receipt](evidence/sprint2-prospective.json).
+- [Code license](LICENSE) · [imagery, ephemerides and dataset attribution](ATTRIBUTION.md).

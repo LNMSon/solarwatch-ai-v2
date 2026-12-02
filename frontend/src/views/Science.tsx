@@ -419,11 +419,11 @@ export default function Science({ data }: ViewProps) {
         </p>
       </section>
       {card ? (
-        <>
+        <div className="sci-evidence">
           <Comparisons card={card} />
           <ReliabilityPlot card={card} />
           <Stress card={card} />
-        </>
+        </div>
       ) : (
         <p className="panel">
           No validated model card accompanies this bulletin. Holdout scores,

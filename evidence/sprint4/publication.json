@@ -1,0 +1,30 @@
+[
+  {
+    "directory": "first",
+    "commit": "727bfc2d1571b31d866ce4545219d09aef65ece8",
+    "main": "eeff8ba1ee537a35fbfa3431ff438b83ed761c2e",
+    "sha256": {
+      "forecast-ledger.json": "a2d1765fc79459c3b2789afb7b9d903341dd8da2a1bf8710cd62b89bfd3b2f1a",
+      "images/suvi-131.webp": "c2243da4286da2d5abdcaff3ea8ecfd45cd5e0a152831dea66a7e9506d72d677",
+      "images/suvi-195.webp": "b9cb864ee7198ccd489718e5844f5da364afbaa4292b58847698ca083444b56f",
+      "images/suvi-304.webp": "476d358814732ffe9ebdf4560aacd0d3c9b81b7c92fc6f52b31bf9712c3c1b21",
+      "model_card.json": "a69d8ba6cbe0ded9ab94ee4b9e859e3b3d4f16873d893f8f9059e2fcc49843a6",
+      "snapshot.json": "063ef4438092dd4d2d3bc14b878d61ce48b8c4caaa534710de17665a78c86cc0",
+      "xrays_1m_24h.json": "789a8d7c4305da7d56f2b8e0c3dc6b541c931e17e069c049b67d1b75af7297f1"
+    }
+  },
+  {
+    "directory": "public",
+    "commit": "840d200cf90b1894d4ce26cb855dca562cd08555",
+    "main": "eeff8ba1ee537a35fbfa3431ff438b83ed761c2e",
+    "sha256": {
+      "forecast-ledger.json": "645e0314dca23d4fac0aa8e7a499386b2dd2e672e2f08cc5814ea98a2d81439c",
+      "images/suvi-131.webp": "c2243da4286da2d5abdcaff3ea8ecfd45cd5e0a152831dea66a7e9506d72d677",
+      "images/suvi-195.webp": "b9cb864ee7198ccd489718e5844f5da364afbaa4292b58847698ca083444b56f",
+      "images/suvi-304.webp": "476d358814732ffe9ebdf4560aacd0d3c9b81b7c92fc6f52b31bf9712c3c1b21",
+      "model_card.json": "a69d8ba6cbe0ded9ab94ee4b9e859e3b3d4f16873d893f8f9059e2fcc49843a6",
+      "snapshot.json": "9a41201355cffa8e1e47433123043df33736c873dcca30da1419819ad5a894a8",
+      "xrays_1m_24h.json": "467d6ea75adc6bc294974e3498319cf81c1e70ade689c0523358e0919d0d840d"
+    }
+  }
+]

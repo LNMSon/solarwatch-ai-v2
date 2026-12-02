@@ -1,48 +1,32 @@
 """Publish only validated known artifacts using an explicit compare-and-swap lease."""
 import argparse
 import json
-import os
+from pipeline.public_images import proven_images
 from pathlib import Path
-import subprocess
-from tempfile import TemporaryDirectory
-from PIL import Image
-from pipeline.schemas import validate
-from pipeline.consistency import validate_xrs
-
-REF='refs/heads/live-data'
+from pipeline.publication_base import REF, BASE_FILE, branch
 
 from pipeline.infer_and_verify import verify_public,load_live,forecast,resolve,CAT
 from pipeline.catalog import onsets
-from io import BytesIO
-from pipeline.model import PRODUCTION,Runtime
+from pipeline.model import Runtime
 from pipeline.ledger import successor,key
 from pipeline.ingest import encoded
 from datetime import datetime
 from hashlib import sha256
 
-def publish(remote,out):
-    with TemporaryDirectory() as tmp:
-        def git(*args,data=None,check=True):
-            return subprocess.run(['git',*args],cwd=tmp,input=data,stdout=subprocess.PIPE,check=check,env={**os.environ,'GIT_AUTHOR_NAME':'SolarWatch','GIT_COMMITTER_NAME':'SolarWatch','GIT_AUTHOR_EMAIL':'solarwatch@users.noreply.github.com','GIT_COMMITTER_EMAIL':'solarwatch@users.noreply.github.com'})
-        def oid(*args,data=None): return git(*args,data=data).stdout.decode().strip()
-        git('init','--quiet','--bare'); previous=git('ls-remote','--exit-code','--refs',remote,REF,check=False)
-        ledger=None; old=''
-        if previous.returncode==0:
-            old,ref=previous.stdout.decode().split()
-            if ref!=REF: raise ValueError('unexpected ref')
-            git('fetch','--quiet','--no-tags',remote,REF)
-            if oid('rev-parse','FETCH_HEAD')!=old: raise ValueError('ref moved during fetch')
-            entry=oid('ls-tree',old,'--','forecast-ledger.json')
-            if entry:
-                mode,kind,blob,name=entry.split()
-                if (mode,kind,name)!=('100644','blob','forecast-ledger.json'): raise ValueError('invalid ledger entry')
-                ledger=json.loads(git('cat-file','blob',blob).stdout)
-        elif previous.returncode!=2: raise ValueError('cannot establish branch state')
+CARD_SHA256 = 'a69d8ba6cbe0ded9ab94ee4b9e859e3b3d4f16873d893f8f9059e2fcc49843a6'
+
+def publish(remote,out,*,require_base=False):
+    with branch(remote) as (git,oid,old,prior_raw):
+        base=out/BASE_FILE
+        if require_base or base.exists():
+            if json.loads(base.read_bytes()) != dict(ref=old,bootstrap=prior_raw is None):
+                raise ValueError('ref moved since collection')
+        ledger=json.loads(prior_raw) if prior_raw is not None else None
         tree={}; images={}
         snap,buf,ctx=load_live(out)
         ledger_raw=(out/'forecast-ledger.json').read_bytes();current=json.loads(ledger_raw)
         card_raw=(out/'model_card.json').read_bytes();card=json.loads(card_raw)
-        if card!=json.loads((PRODUCTION/'model_card.json').read_bytes()):raise ValueError('unrecognized production card')
+        if sha256(card_raw).hexdigest()!=CARD_SHA256:raise ValueError('noncanonical production card bytes')
         verify_public(snap,buf,current,card)
         if ledger is not None:successor(ledger,current)
         prior={key(e):e for e in ledger['entries']} if ledger else {}
@@ -64,6 +48,7 @@ def publish(remote,out):
         rt=None
         for e in current['entries']:
             if key(e) in prior:continue
+            if ledger is not None and e['mode']=='backfill': raise ValueError('backfill after bootstrap')
             if card['status']!='qualified':raise ValueError('issuance without qualified model')
             f=e['forecast'];back=e['mode']=='backfill';source='xray_7d' if back else buf['source']
             fetched=ctx['fetched_at'] if back else next(s['fetched_at_utc'] for s in snap['sources'] if s['source_name']==source)
@@ -77,16 +62,8 @@ def publish(remote,out):
             if replay!=f:raise ValueError('new ledger issuance does not reproduce')
         for filename,obj in [('snapshot.json',snap),('xrays_1m_24h.json',buf)]:
             tree[filename]=('100644','blob',oid('hash-object','-w','--stdin',data=encoded(obj)))
-        for item in snap['suvi']:
-            if item['path'] is None: continue
-            w=item['wavelength']; name=f'suvi-{w}.webp'
-            if w not in (195,131,304) or item['path']!='images/'+name: raise ValueError('unexpected image path')
-            path=out/'images'/name
-            image_raw=path.read_bytes()
-            with Image.open(BytesIO(image_raw)) as im:
-                if im.format!='WEBP' or im.size!=(768,768): raise ValueError('bad image')
-                im.load()
-            images[name]=('100644','blob',oid('hash-object','-w','--stdin',data=image_raw))
+        for name,raw in proven_images(out,snap):
+            images[name.removeprefix('images/')]=('100644','blob',oid('hash-object','-w','--stdin',data=raw))
         def tree_id(entries): return oid('mktree',data=''.join(f'{mode} {kind} {sha}\t{name}\n' for name,(mode,kind,sha) in entries.items()).encode())
         if images: tree['images']=('040000','tree',tree_id(images))
         for name,raw in [('forecast-ledger.json',ledger_raw),('model_card.json',card_raw)]:
@@ -95,4 +72,4 @@ def publish(remote,out):
         git('push','--porcelain',f'--force-with-lease={REF}:{old}',remote,f'{commit}:{REF}'); return commit
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('remote'); p.add_argument('out',type=Path); a=p.parse_args(); print(publish(a.remote,a.out))
+    p=argparse.ArgumentParser(); p.add_argument('remote'); p.add_argument('out',type=Path); p.add_argument('--require-base',action='store_true'); a=p.parse_args(); print(publish(a.remote,a.out,require_base=a.require_base))

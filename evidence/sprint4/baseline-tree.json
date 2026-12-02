@@ -1,0 +1,12 @@
+{
+  "commit": "dc7cc9c157db352a90563a8f69e5cceab7a98e41",
+  "tracked_files": 213,
+  "tracked_bytes": 11631824,
+  "at_least_5MB": [
+    [
+      "frontend/tests/sources/ascp2020.405",
+      6403298
+    ]
+  ],
+  "findings": []
+}
