@@ -1,4 +1,5 @@
 import { dateWindow, names, positions } from "./geometry.ts";
+import { bindsObservation } from "./observation-receipt.ts";
 import {
   bindsIssue,
   isSnapshot,
@@ -131,7 +132,7 @@ export async function loadBulletin(
     signal.throwIfAborted();
     try {
       const attempt = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
-      async function json(name: string): Promise<unknown> {
+      async function response(name: string) {
         const r = await request(base + name + ".json", {
           signal: attempt,
           cache: "no-cache",
@@ -139,16 +140,20 @@ export async function loadBulletin(
           credentials: "omit",
         });
         if (!r.ok) throw Error("Observation file unavailable");
-        return r.json();
+        return r;
       }
-      const [s, l, c, b] = await Promise.all([
-        json("snapshot"),
-        ...["forecast-ledger", "model_card", "xrays_1m_24h"].map((n) =>
-          json(n).catch(() => null),
-        ),
+      const json=(name:string)=>response(name).then(r=>r.json());
+      const [s,l,c,raw]=await Promise.all([
+        json("snapshot"),json("forecast-ledger").catch(()=>null),json("model_card").catch(()=>null),
+        response("xrays_1m_24h").then(r=>r.arrayBuffer()).catch(()=>null),
       ]);
+      let b:unknown=null;
+      if(raw){try{b=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));}catch{/* Unusable telemetry cannot authorize an outlook. */}}
       signal.throwIfAborted();
-      if (!isSnapshot(s)) throw Error("Invalid snapshot");
+      if (!isSnapshot(s)) {
+        if(s?.forecast?.status==="ok")rejected=true;
+        throw Error("Invalid snapshot");
+      }
       const card = isModelCard(c) ? c : null;
       const ledger =
         card?.status === "qualified" &&
@@ -163,10 +168,12 @@ export async function loadBulletin(
         b.source === s.xray.source
           ? b
           : null;
-      if (s.forecast.status === "ok" && !bindsIssue(s, ledger, card)) {
+      const digest=s.forecast.status==="ok" && raw && buffer
+        ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),n=>n.toString(16).padStart(2,"0")).join("") : null;
+      if (s.forecast.status === "ok" && (!bindsIssue(s,ledger,card) || !bindsObservation(s,buffer,digest))) {
         rejected = true;
         notice =
-          "Forecast withheld: issue, ledger and qualified model card could not be bound.";
+          "Forecast withheld: observations, forecast ledger and qualified model card could not be bound.";
         if (!saved) continue;
       }
       const snapshot = rejected

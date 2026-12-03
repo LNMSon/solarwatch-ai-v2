@@ -23,16 +23,16 @@ flowchart TD
   A[NOAA SWPC: GOES XRS 1d/7d, flare list, SUVI indices and plates] --> C[Collect observations with separate capture and retrieval clocks]
   B[NOAA SWPC: RTSW plasma and magnetic field, Kp, R/S/G scales, regions] --> C
   C --> D[Snapshot, 24h B-minute buffer, 7d verification context, WebP plates]
-  D --> E[Quarter-hour/manual: observations and outcome reconciliation]
-  D --> F[Dedicated :53 UTC runner: collect at T minus 75s, wait for hour T]
-  F --> G[Issue before T plus 60s only with fresh pre-hour receipt and sufficient B coverage]
+  D --> E[Scheduled or manual cycle: collect observations and reconcile outcomes]
+  E --> F[Check for an existing prospective issue in this UTC hour]
+  F --> G[If eligible, issue at actual completion; never backdate]
   E --> H[Validate snapshot, ledger continuity, receipt replay and frozen model card]
   G --> H
   H --> I[Replace parentless live-data branch using expected-ref lease]
   I --> J[Static app: validate published data or identify dated archive fallback]
 ```
 
-Missing readings are not filled in. The receipt must cover at least 48 of the last 60 and 1,008 of the last 1,440 XRS-B minutes. A delayed runner abstains rather than pretending it issued on time. A SUVI plate’s clock is its four-minute composite start, not the picture download time. Wind plasma and magnetic clocks are independent; Kp refers to a three-hour bin; numbered regions have a date, not a measured instant. This is not an official warning service: the forecast does not localize a flare, predict particle dose or tell an observer what they will see.
+The candidate requests one off-peak cron (`7,22,37,52 * * * *` UTC); manual dispatch runs the same cycle. Neither trigger guarantees an issue or schedule delivery. At most one prospective forecast per UTC hour is admitted, with at least 48/60 and 1,008/1,440 valid B minutes and fresh input acquired before issuance. A delayed executor can issue at its actual instant, not retroactively at the hour. Off-hour forecast skill has not been measured. The SUVI clock is the composite start, wind plasma and magnetic clocks are independent, and Kp is a three-hour bin. This is not an official warning service.
 
 ## What was tested
 

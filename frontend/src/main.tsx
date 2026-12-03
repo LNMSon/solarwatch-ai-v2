@@ -79,6 +79,14 @@ function App() {
     return () => window.clearInterval(t);
   }, []);
   useEffect(() => {
+    const issue=data?.snapshot.forecast.issue_time;
+    if(!issue || data?.saved)return;
+    const remaining=Date.parse(issue)+6*3600000-Date.now();
+    if(remaining<=0)return;
+    const timer=window.setTimeout(()=>setNow(Date.now()),remaining);
+    return ()=>window.clearTimeout(timer);
+  },[data]);
+  useEffect(() => {
     const c = new AbortController(),
       timeout = window.setTimeout(() => c.abort(), 20000);
     let active = true;

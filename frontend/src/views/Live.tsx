@@ -96,7 +96,8 @@ function Provenance({ s, now }: { s: Snapshot; now: number }) {
 function Outlook({ data, now, route }: ViewProps) {
   const f = data.snapshot.forecast,
     dated = !data.saved && isDatedBulletin(data.snapshot.generated_at_utc, now),
-    w = dated ? null : issuedWindow(f, data.rejected, now);
+    expired = !data.saved && f.issue_time!==null && now>=Date.parse(f.issue_time)+6*3600000,
+    w = dated || expired ? null : issuedWindow(f, data.rejected, now);
   return (
     <section className="live-outlook panel">
       <h2>Six-hour M1+ flare outlook</h2>
@@ -128,9 +129,9 @@ function Outlook({ data, now, route }: ViewProps) {
           <details>
             <summary>Issuance & model evidence</summary>
             <p>
-              New edited-report M1+ onset after the issue hour through the
-              six-hour end. Three-seed spread: {pct(f.lower!)}–{pct(f.upper!)};
-              not a confidence interval.
+              New edited-report M1+ onset after the actual issue instant through the
+              six-hour end. Off-hour forecast skill has not been evaluated. Three-seed spread:
+              {" "}{pct(f.lower!)}–{pct(f.upper!)}; not a confidence interval.
             </p>
             <dl>
               <dt>Issued</dt>
@@ -160,7 +161,7 @@ function Outlook({ data, now, route }: ViewProps) {
       ) : (
         <div role="status">
           <strong>
-            {dated
+            {dated || expired
               ? "No current forecast"
               : data.rejected
                 ? "Forecast withheld"
@@ -169,10 +170,10 @@ function Outlook({ data, now, route }: ViewProps) {
                 : "Forecast unavailable"}
           </strong>
           <p>
-            {dated
+            {expired ? "The six-hour issue window has ended." : dated
               ? "This dated bulletin is not a current outlook. Historical issues remain in the forecast record."
               : data.rejected
-                ? "The issue could not be verified against the ledger and qualified model card."
+                ? "The observations, forecast ledger and qualified model card could not be verified together."
               : reasonText(f.reason)}
           </p>
           <small>

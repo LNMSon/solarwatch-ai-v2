@@ -40,7 +40,7 @@ gh run watch "$RUN_ID" -R "$REPO" --exit-status
 gh run view "$RUN_ID" -R "$REPO" --json conclusion,jobs,url
 ```
 
-Require **both collect and publish** to succeed, not merely an artifact upload. On failure inspect `gh run view "$RUN_ID" -R "$REPO" --log-failed`; never bypass a validation failure or ref lease with a manual force-push. A competing run may legitimately win the lease; inspect the branch before dispatching a new run. A manual collection is not the special pre-hour issuance attempt. An unavailable forecast is a valid scientific outcome, not a reason to backdate one.
+Require **both collect and publish** to succeed, not merely an artifact upload. On failure inspect `gh run view "$RUN_ID" -R "$REPO" --log-failed`; never bypass a validation failure or ref lease with a manual force-push. A competing run may legitimately win the lease; inspect the branch before dispatching a new run. A manual dispatch uses the same eligibility checks as a scheduled run. An unavailable forecast is a valid scientific outcome, not a reason to backdate one.
 
 ```sh
 # Inspect one commit, even if another run publishes while you are checking.
@@ -55,7 +55,7 @@ for f in snapshot.json forecast-ledger.json xrays_1m_24h.json model_card.json; d
  done
 ```
 
-Check the observed and fetched UTC clocks, source availability and newest ledger mode; do not accept an HTTP 200 as proof of freshness. `*/15 * * * *` UTC requests collection and `53 * * * *` UTC requests the pre-hour attempt. GitHub schedules run from the default branch, may queue, arrive late or be dropped; public-repo schedules can be disabled after 60 days without repository activity. If a run misses its window, the app must not claim an on-time issue. [Dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [Schedule events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [Actions billing and usage](https://docs.github.com/en/actions/concepts/billing-and-usage).
+After deploying the reviewed candidate, expect one off-peak UTC expression, `7,22,37,52 * * * *`, and a manual trigger. Both may issue at actual completion, never at a missed nominal hour. Require fresh pre-issue retrieval, ≥48/60 and ≥1,008/1,440 valid B minutes, and at most one prospective entry per UTC hour. Check observed, fetched and issued clocks, source availability, branch and ledger mode; HTTP 200 is not proof of freshness or issuance. Off-hour forecast skill has not been measured. Default-branch schedules may queue, arrive late, be dropped or be disabled after inactivity. Inspect the deployed workflow and actual runs separately: a local test proves neither delivery nor activation. [Dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [Schedule events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [Actions billing and usage](https://docs.github.com/en/actions/concepts/billing-and-usage).
 
 ## 3. Build the shell on one static host
 

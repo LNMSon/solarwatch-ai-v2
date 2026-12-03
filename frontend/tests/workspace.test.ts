@@ -39,8 +39,10 @@ async function run(base: string, modify: (name: string, obj: any) => any) {
       const url = String(input);
       calls.push(url);
       const name = url.split("/").pop()!;
-      const obj = structuredClone(files[name]);
-      return Response.json(url.startsWith(remote) ? modify(name, obj) : obj);
+      const obj=files[name], value=url.startsWith(remote)?modify(name,structuredClone(obj)):obj;
+      return name==='xrays_1m_24h.json' && JSON.stringify(value)===JSON.stringify(obj)
+        ? new Response(readFileSync(new URL(`../public/fallback-live/${name}`,import.meta.url)))
+        : Response.json(value);
     },
   );
   return { calls, data };
