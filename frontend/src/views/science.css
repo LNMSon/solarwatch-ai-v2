@@ -2,7 +2,7 @@
   display: grid;
   gap: 1.2rem;
   min-width: 0;
-  color: #e3eaf3;
+  color: var(--text);
 }
 .sci-evidence { display: grid; gap: inherit; min-width: 0; }
 .sci-evidence > section { min-width: 0; }
@@ -36,11 +36,11 @@
   line-height: 1.65;
   max-width: 88ch;
   margin: 0.65rem 0;
-  color: #b6c4d4;
+  color: var(--muted);
 }
 .sci-view .muted,
 .sci-stats small {
-  color: #9baec3;
+  color: var(--muted);
   font-size: 0.85rem;
 }
 .sci-view .eyebrow,
@@ -49,21 +49,21 @@
   letter-spacing: 0.07em;
 }
 .sci-lead {
-  background: linear-gradient(115deg, #19212e, #0d1424 65%);
+  background: var(--panel);
 }
 .sci-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
-  background: #2d394b;
-  border: 1px solid #2d394b;
+  background: var(--line);
+  border: 1px solid var(--line);
   margin: 1.3rem 0;
 }
 .sci-stats:empty {
   display: none;
 }
 .sci-stats > div {
-  background: #0d1424;
+  background: var(--well);
   padding: 1rem;
   display: grid;
   gap: 0.3rem;
@@ -72,7 +72,7 @@
 .sci-detail label {
   text-transform: uppercase;
   font-size: 0.72rem;
-  color: #bdc9d5;
+  color: var(--muted);
 }
 .sci-stats b {
   font-size: clamp(1.8rem, 4vw, 3rem);
@@ -90,6 +90,7 @@
   margin: 1rem 0;
 }
 .sci-tools label {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
@@ -97,13 +98,13 @@
   font-size: 0.85rem;
 }
 .sci-view select {
-  background: #111d30;
-  color: #e3eaf3;
-  border: 1px solid #49596e;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
   border-radius: 0.35rem;
   padding: 0.55rem;
   max-width: 100%;
-  min-height: 42px;
+  min-height: 44px;
 }
 .sci-tools input {
   accent-color: #72dfd7;
@@ -127,10 +128,10 @@
 .sci-view td,
 .sci-view th {
   padding: 0.65rem 0.7rem;
-  border-bottom: 1px solid #2a374b;
+  border-bottom: 1px solid var(--line);
 }
 .sci-view thead {
-  color: #a7b8ca;
+  color: var(--muted);
 }
 .sci-view tbody td {
   white-space: nowrap;
@@ -140,7 +141,7 @@
 }
 .sci-view .sci-candidate {
   color: #83e0cf;
-  background: #112a30;
+  background: var(--surface);
 }
 .sci-chart-wrap {
   display: grid;
@@ -154,13 +155,13 @@
   display: block;
 }
 .sci-chart-wrap svg text {
-  fill: #b6c4d4;
+  fill: var(--muted);
   font:
     9px system-ui,
     sans-serif;
 }
 .sci-grid {
-  stroke: #304055;
+  stroke: var(--line);
   stroke-width: 0.7;
   fill: none;
 }
@@ -171,9 +172,9 @@
   fill: #6dd8d5;
 }
 .sci-detail {
-  background: #09111e;
+  background: var(--well);
   padding: 1rem;
-  border-left: 2px solid #35445a;
+  border-left: 2px solid var(--line);
 }
 .sci-detail label,
 .sci-detail select {

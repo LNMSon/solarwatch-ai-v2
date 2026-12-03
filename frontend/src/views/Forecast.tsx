@@ -13,6 +13,7 @@ import {
   windowText,
 } from "./forecast-record";
 import type { RecordedOutcome, RecordedTrace } from "./forecast-record";
+import { driverReading } from "./driver-display";
 import "./Forecast.css";
 
 const labels: Record<Outcome, string> = {
@@ -168,8 +169,8 @@ function Issues({ ledger, now }: { ledger: ForecastLedger; now: number }) {
                       </td>
                       <td>
                         {f.drivers.map((d) => (
-                          <small key={d.feature}>
-                            {d.feature}: {Number(d.value.toPrecision(5))}
+                          <small key={d.feature} title={`${d.feature}: ${d.value}`}>
+                            {driverReading(d.feature,d.value)}
                           </small>
                         ))}
                       </td>

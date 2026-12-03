@@ -2,7 +2,7 @@
   display: grid;
   gap: 1.35rem;
   min-width: 0;
-  color: #e4edf6;
+  color: var(--text);
 }
 .fc-view > *,
 .fc-view .panel {
@@ -46,7 +46,7 @@
 .fc-chart figcaption span,
 .fc-pages span,
 .fc-view small {
-  color: #acbdcf;
+  color: var(--muted);
   font-size: 0.83rem;
 }
 .fc-summary dd,
@@ -83,16 +83,16 @@
   display: grid;
   gap: 0.25rem;
   font-size: 0.8rem;
-  color: #bac9da;
+  color: var(--muted);
 }
 .fc-view select,
 .fc-view button {
-  color: #e1e9f2;
-  border: 1px solid #405169;
-  background: #111c2d;
+  color: var(--text);
+  border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: 0.4rem;
   padding: 0.48rem 0.7rem;
-  min-height: 2.5rem;
+  min-height: 44px;
   font: inherit;
 }
 .fc-view button {
@@ -130,11 +130,11 @@
 .fc-view th,
 .fc-view td {
   vertical-align: top;
-  border-bottom: 1px solid #28354a;
+  border-bottom: 1px solid var(--line);
   padding: 0.7rem 0.5rem;
 }
 .fc-view thead th {
-  color: #b5c6d8;
+  color: var(--muted);
   font-weight: 500;
 }
 .fc-view tbody th {
@@ -165,8 +165,8 @@
   margin: 0;
   min-width: 0;
   padding: 1rem;
-  background: #09101d;
-  border: 1px solid #29374a;
+  background: var(--well);
+  border: 1px solid var(--line);
   border-radius: 0.6rem;
 }
 .fc-chart svg {
@@ -175,7 +175,7 @@
   margin: 0.8rem 0 0.4rem;
 }
 .fc-chart text {
-  fill: #b5c6d8;
+  fill: var(--muted);
   font: 12px monospace;
 }
 .fc-chart figcaption {

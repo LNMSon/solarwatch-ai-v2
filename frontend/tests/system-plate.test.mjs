@@ -20,6 +20,12 @@ try {
     await page.goto(`${origin}/?date=2026-12-01`);
     const atlas = page.getByRole('region', { name: 'Solar System', exact: true });
     await atlas.getByRole('link', { name: '4 Mars', exact: true }).waitFor();
+    const image=page.locator('.live-disk-stage img');
+    await image.evaluate(el=>el.decode());
+    const frame=await image.evaluate(el=>{const r=el.getBoundingClientRect(),s=el.parentElement.getBoundingClientRect();return {fit:getComputedStyle(el).objectFit,bottom:r.bottom,intact:r.top>=s.top-1 && r.bottom<=s.bottom+1};});
+    assert.equal(frame.fit,'contain'); assert(frame.intact);
+    if(width===390) assert((await page.locator('.live-meter-key').boundingBox()).y+(await page.locator('.live-meter-key').boundingBox()).height<=height);
+    assert((await page.locator('.system-spread').boundingBox()).y>(await page.locator('.live-outlook').boundingBox()).y);
     const ax = await context.newCDPSession(page);
     async function checkBearings(expected) {
       const { nodes } = await ax.send('Accessibility.getFullAXTree');
@@ -75,10 +81,19 @@ try {
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.getByText('Static arrival sequence').waitFor();
     assert.equal(await page.getByRole('button', {name:'Play',exact:true}).count(), 0);
-    await page.locator('input[type=date]').fill('2026-12-31');
+    await activate(page.getByRole('button',{name:'+30 days',exact:true}));
+    assert.equal(await page.locator('input[type=date]').inputValue(),'2026-12-31');
     await page.locator('nav').getByRole('link', { name: 'Live Observatory', exact: true }).press('Enter');
     await atlas.getByRole('link', { name: '4 Mars', exact: true }).waitFor();
     await checkBearings([['Mars', 128]]); // Independent DE405 reference for the changed date.
+    await page.goto(`${origin}/?view=orbits&planet=mars&date=2026-12-31`);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await play.waitFor();
+    if(width<500){
+      const controls=await page.locator('nav a,.orb-view button,.orb-view select,.orb-view input').evaluateAll(ns=>ns.map(el=>({name:el.textContent||el.type,w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height})));
+      controls.forEach(c=>assert(c.w>=44 && c.h>=44,JSON.stringify(c)));
+      if(width===390){const box=await page.locator('.orb-pulse').boundingBox();assert(box.y+box.height<=height);}
+    }
     assert.deepEqual(errors, []);
     console.log(`${width}×${height}: eight Horizons bearings exposed in AX, dated Mars bearing 114° → 128°, nav “${navName}”, keyboard Play and no overflow or errors.`);
     await context.close();

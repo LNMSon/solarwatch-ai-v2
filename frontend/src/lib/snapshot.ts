@@ -29,7 +29,7 @@ export function isForecast(value:unknown):value is Forecast {
   if(f.status!=='ok')return !!f.reason && [f.probability,f.lower,f.upper,f.risk,f.classification,f.threshold].every(v=>v===null)&&f.drivers.length===0;
   const {probability:p,threshold:t,lower:l,upper:u}=f;
   if(!f.input_sha256||!/^[a-f0-9]{64}$/.test(f.input_sha256)||!f.input_fetched_at||!f.latest_input||!f.issued_at||f.input_fetched_at<f.latest_input||f.input_fetched_at>f.issued_at)return false;
-  if(!f.issue_time?.endsWith(':00:00Z')||(f.source!=='xray_1d'&&f.source!=='xray_7d'))return false;
+  if(f.source!=='xray_1d'&&f.source!=='xray_7d')return false;
   return f.reason===null && f.model_version!==null && f.issue_time!==null && f.issued_at!==null && f.latest_input!==null && f.latest_input<f.issue_time && f.issue_time<=f.issued_at && f.count_1h>=48 && f.count_24h>=1008 && p!==null && t!==null && l!==null && u!==null && 0<=l && l<=p && p<=u && u<=1 && 0<=t && t<=1 && f.classification===(p>=t?'alert':'no_alert') && f.risk===(p>=t?'High':p>=t/2?'Elevated':'Low') && f.drivers.length>=2 && f.drivers.length<=3;
 }
 export function isForecastLedger(value:unknown):value is ForecastLedger {
@@ -37,14 +37,16 @@ export function isForecastLedger(value:unknown):value is ForecastLedger {
   const ledger=value as ForecastLedger,now=Date.parse(ledger.generated_at_utc);
   const fields={pending:'pending',unscorable:'unscorable',hit:'hits',miss:'misses',false_alarm:'false_alarms',correct_negative:'correct_negatives'} as const;
   const counts={prospective:{pending:0,unscorable:0,hits:0,misses:0,false_alarms:0,correct_negatives:0},backfill:{pending:0,unscorable:0,hits:0,misses:0,false_alarms:0,correct_negatives:0}};
-  let previous='';
+  const previous={prospective:'',backfill:''};
   for(const e of ledger.entries){
-    const f=e.forecast,k=`${e.mode}/${f.issue_time}`;
-    if(k<=previous||f.status!=='ok'||!isForecast(f))return false;
-    previous=k;
+    const f=e.forecast;
+    if(f.status!=='ok'||!isForecast(f))return false;
+    const hour=f.issue_time!.slice(0,13);
+    if(hour<=previous[e.mode])return false;
+    previous[e.mode]=hour;
     const issue=Date.parse(f.issue_time!),issued=Date.parse(f.issued_at!);
     if(issued>now||issue<=now-30*86400000)return false;
-    if(e.mode==='prospective'&&!onTime(f))return false;
+    if(e.mode==='prospective' ? !onTime(f) : !f.issue_time!.endsWith(':00:00Z'))return false;
     if(e.outcome==='pending'){if(e.reconciled_at!==null||e.evidence_sha256!==null)return false;}
     else{
       if(!e.reconciled_at||!e.evidence_sha256||!/^[a-f0-9]{64}$/.test(e.evidence_sha256))return false;
@@ -57,7 +59,9 @@ export function isForecastLedger(value:unknown):value is ForecastLedger {
   return ledger.summaries.length===2 && ledger.summaries.every((s,i)=>s.mode===(i?'backfill':'prospective') && Object.values(fields).every(k=>s[k]===counts[s.mode][k]));
 }
 function onTime(f:Forecast){
-  return f.input_fetched_at!<f.issue_time! && Date.parse(f.issued_at!)-Date.parse(f.issue_time!)<60000;
+  const issue=Date.parse(f.issue_time!),delay=Date.parse(f.issued_at!)-issue;
+  return f.input_fetched_at!<f.issue_time! && issue-Date.parse(f.latest_input!)<=600000 &&
+    (delay===0 || (f.issue_time!.endsWith(':00:00Z') && delay>=0 && delay<60000));
 }
 // Artifact binding for the displayed issue. Raw-receipt/model replay and historical CAS
 // belong to the publisher, not the browser.
@@ -65,7 +69,8 @@ export function bindsIssue(s:Snapshot,ledger:unknown,card:unknown):boolean{
   if(!isForecastLedger(ledger)||!isModelCard(card)||ledger.generated_at_utc<s.generated_at_utc)return false;
   const f=s.forecast;
   if(f.status!=='ok')return true;
-  return card.status==='qualified' && card.active_version===f.model_version && f.issue_time!.slice(0,13)===ledger.generated_at_utc.slice(0,13) &&
+  const age=Date.parse(ledger.generated_at_utc)-Date.parse(f.issue_time!);
+  return card.status==='qualified' && card.active_version===f.model_version && age>=0 && age<6*3600000 &&
     ledger.entries.some(e=>e.mode==='prospective' && (Object.keys(f) as (keyof Forecast)[]).every(k=>k==='drivers'?
       e.forecast.drivers.length===f.drivers.length&&f.drivers.every((d,i)=>d.feature===e.forecast.drivers[i].feature&&d.value===e.forecast.drivers[i].value):e.forecast[k]===f[k]));
 }

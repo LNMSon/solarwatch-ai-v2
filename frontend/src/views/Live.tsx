@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { ArrowUpRight, AudioLines, Orbit, Radio, Sun } from "lucide-react";
+import { ArrowUpRight, AudioLines } from "lucide-react";
 import type { ViewProps } from "../lib/workspace";
 import { healthAt, routeQuery } from "../lib/workspace";
 import type { Observation, Snapshot } from "../types/solarwatch";
@@ -7,6 +7,7 @@ import SolarGlobeCanvas from "./SolarGlobeCanvas";
 import Telemetry from "./Telemetry";
 import SystemPlate from "./SystemPlate";
 import { glow, isDatedBulletin, issuedWindow, pct, utc } from "./liveLogic";
+import { driverReading, reasonText } from "./driver-display";
 import "./live.css";
 
 const bands = {
@@ -98,17 +99,13 @@ function Outlook({ data, now, route }: ViewProps) {
     w = dated ? null : issuedWindow(f, data.rejected, now);
   return (
     <section className="live-outlook panel">
-      <div className="live-kicker">
-        <span className="eyebrow">Flare outlook</span>
-        <span>06 H WINDOW</span>
-      </div>
-      <h2>Chance of an M1+ flare</h2>
+      <h2>Six-hour M1+ flare outlook</h2>
       {w ? (
         <>
           <div className="live-prob">
             <strong>{pct(w.probability)}</strong>
             <span className={f.risk === "High" ? "live-severe" : ""}>
-              {f.risk} risk
+              {data.saved ? "Historical issue · " : ""}{f.risk} risk
             </span>
           </div>
           <div className="live-meter" aria-hidden="true">
@@ -152,8 +149,8 @@ function Outlook({ data, now, route }: ViewProps) {
             <h3>Model drivers</h3>
             <ul>
               {f.drivers.slice(0, 3).map((d) => (
-                <li key={d.feature}>
-                  {d.feature} · {d.value.toPrecision(4)}
+                <li key={d.feature} title={`${d.feature}: ${d.value}`}>
+                  {driverReading(d.feature,d.value)}
                 </li>
               ))}
             </ul>
@@ -168,7 +165,7 @@ function Outlook({ data, now, route }: ViewProps) {
               : data.rejected
                 ? "Forecast withheld"
               : f.status === "abstained"
-                ? "Model abstained"
+                ? "No forecast issued"
                 : "Forecast unavailable"}
           </strong>
           <p>
@@ -176,11 +173,12 @@ function Outlook({ data, now, route }: ViewProps) {
               ? "This dated bulletin is not a current outlook. Historical issues remain in the forecast record."
               : data.rejected
                 ? "The issue could not be verified against the ledger and qualified model card."
-              : f.reason}
+              : reasonText(f.reason)}
           </p>
           <small>
             Valid B minutes: {f.count_1h}/60 · {f.count_24h}/1440
           </small>
+          {f.reason && <details><summary>Issuance provenance</summary><p>{f.reason}</p></details>}
         </div>
       )}
       <a
@@ -229,7 +227,6 @@ function Disk({ data, route, update, now, generation }: LiveProps) {
   return (
     <section className="live-disk plate" aria-labelledby="sun-title">
       <h1 id="sun-title">{archive ? "Historical solar map" : "The Sun"}</h1>
-      <a className="plate-jump" href="#system-title">Solar System ↓</a>
       <p className="plate-sub">{archive ? "NASA SVS · April 2011 reconstruction" : `Near-Earth view · GOES SUVI · ${bands[band]}`}</p>
       <div
         className="live-band-controls controls"
@@ -299,52 +296,18 @@ function Disk({ data, route, update, now, generation }: LiveProps) {
     </section>
   );
 }
-function Impacts({ s, now }: { s: Snapshot; now: number }) {
-  const b = s.plain_english_brief,
-    g = s.geomagnetic,
-    trend = s.xray.trend_15m,
-    scales = source(s, "scales"),
-    kp = g.current;
-  const items = [
-    [
-      "R",
-      "HF radio blackouts",
-      Radio,
-      b.radio.replace("No current", "At capture: no"),
-    ],
-    [
-      "S",
-      "Radiation storms",
-      Sun,
-      "The S scale describes energetic particles near Earth, not a local radiation dose.",
-    ],
-    ["G", "Geomagnetic storms", Orbit, b.gps],
-  ] as const;
-  return (
-    <section className="live-impacts">
-      <span className="eyebrow">At Earth</span>
-      <h2>What it means for Earth</h2>
-      <div className="grid3">
-        {items.map(([key, title, Icon, description]) => (
-          <article className="panel" key={key}>
-            <div className="live-kicker">
-              <Icon size={20} />
-              <strong
-                className={(g.scales?.[key] ?? 0) >= 3 ? "live-severe" : ""}
-              >
-                {g.scales ? `${key}${g.scales[key]}` : `${key} —`}
-              </strong>
-            </div>
-            <h3>{title}</h3>
-            <p>{description}</p>
-            {key === "G" && <p>{b.aurora}</p>}
-          </article>
-        ))}
-      </div>
-      <small>
-        NOAA scales at {utc(scales?.observed_at_utc)} · {freshness(scales, now)}{" "}
-        at viewing time. Zero means no reported scale event.
-      </small>
+function ImpactStrip({s, now}: {s: Snapshot; now: number}) {
+  const scales = source(s, "scales");
+  return <section className="impact-strip"><h2>At Earth</h2>
+    <dl>{([['R','Radio blackouts'],['S','Radiation storms'],['G','Geomagnetic storms']] as const).map(([k,label]) =>
+      <div key={k}><dt>{label}</dt><dd className={(s.geomagnetic.scales?.[k] ?? 0)>=3?'live-severe':''}>{k}{s.geomagnetic.scales?.[k] ?? ' —'}</dd></div>)}</dl>
+    <details><summary>NOAA scales and timing</summary><p>{utc(scales?.observed_at_utc)} · {freshness(scales, now)}. Zero means no reported scale event.</p>
+      <p>{s.plain_english_brief.radio.replace("No current","At capture: no")} {s.plain_english_brief.gps} {s.plain_english_brief.aurora}</p>
+    </details></section>;
+}
+function Readings({s}: {s: Snapshot}) {
+  const g = s.geomagnetic, trend = s.xray.trend_15m, kp = g.current;
+  return (<section aria-label="Instrument readings">
       <div className="panel live-readings">
         <div>
           <AudioLines size={18} />
@@ -461,11 +424,9 @@ export default function Live(props: LiveProps) {
     b = s.plain_english_brief;
   return (
     <div className="live-view">
-      <div className="atlas">
+      <div className="atlas hero-spread">
         <Disk {...props} />
-        <SystemPlate route={props.route} update={props.update} />
-      </div>
-      <div className="live-top">
+        <div className="bulletin-column">
         <header className="panel live-status">
           <div className="live-kicker">
             <span className="eyebrow">Space weather bulletin</span>
@@ -479,8 +440,11 @@ export default function Live(props: LiveProps) {
           <small>Bulletin captured {utc(s.generated_at_utc)}</small>
         </header>
         <Outlook {...props} />
-        <Impacts s={s} now={now} />
+        <ImpactStrip s={s} now={now}/>
+        </div>
       </div>
+      <div className="atlas system-spread"><SystemPlate route={props.route} update={props.update} /></div>
+      <Readings s={s}/>
       <Provenance s={s} now={now} />
       <Telemetry data={data} />
       <Catalogs s={s} />

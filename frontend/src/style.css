@@ -1,10 +1,13 @@
 :root {
   color-scheme: dark;
-  --bg: #151612;
-  --panel: #1d1f19;
-  --line: #44463b;
+  --bg: #171613;
+  --panel: #23211d;
+  --surface: #2b2923;
+  --well: #100f0d;
+  --line: #48443a;
   --text: #f6f2e7;
-  --muted: #bdc0b1;
+  --muted: #c4bfb2;
+  --editorial: Georgia, "Times New Roman", serif;
   --amber: #f3c482;
   --cyan: #87dbe7;
   --green: #7be2b2;
@@ -35,9 +38,9 @@ select,
 input {
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #131e30;
+  background: var(--surface);
   padding: 0.45rem 0.75rem;
-  min-height: 42px;
+  min-height: 44px;
 }
 button,
 select,
@@ -144,6 +147,8 @@ main,
   gap: 0.25rem;
 }
 .mast nav a {
+  min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
   text-decoration: none;
   color: #373a31;
   padding: 0.7rem 0.8rem;
@@ -160,7 +165,7 @@ main,
   display: none;
 }
 .actions button {
-  width: 42px;
+  width: 44px;
   display: grid;
   place-items: center;
   background: transparent;
@@ -253,7 +258,7 @@ td {
   border-bottom: 1px solid var(--line);
 }
 th {
-  color: #beccdb;
+  color: var(--muted);
   font-size: 0.81rem;
 }
 .empty-state {
@@ -339,4 +344,9 @@ th {
 }
 html {
   scroll-padding-top: calc(var(--mast-height, 0px) + 8px);
+}
+main :is(h1, #system-title a) { font-family:var(--editorial); font-weight:normal; letter-spacing:-.035em; }
+main summary { min-height:44px; align-content:center; }
+@media(max-width:740px) {
+  main :is(button,select,input:not([type=checkbox]),summary), .actions button { min-height:44px; min-width:44px; }
 }

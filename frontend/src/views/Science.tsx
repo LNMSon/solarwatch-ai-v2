@@ -392,32 +392,6 @@ export default function Science({ data }: ViewProps) {
           arrived.
         </p>
       </section>
-      <section className="panel">
-        <div className="eyebrow">
-          Renderer status / {saved ? "Saved bulletin" : "Loaded bulletin"}
-        </div>
-        <h2>
-          {card ? card.status.replaceAll("_", " ") : "Model card unavailable"}
-        </h2>
-        <p>
-          Bulletin timestamp:{" "}
-          <time dateTime={snapshot.generated_at_utc}>
-            {snapshot.generated_at_utc}
-          </time>{" "}
-          · Active version: {card?.active_version ?? "none"}. This is the
-          renderer’s input status, not a new evaluation.
-        </p>
-        {card && <p>Target: {card.target}</p>}
-        <p>
-          <a href="./archive/sprint2-export.json">2 Dec 2026 export receipt</a>:
-          0.391 ms median warm CPU inference. Card p95:{" "}
-          {card?.cpu_p95_ms == null
-            ? "unavailable"
-            : `${num(card.cpu_p95_ms, 3)} ms`}
-          . Neither measures fetching inputs, extracting features or rendering
-          the bulletin.
-        </p>
-      </section>
       {card ? (
         <div className="sci-evidence">
           <Comparisons card={card} />
@@ -440,9 +414,8 @@ export default function Science({ data }: ViewProps) {
           interval.
         </p>
         <p>
-          The 2 Dec 2026 review recorded one pending prospective issue; its 150
-          backfilled issues were retrospective. That is not a prospective skill
-          estimate. Validation was reused for model selection and calibration;
+          Reconstructed forecasts are not prospective evidence.
+          Validation was reused for model selection and calibration;
           aggregate bias cannot guarantee calibration within individual bins.
         </p>
         <div className="sci-links">
@@ -453,6 +426,12 @@ export default function Science({ data }: ViewProps) {
           </a>
         </div>
       </section>
+      <details className="panel sci-provenance">
+        <summary>Model and bulletin provenance · {card ? card.status.replaceAll("_"," ") : "Model card unavailable"}</summary>
+        <p>{saved ? "Archived" : "Published"} bulletin: <time>{snapshot.generated_at_utc}</time> · Active version: {card?.active_version ?? "none"}.</p>
+        {card && <p>Target: {card.target}</p>}
+        <p><a href="./archive/sprint2-export.json">2 Dec 2026 export receipt</a>: 0.391 ms median warm CPU inference; p95 {card?.cpu_p95_ms == null ? "unavailable" : `${num(card.cpu_p95_ms,3)} ms`}. These times exclude data fetching, feature extraction and rendering.</p>
+      </details>
     </div>
   );
 }

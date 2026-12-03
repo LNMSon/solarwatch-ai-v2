@@ -1,12 +1,12 @@
 # Heliograph · Solar Observatory
 
-Heliograph opens on two different views of the Sun’s neighborhood: a near-Earth ultraviolet composite from NOAA’s GOES SUVI instrument and an eight-planet diagram calculated for the selected UTC date. Choose a wavelength, rotate the separate April 2011 NASA map, or select a planet to compare sunlight and light travel time with Earth.
+Heliograph opens with a near-Earth ultraviolet image from NOAA’s GOES SUVI instrument beside the space-weather bulletin. Choose a wavelength or rotate the separate April 2011 NASA map. Below the bulletin, select a planet in the calculated Solar System diagram to compare sunlight and light travel time with Earth.
 
-The bulletin below pairs X-ray and solar-wind observations with a six-hour M1+ flare outlook **only when the issue and its inputs qualify**. The frozen model beat four reference forecasts on a retrospective holdout. One historical prospective forecast is still pending; an inactive schedule is not accumulating evidence of future skill.
+The bulletin distinguishes conditions at capture from a forecast. It shows a six-hour M1+ flare probability **only when the issue, observations, ledger receipt and qualified model agree**. Otherwise it explains why no probability is available. Held-out model scores are retrospective evidence; a published issue is not itself a verified outcome.
 
 **[Open Heliograph](https://heliograph-gamma.vercel.app/)** · Check the timestamp above the image or bulletin before interpreting it. The local archive shown below was saved on **2026-12-02 at 09:59:18 UTC**; it is not a current warning.
 
-![Heliograph landing: the NOAA solar disk alongside eight estimated planetary bearings](docs/screenshots/desktop-observatory.png)
+![The NOAA solar disk with its original caption, dated bulletin, six-hour outlook and NOAA scales](docs/screenshots/desktop-observatory.png)
 
 The landing screenshot uses the bundled archive; the plate’s composite start, the bulletin capture, and the orbital diagram’s midnight calculation are separate clocks. The saved forecast is historical, not a live warning. [Mobile landing, 390 px](docs/screenshots/mobile-observatory.png) · [320 px](docs/screenshots/mobile-observatory-320.png).
 

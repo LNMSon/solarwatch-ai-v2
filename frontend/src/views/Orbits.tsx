@@ -6,9 +6,6 @@ import OrbitalPlate from "./OrbitalPlate";
 import "./Orbits.css";
 
 type System = { xyz: number[]; distance: number }[];
-const example = "2026-12-31";
-
-
 function Readout({ p, index }: { p: System; index: number }) {
   return (
     <article
@@ -155,6 +152,7 @@ export default function Orbits({ route, update, now }: ViewProps) {
   const w = dateWindow(now),
     p = useMemo(() => positions(route.date), [route.date]);
   const selected = names.findIndex((n) => n.toLowerCase() === route.planet);
+  const nextMonth = new Date(Date.parse(route.date) + 30 * 86400000).toISOString().slice(0,10);
   const [focused, setFocused] = useState(true);
   const angles = useMemo(() => p?.map(({xyz: [x,y]}) => Math.atan2(y,x)), [p]);
   function pick(i: number) {
@@ -197,10 +195,10 @@ export default function Orbits({ route, update, now }: ViewProps) {
           </button>
           <button
             type="button"
-            disabled={example < w.min || example > w.max}
-            onClick={() => update({ date: example })}
+            disabled={nextMonth > w.max}
+            onClick={() => update({ date: nextMonth })}
           >
-            {example}
+            +30 days
           </button>
         </div>
         <div
