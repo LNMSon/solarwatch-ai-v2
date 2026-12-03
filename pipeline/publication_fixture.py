@@ -68,6 +68,11 @@ def exercise(root):
             raise ValueError('published branch is not an independent root')
         files=git('ls-tree','-r','--name-only',REF).decode().splitlines(); hashes={}
         expected={'snapshot.json','forecast-ledger.json','model_card.json','xrays_1m_24h.json',*(f'images/suvi-{w}.webp' for w in (131,195,304))}
+        gid=json.loads(git('show',f'{REF}:latest.json'))['generation_id']
+        immutable={f'gen/{gid}/{name}' for name in expected|{'manifest.json'}}
+        if records:
+            immutable.update(name for name in records[-1]['sha256'] if name.startswith('gen/'))
+        expected |= immutable | {'latest.json'}
         if set(files)!=expected:raise ValueError('unexpected publication tree')
         for name in files:
             raw=git('show',f'{REF}:{name}'); p=root/destination/name; p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(raw); hashes[name]=sha256(raw).hexdigest()

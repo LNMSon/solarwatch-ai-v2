@@ -13,6 +13,7 @@ from .features import minute_grid,grid_end,eligible,extract,NAMES
 from .model import Runtime,PRODUCTION
 from .catalog import onsets
 from .ingest import encoded
+from .editions import decode
 
 CAT='https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/'
 
@@ -21,7 +22,7 @@ def save(path,obj):
     os.replace(temp,path)
 
 def load_live(path):
-    snap,buf=[json.loads((path/f).read_bytes()) for f in ('snapshot.json','xrays_1m_24h.json')];validate('Snapshot',snap);validate('Buffer',buf);validate_xrs(snap,buf);raw=(path/'verification-context.json').read_bytes();digest=hashlib.sha256(raw).hexdigest();ctx=json.loads(raw);src=next(s for s in snap['sources'] if s['source_name']=='xray_7d');
+    snap,buf=[decode((path/f).read_bytes()) for f in ('snapshot.json','xrays_1m_24h.json')];validate('Snapshot',snap);validate('Buffer',buf);validate_xrs(snap,buf);raw=(path/'verification-context.json').read_bytes();digest=hashlib.sha256(raw).hexdigest();ctx=decode(raw);src=next(s for s in snap['sources'] if s['source_name']=='xray_7d');
     if digest!=buf['evidence_sha256'] or ctx['generated_at_utc']!=buf['generated_at_utc'] or ctx['url']!=BASE+PATHS['xray_7d'] or (ctx['http'],ctx['fetched_at'])!=(src['http_status'],src['fetched_at_utc']):raise ValueError('unbound verification context')
     rows=ctx['samples'];validate('Pair[]',rows);edge=datetime.fromisoformat(ctx['fetched_at']);prior=edge-timedelta(days=7)
     for row in rows:

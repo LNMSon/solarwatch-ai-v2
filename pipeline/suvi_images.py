@@ -34,6 +34,10 @@ def image(w,index,download=fetch):
     try:
         if r.http!=200: raise ValueError('source unavailable')
         start,output=render_png(r.data,start,r.at)
-    except (OSError,ValueError,UnidentifiedImageError,Image.DecompressionBombError): start=None
+    except (OSError,ValueError,UnidentifiedImageError,Image.DecompressionBombError):
+        start=None
     obs=observation(f'suvi_{w}',r.url,start,r.at,30,r.http)
-    return dict(wavelength=w,path=f'images/suvi-{w}.webp' if output else None,observation=obs),ix,output
+    item=dict(wavelength=w,path=f'images/suvi-{w}.webp' if output else None,observation=obs)
+    if not output:
+        item['reason'] = 'Invalid source image or capture time' if r.http == 200 else 'Source image unavailable'
+    return item,ix,output

@@ -12,6 +12,8 @@ from pipeline.infer_and_verify import verify_public
 from scripts.publish import CARD_SHA256
 from pipeline.schemas import validate
 from pipeline.suvi_images import capture
+from pipeline.public_images import unavailable
+from pipeline.editions import generation_id, verify_manifest
 
 
 def require(ok, message):
@@ -26,6 +28,12 @@ def unique(pairs):
 
 
 def check(root):
+    if (root/'latest.json').exists() or (root/'gen').exists():
+        gid = generation_id((root/'latest.json').read_bytes())
+        edition = root/'gen'/gid
+        names = verify_manifest(gid, (edition/'manifest.json').read_bytes(), lambda n: (edition/n).read_bytes())
+        for name in names:
+            require((root/name).read_bytes() == (edition/name).read_bytes(), 'inconsistent edition alias: '+name)
     payload = []
     for name, kind in [('snapshot', 'Snapshot'), ('xrays_1m_24h', 'Buffer'),
                        ('forecast-ledger', 'ForecastLedger'), ('model_card', 'ModelCard')]:
@@ -82,6 +90,10 @@ def check(root):
     for item in s['suvi']:
         w = item['wavelength']
         o = sources[f'suvi_{w}']
+        if item['path'] is None:
+            unavailable(item, s)
+            require(not (root/f'images/suvi-{w}.webp').exists(), 'unavailable SUVI has image bytes')
+            continue
         require(item['path'] == f'images/suvi-{w}.webp' and o == item['observation'], 'unbound SUVI image')
         url = o['source_url']
         require(url.startswith(BASE + '/') and o['observed_at_utc'] and o['http_status'] == 200, 'missing SUVI provenance')

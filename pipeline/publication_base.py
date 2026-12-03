@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
+from .editions import decode, prior_edition
 from .ledger import check
 
 REF = 'refs/heads/live-data'
@@ -29,19 +30,20 @@ def branch(remote):
             if ref != REF: raise ValueError('unexpected ref')
             git('fetch', '--quiet', '--no-tags', remote, REF)
             if oid('rev-parse', 'FETCH_HEAD') != old: raise ValueError('ref moved during fetch')
+            previous = prior_edition(git, old)
             entry = oid('ls-tree', old, '--', 'forecast-ledger.json')
             if entry:
                 mode, kind, blob, name = entry.split()
                 if (mode, kind, name) != ('100644', 'blob', 'forecast-ledger.json'): raise ValueError('invalid ledger entry')
                 raw = git('cat-file', 'blob', blob).stdout
-                check(json.loads(raw))
+                check(decode(raw))
         elif result.returncode != 2 or result.stdout:
             raise ValueError('cannot establish branch state')
-        yield git, oid, old, raw
+        yield git, oid, old, raw, previous if old else {}
 
 
 def prepare(remote, out):
-    with branch(remote) as (_, __, old, raw):
+    with branch(remote) as (_, __, old, raw, previous):
         out.mkdir(parents=True, exist_ok=False)
         if raw is not None: (out/'forecast-ledger.json').write_bytes(raw)
         (out/BASE_FILE).write_text(json.dumps(dict(ref=old, bootstrap=raw is None)))

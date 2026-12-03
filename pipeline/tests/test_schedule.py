@@ -23,9 +23,11 @@ def test_late_executor_and_manual_retry_publish_only_once_per_hour(tmp_path,monk
     def trigger():
         scheduled.cycle(path,collect=ingest,sleep=wait)
         publish(str(remote),path)
-        exported=tmp_path/'published';exported.mkdir(exist_ok=True)
+        from tempfile import mkdtemp
+        from pathlib import Path
+        exported=Path(mkdtemp(dir=tmp_path))
         for name in subprocess.check_output(['git','--git-dir',remote,'ls-tree','-r','--name-only',REF],text=True).splitlines():
-            artifact=exported/name;artifact.parent.mkdir(exist_ok=True)
+            artifact=exported/name;artifact.parent.mkdir(parents=True,exist_ok=True)
             artifact.write_bytes(subprocess.check_output(['git','--git-dir',remote,'show',REF+':'+name]))
         check_public_artifacts(exported)
         return json.loads((path/'snapshot.json').read_bytes())['forecast']

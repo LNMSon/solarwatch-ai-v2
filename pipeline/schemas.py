@@ -19,6 +19,10 @@ def validate(t, v, path='$'):
         return
     if t in FIELDS and type(v) is dict:
         fields=dict(k.split(':') for k in FIELDS[t].split())
+        if t == 'Image' and v.get('path') is None:
+            fields['reason'] = 'str'
+            if not isinstance(v.get('reason'), str) or not v['reason'].strip() or not isinstance(v.get('observation'), dict) or v['observation'].get('status') != 'unavailable':
+                raise ValueError(f'{path}: unavailable image requires an unavailable observation and reason')
         if v.keys()!=fields.keys(): raise ValueError(f'{path}: keys differ: {v.keys() ^ fields.keys()}')
         for k,s in fields.items(): validate(s,v[k],f'{path}.{k}')
         return

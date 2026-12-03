@@ -1,4 +1,4 @@
-"""Fetch independently, assemble and validate off-path, install manifest last."""
+"""Collect independently clocked NOAA observations and write a private staging bundle."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC,datetime
@@ -54,8 +54,8 @@ def run(out):
         for name in files:
             dest=out/name; dest.parent.mkdir(exist_ok=True); os.replace(Path(tmp)/name,dest)
     for w in (195,131,304):
-        name=f'images/suvi-{w}.webp'
-        if name not in files: (out/name).unlink(missing_ok=True)
+        for name in (f'images/suvi-{w}.webp', f'suvi-proof/{w}.png'):
+            if name not in files: (out/name).unlink(missing_ok=True)
     for src in snapshot['sources']: print(json.dumps(src,ensure_ascii=False))
     for name,data in files.items(): print(f'{name}: {len(data)} bytes')
 
