@@ -173,6 +173,7 @@ function Issues({ ledger, now }: { ledger: ForecastLedger; now: number }) {
                             {driverReading(d.feature,d.value)}
                           </small>
                         ))}
+                        {f.drivers.length>0 && <details><summary>Raw drivers</summary>{f.drivers.map(d=><small key={d.feature}><code>{d.feature}: {d.value}</code></small>)}</details>}
                       </td>
                       <td>{modeLabel[e.mode]}</td>
                       <td>

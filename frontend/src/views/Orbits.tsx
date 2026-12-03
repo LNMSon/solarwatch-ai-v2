@@ -1,175 +1,221 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dateWindow, names, positions, sunlight } from "../lib/geometry";
 import type { ViewProps } from "../lib/workspace";
-import { duration, lightJourney, type LightJourney } from "./orbit-light";
+import { duration, lightJourney } from "./orbit-light";
+import SpaceViewport from "./SpaceViewport";
 import OrbitalPlate from "./OrbitalPlate";
 import "./Orbits.css";
-
-type System = { xyz: number[]; distance: number }[];
-function Readout({ p, index }: { p: System; index: number }) {
+export default function Orbits(props: ViewProps) {
   return (
-    <article
-      className={`panel orb-readout ${index === 2 ? "orb-earth" : "orb-dest"}`}
-    >
-      <span className="eyebrow">
-        {index === 2 ? "Reference" : "Destination"}
-      </span>
-      <h3>
-        <i />
-        {names[index]}
-      </h3>
-      <strong>{sunlight(p, index).toFixed(2)}×</strong>
-      <small>Earth sunlight</small>
-      <div className="orb-readout-end">
-        <b>{p[index].distance.toFixed(3)} AU</b>
-        <small>from the Sun</small>
-      </div>
-    </article>
+    <Explorer key={`${props.route.date}/${props.route.planet}`} {...props} />
   );
 }
-
-function Pulse({ journey }: { journey: LightJourney }) {
-  const { stops, difference } = journey,
-    last = stops[stops.length - 1];
-  const [reduced, setReduced] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  const [progress, setProgress] = useState(0),
-    [running, setRunning] = useState(false),
-    [speed, setSpeed] = useState(1);
-  const fraction = useRef(0);
+function Explorer({ route, now, update }: ViewProps) {
+  const w = dateWindow(now),
+    yearEnd = route.date.slice(0, 4) + "-12-31",
+    p = useMemo(() => positions(route.date)!, [route.date]),
+    i = names.findIndex((n) => n.toLowerCase() === route.planet),
+    journey = useMemo(() => lightJourney(p, i), [p, i]),
+    last = journey.stops.at(-1)!;
+  const [focus, setFocus] = useState(true),
+    [yaw, setYaw] = useState(0.28),
+    [tilt, setTilt] = useState(0.68),
+    [zoom, setZoom] = useState(1),
+    [elapsed, setElapsed] = useState(0),
+    [playing, play] = useState(false),
+    [speed, setSpeed] = useState(1),
+    [reduced, reduce] = useState(
+      () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+    );
+  const cursor = useRef(0),
+    map = useRef<HTMLElement>(null);
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function change() {
-      setReduced(motion.matches);
-      if (motion.matches) {
-        setRunning(false);
-        fraction.current = 0;
-        setProgress(0);
-      }
-    }
-    motion.addEventListener("change", change);
-    return () => motion.removeEventListener("change", change);
+    const m = matchMedia("(prefers-reduced-motion: reduce)"),
+      change = () => {
+        reduce(m.matches);
+        if (m.matches) play(false);
+      };
+    m.addEventListener("change", change);
+    return () => m.removeEventListener("change", change);
   }, []);
   useEffect(() => {
-    if (!running || reduced) return;
-    const start = performance.now(),
-      from = fraction.current;
-    const interval = window.setInterval(() => {
-      const next = Math.min(
-        1,
-        from + ((performance.now() - start) * speed) / 8000,
-      );
-      fraction.current = next;
-      setProgress(next);
-      if (next === 1) setRunning(false);
-    }, 40);
-    return () => window.clearInterval(interval);
-  }, [running, reduced, speed]);
+    if (!playing) return;
+    let frame = 0,
+      prior = 0,
+      visible = false;
+    function tick(t: number) {
+      if (prior)
+        cursor.current = Math.min(
+          last.seconds,
+          cursor.current + ((t - prior) * last.seconds * speed) / 8000,
+        );
+      prior = t;
+      setElapsed(cursor.current);
+      if (cursor.current === last.seconds) play(false);
+      else frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      prior = 0;
+      if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+    }
+    const observer = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      sync();
+    });
+    observer.observe(map.current!);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [playing, speed, last.seconds]);
+  const pick = (j: number) => update({ planet: names[j].toLowerCase() });
   function reset() {
-    setRunning(false);
-    fraction.current = 0;
-    setProgress(0);
+    setYaw(0.28);
+    setTilt(0.68);
+    setZoom(1);
+  }
+  function scale(f: number) {
+    setZoom((z) => Math.min(4, Math.max(0.55, z * f)));
   }
   function toggle() {
-    if (progress === 1) {
-      fraction.current = 0;
-      setProgress(0);
+    if (elapsed === last.seconds) {
+      cursor.current = 0;
+      setElapsed(0);
     }
-    setRunning(!running);
-  }
-  return (
-    <section className="panel orb-pulse">
-      <span className="eyebrow">Light travel time</span>
-      <h2>Follow the Light</h2>
-      <p className="muted">
-        One electromagnetic pulse leaves the Sun. Compare when the same light
-        reaches each orbit.
-      </p>
-      {!reduced && (
-        <div className="orb-playback">
-          <button type="button" className="orb-play" onClick={toggle}>
-            <span aria-hidden="true">{running ? "Ⅱ" : "▶"}</span>{" "}
-            {running
-              ? "Pause"
-              : progress === 1
-                ? "Replay"
-                : progress > 0
-                  ? "Resume"
-                  : "Play"}
-          </button>
-          <button type="button" onClick={reset}>
-            Reset
-          </button>
-          <label>
-            Speed{" "}
-            <select
-              value={speed}
-              onChange={(e) => setSpeed(Number(e.target.value))}
-            >
-              <option value={0.5}>0.5×</option>
-              <option value={1}>1×</option>
-              <option value={2}>2×</option>
-            </select>
-          </label>
-        </div>
-      )}
-      <div className="orb-pulse-track" aria-hidden="true">
-        <div style={{ width: `${(reduced ? 1 : progress) * 100}%` }} />
-        {stops.map((s) => (
-          <i
-            key={s.name}
-            style={{ left: `${(s.seconds / last.seconds) * 100}%` }}
-            className={
-              reduced || progress >= s.seconds / last.seconds ? "arrived" : ""
-            }
-          />
-        ))}
-      </div>
-      <p className="orb-clock">
-        {reduced
-          ? "Static arrival sequence"
-          : `Compressed time · ${duration(progress * last.seconds)} elapsed`}
-      </p>
-      <ol>
-        {stops.map((s) => (
-          <li key={s.name}>
-            <span>{s.name}</span>
-            <b>{duration(s.seconds)}</b>
-          </li>
-        ))}
-      </ol>
-      <p className="orb-delta">
-        {stops.length === 1
-          ? "Earth only · one arrival"
-          : `${last.name} receives the pulse ${duration(difference)} after ${stops[0].name}.`}
-      </p>
-    </section>
-  );
-}
-
-export default function Orbits({ route, update, now }: ViewProps) {
-  const w = dateWindow(now),
-    p = useMemo(() => positions(route.date), [route.date]);
-  const selected = names.findIndex((n) => n.toLowerCase() === route.planet);
-  const nextMonth = new Date(Date.parse(route.date) + 30 * 86400000).toISOString().slice(0,10);
-  const [focused, setFocused] = useState(true);
-  const angles = useMemo(() => p?.map(({xyz: [x,y]}) => Math.atan2(y,x)), [p]);
-  function pick(i: number) {
-    update({planet: names[i].toLowerCase()});
-    setFocused(true);
+    play(!playing);
   }
   return (
     <div className="orb-view">
       <header className="orb-heading">
-        <h1>Orbits</h1>
-        <p className="muted">
-          Compare sunlight and light travel time across the solar system.
-        </p>
+        <h1>Solar System</h1>
+        <p>Light from one Sun, received at different times.</p>
       </header>
+      <div className="orb-layout">
+        <figure className="orb-map" ref={map}>
+          <figcaption>
+            <h2>{focus ? names[i] : "System overview"}</h2>
+            <button
+              onClick={() => {
+                setFocus(!focus);
+                reset();
+              }}
+            >
+              {focus ? "System overview" : `Focus ${names[i]}`}
+            </button>
+          </figcaption>
+          <SpaceViewport
+            state={{
+              date: route.date,
+              selected: i,
+              elapsed,
+              focus,
+              yaw,
+              tilt,
+              zoom,
+              grid: false,
+            }}
+            description={
+              focus
+                ? `Focused on ${names[i]}; use arrow keys to orbit, plus or minus to zoom and Home to reset`
+                : "System overview; eight planetary paths"
+            }
+            move={(x, y) => {
+              setYaw((a) => a + (x * Math.PI) / 180);
+              setTilt((a) =>
+                Math.min(1.5, Math.max(-1.5, a + (y * Math.PI) / 180)),
+              );
+            }}
+            zoom={scale}
+            reset={reset}
+            fallback={
+              <OrbitalPlate
+                angles={p.map((v) => Math.atan2(v.xyz[1], v.xyz[0]))}
+                focus={focus ? i : undefined}
+                onPick={pick}
+              />
+            }
+          />
+          <p className="orb-map-note">
+            <span>{route.date} · 00:00 UTC</span>
+            <span>Compressed · not to scale</span>
+          </p>
+        </figure>
+        <section className="orb-pulse">
+          <h2>Follow the light</h2>
+          <div className="orb-intensity">
+            <strong>{sunlight(p, i).toFixed(2)}×</strong> Earth sunlight at{" "}
+            {names[i]}
+          </div>
+          <ol>
+            {journey.stops.map((s) => (
+              <li key={s.name}>
+                <span>{s.name}</span>
+                <b>{duration(s.seconds)}</b>
+                <span>{elapsed >= s.seconds ? "Arrived" : "Arrival"}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="orb-delta">
+            {i === 2
+              ? "One Earth arrival"
+              : `+${duration(journey.difference)} to ${last.name}`}{" "}
+            · independently rounded
+          </p>
+          <div className="orb-playback">
+            <button
+              type="button"
+              className="orb-play"
+              onClick={toggle}
+              disabled={reduced}
+            >
+              {playing
+                ? "Pause"
+                : elapsed === last.seconds
+                  ? "Replay"
+                  : elapsed
+                    ? "Resume"
+                    : "Play"}
+            </button>
+            <button
+              onClick={() => {
+                play(false);
+                setElapsed(0);
+                cursor.current = 0;
+              }}
+            >
+              Reset
+            </button>
+            <label>
+              Speed{" "}
+              <select
+                value={speed}
+                onChange={(e) => setSpeed(Number(e.target.value))}
+              >
+                {[0.5, 1, 2].map((s) => (
+                  <option key={s} value={s}>
+                    {s}×
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <p className="orb-clock">
+            {reduced
+              ? "Static arrival sequence"
+              : `Compressed time · ${duration(elapsed)} elapsed`}
+          </p>
+          <p className="orb-explain">
+            Electromagnetic light, not particle arrival. Distances use JPL
+            geometry, not the compressed drawing.
+          </p>
+        </section>
+      </div>
       <section
         aria-label="Orbital comparison controls"
-        className="orb-settings panel"
+        className="orb-settings"
       >
         <div className="orb-date">
           <label>
@@ -180,25 +226,23 @@ export default function Orbits({ route, update, now }: ViewProps) {
               max={w.max}
               value={route.date}
               onChange={(e) => {
-                const v = e.target.value;
-                if (v >= w.min && v <= w.max && positions(v))
-                  update({ date: v });
+                const date = e.target.value;
+                if (date >= w.min && date <= w.max && positions(date))
+                  update({ date });
               }}
             />
           </label>
           <button
-            type="button"
-            disabled={w.today < w.min || w.today > w.max}
             onClick={() => update({ date: w.today })}
+            disabled={w.today < w.min || w.today > w.max}
           >
             Today
           </button>
           <button
-            type="button"
-            disabled={nextMonth > w.max}
-            onClick={() => update({ date: nextMonth })}
+            onClick={() => update({ date: yearEnd })}
+            disabled={yearEnd < w.min || yearEnd > w.max}
           >
-            +30 days
+            Year-end
           </button>
         </div>
         <div
@@ -206,54 +250,22 @@ export default function Orbits({ route, update, now }: ViewProps) {
           role="group"
           aria-label="Compare Earth with a planet"
         >
-          {names.map((name, i) => (
-            <button
-              type="button"
-              key={name}
-              aria-pressed={selected === i}
-              onClick={() => pick(i)}
-            >
-              {name}
+          {names.map((n, j) => (
+            <button key={n} aria-pressed={j === i} onClick={() => pick(j)}>
+              {n}
             </button>
           ))}
         </div>
       </section>
-      {p && angles && selected >= 0 ? (
-        <div className="orb-layout">
-          <figure className="panel orb-map">
-            <figcaption>
-              <h2>{focused ? names[selected] : "System overview"}</h2>
-              <button type="button" onClick={() => setFocused(!focused)}>{focused ? "System overview" : `Focus ${names[selected]}`}</button>
-            </figcaption>
-            <OrbitalPlate angles={angles} focus={focused ? selected : undefined} onPick={pick}/>
-            <p className="orb-map-note"><span>J2000 ecliptic</span><span>Inclined · not to scale</span></p>
-          </figure>
-          <div className="orb-compare">
-            <div className="orb-readouts">
-              <Readout p={p} index={2} />
-              {selected !== 2 && <Readout p={p} index={selected} />}
-            </div>
-            <Pulse
-              key={`${route.view}/${route.date}/${route.planet}`}
-              journey={lightJourney(p, selected)}
-            />
-          </div>
-        </div>
-      ) : (
-        <p role="status">No orbital geometry for this date or planet.</p>
-      )}
       <aside className="orb-method">
-        <b>What this measures</b>
+        <b>Reading the orrery</b>
         <p>
-          Sunlight is the inverse-square irradiance relative to Earth on the
-          same UTC date, above any atmosphere. Light time uses heliocentric
-          distance divided by the speed of light. Neither is a surface dose or a
-          forecast of energetic particle arrival.
+          Drag horizontally to orbit; pinch or use + and − to zoom. Arrow keys
+          orbit and Home resets the camera. Planet sizes are illustrative.
+          Above-atmosphere sunlight follows the inverse square of heliocentric
+          distance: Earth {p[2].distance.toFixed(3)} AU; {names[i]}{" "}
+          {p[i].distance.toFixed(3)} AU.
         </p>
-        <small>
-          Approximate positions: JPL planetary elements · schematic rings
-          preserve bearings, not distances.
-        </small>
       </aside>
     </div>
   );

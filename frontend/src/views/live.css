@@ -546,3 +546,22 @@
   .atlas .live-band-controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) minmax(78px,1.35fr); gap: .25rem; max-width: 360px; }
   .atlas .controls button { padding: 5px 4px; font-size: .75rem; }
 }
+
+.hero-spread{position:relative;isolation:isolate;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);min-height:calc(100svh - var(--mast-height));align-content:center;column-gap:clamp(1.5rem,5vw,5rem);border:0}
+.hero-spread::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(/stars.svg);transform:translate(var(--star-x,0px),var(--star-y,0px))}
+.live-view .plate,.live-view .bulletin-column,.atlas .live-disk-stage{background:transparent}
+.hero-spread .plate,.hero-spread .bulletin-column{padding:0}.hero-spread .bulletin-column{align-self:center}
+.hero-spread h1{font-size:clamp(3.3rem,6.5vw,6rem);line-height:.98}
+.live-band-controls button span{font: .77rem Inter,system-ui}.plate-stamp{font:.71rem/1.5 var(--mono);color:var(--muted);margin:.55rem 0}
+.atlas .live-disk-stage{background:radial-gradient(ellipse closest-side,#44200755,transparent);overflow:visible}
+.atlas .live-disk-stage[data-band="131"]{background:radial-gradient(ellipse closest-side,#144b412e,transparent)}
+.atlas .live-disk-stage[data-band="304"]{background:radial-gradient(ellipse closest-side,#913b262b,transparent)}
+.atlas .live-disk-stage>img{width:min(100%,54svh,610px);box-shadow:none;filter:drop-shadow(0 0 calc(var(--glow)*20px) rgba(255,176,32,var(--glow)));mix-blend-mode:lighten}
+.atlas .live-globe{padding:0;width:100%}.live-globe .space-viewport,.live-globe [data-static-scene]{width:100%;height:min(48svh,510px)}.atlas .live-globe canvas{width:100%;height:100%}
+.flat-map{position:relative;width:100%;height:100%;background-image:url(/archive/img/svs-3851.webp);background-size:auto 100%}.flat-map.grid:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#fff4 1px,transparent 1px),linear-gradient(90deg,#fff4 1px,transparent 1px);background-size:12.5% 25%}.flat-map span{background:var(--well);color:var(--text);font-size:.8rem}
+.live-view{--live-amber:var(--amber);--live-cyan:var(--cyan)}.bulletin-column .live-prob strong{font:normal clamp(3rem,4.7vw,4.8rem)/1 var(--editorial);color:var(--amber)}.live-meter{height:3px}.issue-drivers,.impact-wind,.impact-note{font-size:.79rem;color:var(--muted);margin:.5rem 0}.impact-wind{font-family:var(--mono)}.scroll-cue{grid-column:1/-1;display:inline-flex;align-items:center;min-height:44px;width:max-content;text-decoration:none;font:.78rem var(--mono);color:var(--muted)}
+@media(max-width:740px){.hero-spread{grid-template-columns:minmax(0,1fr);margin:0;gap:.55rem}.hero-spread h1{font-size:3.2rem}.atlas .live-band-controls{grid-template-columns:repeat(4,minmax(0,1fr));max-width:100%}.live-band-controls button span{display:block;font-size:.65rem}.atlas .live-disk-stage>img{width:min(82%,26svh)}.live-globe .space-viewport,.live-globe [data-static-scene]{height:240px}.plate-stamp{margin:.22rem 0}.atlas .live-disk-caption{padding-top:0}.hero-spread .plate-clock{display:none}.hero-spread:has(.live-globe) .plate-clock,.hero-spread .plate-clock:has(a[href*="svs."]){display:block}.scroll-cue{margin-block:.5rem}.bulletin-column .live-prob strong{font-size:2.6rem}.system-spread{margin:0}}
+.live-disk-stage{mix-blend-mode:screen}.live-view .atlas .live-disk-stage{background-color:transparent}
+@media(min-width:741px){.hero-spread .live-outlook .live-link{margin-top:0}.hero-spread .live-status{padding-bottom:.6rem}.hero-spread .live-outlook{padding-block:.65rem}.hero-spread .impact-strip{padding-top:.55rem}.hero-spread .live-meter{margin:.55rem 0 .3rem}.hero-spread .issue-drivers{margin:.3rem 0}.hero-spread .impact-note{margin-top:.15rem}.hero-spread .plate-stamp{margin-bottom:.3rem}}
+.live-globe [data-static-scene]{container-type:size}.flat-map{background-repeat:repeat-x;background-size:200cqh 100cqh}
+.hero-spread{min-height:100svh;align-content:start;background:radial-gradient(ellipse at 29% 51%,#190e06,transparent 57%),#030202}

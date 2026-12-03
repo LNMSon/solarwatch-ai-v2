@@ -14,7 +14,7 @@ The landing screenshot uses the bundled archive; the plate’s composite start, 
 |---|---|
 | ![Mars’s highlighted orbital path and the Earth–Mars sunlight comparison](docs/screenshots/desktop-mars-orbits.png) | ![Mars’s path, Play control and two light arrival times at 390 pixels](docs/screenshots/mobile-mars-orbits.png) |
 
-In the local explorer, **Detail ×2** magnifies the NOAA image without projecting it onto a sphere. **3D archive** opens a different source: a rotatable April 2011 reconstruction. Switch the system diagram from **Inclined** to **Overhead** to read the orbital plane face-on. Select a path, a planet, or its numbered link to focus the comparison; **System overview** pulls back without changing the date or destination. [Interaction references and local verification](docs/observatory-plates.md) · [Desktop model card](docs/screenshots/desktop-model-card.png).
+**3D archive** wraps the historical April 2011 map around an interactive sphere; the NOAA view shows the whole raster and its original caption. In **Solar System**, drag to orbit, pinch to zoom, or use arrow keys, +/− and Home. Select a destination and play the electromagnetic wave: elapsed times and sunlight use physical distances, not the compressed display coordinates. Reduced-motion and WebGL-unavailable devices retain a static comparison. [Desktop model evidence](docs/screenshots/desktop-model-card.png).
 
 ## From measurement to screen
 
@@ -68,6 +68,8 @@ npm ci
 npx tsc --noEmit
 npm run geometry
 npm run build
+# Regenerate the viewport captures and social preview using local Chromium:
+CAPTURE=1 node tests/cinematic.test.mjs
 npm run dev -- --host 127.0.0.1
 ```
 

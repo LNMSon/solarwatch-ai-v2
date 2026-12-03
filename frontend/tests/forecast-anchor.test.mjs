@@ -25,10 +25,10 @@ try {
   await page.goto(base+'#recorded-cases');
   await visible('fully mounted native fragment','recorded-cases');
   await page.goBack();await visible('native Back','track-record');
-  await page.getByRole('link',{name:'Live Observatory',exact:true}).click();
+  await page.getByRole('link',{name:'Observatory',exact:true}).click();
   await page.getByRole('link',{name:'Recorded cases',exact:true}).click();
   await visible('cross-view link','recorded-cases');
-  await page.getByRole('link',{name:'Model Card & Science',exact:true}).click();
+  await page.getByRole('link',{name:'Science',exact:true}).click();
   await page.goBack();await visible('cross-view Back','recorded-cases');
   await page.goto(base);await page.getByRole('button',{name:'Reveal outcome'}).waitFor();
   assert.equal(await page.evaluate(()=>scrollY),0);assert.deepEqual(errors,[]);

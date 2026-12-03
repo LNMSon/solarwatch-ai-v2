@@ -8,12 +8,16 @@ import Forecast from "./views/Forecast";
 import Orbits from "./views/Orbits";
 import Science from "./views/Science";
 import { isDatedBulletin } from "./views/liveLogic";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
 import "./style.css";
 const tabs = [
-  ["live", "Live Observatory", "Observatory"],
-  ["forecast", "AI Forecast & Track Record", "Forecast"],
-  ["orbits", "Solar System & Light", "Orbits"],
-  ["science", "Model Card & Science", "Science"],
+  ["live", "Observatory"],
+  ["forecast", "Forecast"],
+  ["orbits", "Solar System"],
+  ["science", "Science"],
 ] as const;
 const views = {
   live: Live,
@@ -153,11 +157,10 @@ function App() {
             <span>Heliograph<small>Solar Observatory</small></span>
           </span>
           <nav aria-label="Observatory views">
-            {tabs.map(([id, title, short]) => (
+            {tabs.map(([id, title]) => (
               <a
                 key={id}
                 aria-current={route.view === id ? "page" : undefined}
-                aria-label={id === "orbits" ? undefined : title}
                 href={"?" + routeQuery({ ...route, view: id })}
                 onClick={(e) => {
                   if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
@@ -166,8 +169,7 @@ function App() {
                   }
                 }}
               >
-                <span className="wide">{title}</span>
-                <span className="narrow">{short}</span>
+                {title}
               </a>
             ))}
           </nav>
@@ -182,8 +184,8 @@ function App() {
             </button>
             <button
               type="button"
-              aria-label="Share link"
-              title="Share link"
+              aria-label="Copy link"
+              title="Copy link"
               onClick={copy}
             >
               <Link size={17} />

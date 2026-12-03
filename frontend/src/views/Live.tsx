@@ -117,6 +117,7 @@ function Outlook({ data, now, route }: ViewProps) {
             <span>{f.classification === "alert" ? "Alert" : "No alert"}</span>
             <span>Decision threshold {pct(f.threshold!)}</span>
           </div>
+          <p className="issue-drivers">Seed range {pct(f.lower!)}–{pct(f.upper!)} · not a confidence interval.<br/>{f.drivers.slice(0,2).map(d=>driverReading(d.feature,d.value)).join(" · ")}</p>
           <p className="live-window">
             <strong>
               {data.saved
@@ -205,7 +206,6 @@ function Disk({ data, route, update, now, generation }: LiveProps) {
   const [failed, setFailed] = useState<string | null>(null),
     canShow = !!image && failed !== image;
   const [elapsedAt, setElapsedAt] = useState(0);
-  const [detail, setDetail] = useState(false);
   const power = glow(
     s.xray.current,
     Math.max(elapsedAt, now),
@@ -239,16 +239,12 @@ function Disk({ data, route, update, now, generation }: LiveProps) {
             aria-pressed={k === band}
             onClick={() => update({ band: k })}
           >
-            {k === "archive" ? "3D archive" : `${k} Å`}
+            {k === "archive" ? "3D archive" : <>{k} Å <span>{bands[k]}</span></>}
           </button>
         ))}
       </div>
-      <div className="live-disk-stage" data-detail={!archive && detail}>
-        <span className="live-stage-label">
-          {archive
-            ? "Historical map"
-            : `${data.saved ? "Saved" : health} composite`}
-        </span>
+      <div className="plate-stamp">{archive ? "Historical map · April 2011" : `${data.saved ? "Saved" : health} composite · ${utc(photo?.observation.observed_at_utc)}`}</div>
+      <div className="live-disk-stage" data-band={band}>
         {archive ? (
           <SolarGlobeCanvas />
         ) : canShow ? (
@@ -262,8 +258,6 @@ function Disk({ data, route, update, now, generation }: LiveProps) {
         ) : (
           <p>Composite unavailable for {band} Å.</p>
         )}
-        {!archive && canShow && <button className="disk-lens" aria-pressed={detail} onClick={() => setDetail(!detail)}>Detail ×2</button>}
-        {archive && <span className="live-stage-id">2011</span>}
       </div>
       <div className="live-disk-caption">
         <div className="plate-clock">
@@ -273,7 +267,7 @@ function Disk({ data, route, update, now, generation }: LiveProps) {
             <a href="https://svs.gsfc.nasa.gov/3851/">NASA/Goddard SVS 3851</a>.
           </p>
         ) : (
-          <p>Composite start <time>{utc(photo?.observation.observed_at_utc)}</time></p>
+          <p>Composite start <time>{utc(photo?.observation.observed_at_utc)}</time>{image && <> · <a href={image}>Full raster</a></>}</p>
         )}
         </div>
         {!archive && (
@@ -302,6 +296,8 @@ function ImpactStrip({s, now}: {s: Snapshot; now: number}) {
   return <section className="impact-strip"><h2>At Earth</h2>
     <dl>{([['R','Radio blackouts'],['S','Radiation storms'],['G','Geomagnetic storms']] as const).map(([k,label]) =>
       <div key={k}><dt>{label}</dt><dd className={(s.geomagnetic.scales?.[k] ?? 0)>=3?'live-severe':''}>{k}{s.geomagnetic.scales?.[k] ?? ' —'}</dd></div>)}</dl>
+    <p className="impact-wind">{[s.solar_wind.plasma.find(m=>m.name==="Speed"),s.solar_wind.magnetic.find(m=>m.name==="Bz GSM")].map((m,i)=><span key={i}>{i?"Bz":"Wind"} {m?.latest?.value ?? "—"} {m?.unit} · </span>)}Kp {s.geomagnetic.current?.value ?? "—"}</p>
+    <p className="impact-note">Aurora depends on magnetic latitude and local observing conditions.</p>
     <details><summary>NOAA scales and timing</summary><p>{utc(scales?.observed_at_utc)} · {freshness(scales, now)}. Zero means no reported scale event.</p>
       <p>{s.plain_english_brief.radio.replace("No current","At capture: no")} {s.plain_english_brief.gps} {s.plain_english_brief.aurora}</p>
     </details></section>;
@@ -425,7 +421,7 @@ export default function Live(props: LiveProps) {
     b = s.plain_english_brief;
   return (
     <div className="live-view">
-      <div className="atlas hero-spread">
+      <div className="atlas hero-spread" onPointerMove={e=>{if(e.pointerType==="mouse"&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty("--star-x",`${(e.clientX-r.left)/r.width*6}px`);e.currentTarget.style.setProperty("--star-y",`${(e.clientY-r.top)/r.height*6}px`);}}}>
         <Disk {...props} />
         <div className="bulletin-column">
         <header className="panel live-status">
@@ -443,12 +439,13 @@ export default function Live(props: LiveProps) {
         <Outlook {...props} />
         <ImpactStrip s={s} now={now}/>
         </div>
+        <a className="scroll-cue" href="#instrument-record">↓ Explore instrument records</a>
       </div>
-      <div className="atlas system-spread"><SystemPlate route={props.route} update={props.update} /></div>
+      <div id="instrument-record"><Telemetry data={data} /></div>
       <Readings s={s}/>
-      <Provenance s={s} now={now} />
-      <Telemetry data={data} />
       <Catalogs s={s} />
+      <Provenance s={s} now={now} />
+      <div className="atlas system-spread"><SystemPlate route={props.route} update={props.update} /></div>
     </div>
   );
 }

@@ -354,44 +354,16 @@ function Stress({ card }: { card: ModelCard }) {
 }
 export default function Science({ data }: ViewProps) {
   const { card, snapshot, saved } = data;
+  const row = card?.metrics.find(s => s.model === card.candidate && s.subset === "matched");
+  const dropout = card?.stress.filter(s => s.subset === "available" && s.dropout === "yes" && s.a_scale < 1 && s.b_scale < 1 && [card.candidate, "v1_frozen"].includes(s.model));
   return (
     <div className="sci-view">
       <header className="sci-header">
-        <div className="eyebrow">Research / Model evidence</div>
-        <h1>Science brief</h1>
-        <p>
-          What a six-hour flare forecast can tell us, and where its evidence
-          ends.
-        </p>
+        <h1>Forecast science</h1>
+        <p>How well did the model anticipate a new M1+ flare on held-out hours?</p>
+        {row && <div className="score-line">{[[num(row.pr_auc,3),"PR-AUC"],[num(row.roc_auc,3),"ROC-AUC"],[row.bss_climatology == null ? "—" : `${signed(row.bss_climatology*100,1)}%`,"Brier skill vs climatology"]].map(([v,k])=><div key={k}><strong>{v}</strong><span>{k}</span></div>)}</div>}
+        {dropout?.length ? <div className="dropout-ledger"><h2>Issue eligibility under simulated 50% XRS-A dropout</h2>{dropout.map(s=><div key={s.model}><span>{name(s.model)}</span><meter min="0" max="1" value={s.issued/s.input_eligible}/><b>{s.issued ? pct(s.issued/s.input_eligible) : "0%"}</b></div>)}<p>Eligible hours, not accuracy or service uptime. Retrospective skill does not establish operational performance.</p></div> : null}
       </header>
-      <section className="panel sci-lead">
-        <div className="eyebrow">From prototype to held-out evidence</div>
-        <h2>A broader test of the same forecast question.</h2>
-        <p>
-          The v1 prototype trained on January–February data. Its single April
-          holdout represented five episodes—not five episodes in the whole
-          study. The v2 study separated training, validation and test
-          chronologically and kept target episodes apart.
-        </p>
-        <div className="sci-stats">
-          {card?.splits.map((s) => (
-            <div key={s.name}>
-              <span>{s.name} episodes</span>
-              <b>{count(s.scored_episodes)}</b>
-              <small>
-                {s.start} → {s.end_exclusive} (exclusive)
-              </small>
-            </div>
-          ))}
-        </div>
-        <p className="muted">
-          The frozen v2 archive represents 135 + 31 + 28 distinct episodes
-          across the three partitions. Many hourly forecasts can refer to one
-          onset. Offline and operational inference share the model code path;
-          revised science products are not equivalent to the SWPC feed as it
-          arrived.
-        </p>
-      </section>
       {card ? (
         <div className="sci-evidence">
           <Comparisons card={card} />
