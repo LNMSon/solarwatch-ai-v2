@@ -37,6 +37,7 @@ def publish(remote,out,*,require_base=False):
             minutes={int(datetime.fromisoformat(r['at']).timestamp()//60) for r in ctx['samples']}
             for e in changed:
                 at=datetime.fromisoformat(e['reconciled_at'])
+                if ctx['generated_at_utc']>e['reconciled_at']:raise ValueError('reconciliation uses future observations')
                 def catalog(day):
                     if day>=at.date():return None
                     r=receipts['reports'].get(day.isoformat())
@@ -53,6 +54,16 @@ def publish(remote,out,*,require_base=False):
             f=e['forecast'];back=e['mode']=='backfill';source='xray_7d' if back else buf['source']
             fetched=ctx['fetched_at'] if back else next(s['fetched_at_utc'] for s in snap['sources'] if s['source_name']==source)
             if not back:
+                if f!=snap['forecast'] or (ledger and f['issued_at']<ledger['generated_at_utc']):
+                    raise ValueError('new prospective is not the current issue')
+                # Permit the archived split-clock receipt, not fresh backdating.
+                if f['issue_time']!=f['issued_at']:
+                    from pipeline.public_images import FALLBACK
+                    archived=json.loads((FALLBACK/'forecast-ledger.json').read_bytes())
+                    if not any(x['mode']=='prospective' and x['forecast']==f for x in archived['entries']):
+                        raise ValueError('new prospective needs one actual issuance timestamp')
+                if sha256((out/'xrays_1m_24h.json').read_bytes()).hexdigest()!=f['input_sha256']:
+                    raise ValueError('input receipt differs from collected bytes')
                 generated=datetime.fromisoformat(buf['generated_at_utc']);issue=datetime.fromisoformat(f['issue_time'])
                 if not generated<issue or (datetime.fromisoformat(f['issued_at'])-generated).total_seconds()>600 or not any(s['source_name']==source and s['status']=='ok' for s in snap['sources']):raise ValueError('prospective input was not available before target')
             digest=buf['evidence_sha256'] if back else sha256(encoded(buf)).hexdigest()

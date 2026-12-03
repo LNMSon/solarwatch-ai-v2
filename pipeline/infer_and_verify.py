@@ -9,7 +9,7 @@ from .config import BASE,PATHS,stamp,fetch
 from .schemas import validate
 from .consistency import validate_xrs
 from .ledger import assemble,blank,check,check_forecast,key,successor
-from .features import minute_grid,eligible,extract,NAMES
+from .features import minute_grid,grid_end,eligible,extract,NAMES
 from .model import Runtime,PRODUCTION
 from .catalog import onsets
 from .ingest import encoded
@@ -33,7 +33,7 @@ def load_live(path):
     return snap,buf,ctx
 
 def forecast(rows,source,issue,now,rt,reason=None,*,fetched_at,digest):
-    f=blank(); w=minute_grid(rows,issue);b=w[:,1]; valid=np.flatnonzero(np.isfinite(b));f.update(issue_time=stamp(issue),source=source,count_1h=int((valid>=1380).sum()),count_24h=len(valid),latest_input=stamp(issue-timedelta(minutes=1440-int(valid[-1]))) if len(valid) else None)
+    f=blank(); w=minute_grid(rows,issue);b=w[:,1]; valid=np.flatnonzero(np.isfinite(b));f.update(issue_time=stamp(issue),source=source,count_1h=int((valid>=1380).sum()),count_24h=len(valid),latest_input=stamp(grid_end(issue)-timedelta(minutes=1440-int(valid[-1]))) if len(valid) else None)
     f.update(input_fetched_at=fetched_at,input_sha256=digest)
     if rt is None:return dict(f,reason='No qualified operational model')
     f['model_version']=rt.cfg['version']
@@ -43,7 +43,7 @@ def forecast(rows,source,issue,now,rt,reason=None,*,fetched_at,digest):
 def resolve(e,now,minutes,catalog,digest):
     t=datetime.fromisoformat(e['forecast']['issue_time']);start=int(t.timestamp()//60);end=t+timedelta(hours=6)
     if e['outcome']!='pending' or now<end+timedelta(minutes=15):return e
-    days={t.date(),end.date()};reports=[catalog(d) for d in sorted(days)];complete=all(r is not None for r in reports) and all(i in minutes for i in range(start,start+361));
+    days={t.date(),end.date()};reports=[catalog(d) for d in sorted(days)];complete=all(r is not None for r in reports) and all(i in minutes for i in range(start+1,start+361))
     if not complete:
         if now<end+timedelta(days=3):return e
         outcome='unscorable'
@@ -79,17 +79,22 @@ def verify_public(s,b,ledger,card):
     if (card['status']=='qualified')!=(card['active_version']=='solarwatch-v2.0-op'):raise ValueError('invalid model qualification')
     if f['status']=='ok':
         if f['model_version']!=card['active_version'] or not any(e['mode']=='prospective' and e['forecast']==f for e in ledger['entries']):raise ValueError('unbound public forecast')
-        if f['issue_time'][:13]!=ledger['generated_at_utc'][:13]:raise ValueError('expired public forecast')
-    if f['issue_time'] is not None and (f['status']!='ok' or f['input_sha256']==hashlib.sha256(encoded(b)).hexdigest()):
+        if datetime.fromisoformat(ledger['generated_at_utc'])>=datetime.fromisoformat(f['issue_time'])+timedelta(hours=6):raise ValueError('expired public forecast')
+        original=f['input_sha256']==hashlib.sha256(encoded(b)).hexdigest()
+        if s['generated_at_utc']<f['issue_time'] and not original:
+            raise ValueError('original prospective receipt does not match buffer')
+    if f['issue_time'] is not None and (f['status']!='ok' or original):
         issue=datetime.fromisoformat(f['issue_time']);grid=minute_grid(b['samples'],issue)[:,1];good=np.flatnonzero(np.isfinite(grid))
-        if (f['source'],f['count_1h'],f['count_24h'],f['latest_input'])!=(b['source'],int((good>=1380).sum()),len(good),stamp(issue-timedelta(minutes=1440-int(good[-1]))) if len(good) else None):raise ValueError('forecast/buffer coverage mismatch')
+        if (f['source'],f['count_1h'],f['count_24h'],f['latest_input'])!=(b['source'],int((good>=1380).sum()),len(good),stamp(grid_end(issue)-timedelta(minutes=1440-int(good[-1]))) if len(good) else None):raise ValueError('forecast/buffer coverage mismatch')
         if f['status']=='ok':
             source=next(v for v in s['sources'] if v['source_name']==f['source'])
+            if source['status']!='ok' or not b['generated_at_utc']<f['issue_time'] or datetime.fromisoformat(f['issued_at'])-datetime.fromisoformat(b['generated_at_utc'])>timedelta(minutes=10):
+                raise ValueError('invalid original prospective acquisition time')
             replay=forecast(b['samples'],b['source'],issue,datetime.fromisoformat(f['issued_at']),Runtime(),fetched_at=source['fetched_at_utc'],digest=f['input_sha256'])
             verify_issuance_replay(f,replay,'prospective')
     if ledger['generated_at_utc']<s['generated_at_utc']:raise ValueError('ledger predates ingestion')
 
-def run(path,backfill=False,*,allow_issue=True):
+def run(path,backfill=False):
     s,b,ctx=load_live(path)
     now=datetime.now(UTC).replace(microsecond=0)
     hour=now.replace(minute=0,second=0)
@@ -109,14 +114,12 @@ def run(path,backfill=False,*,allow_issue=True):
     src=next((v for v in s['sources'] if v['source_name']==b['source']),None)
     fresh=timedelta(0)<=now-at<=timedelta(minutes=10)
     err=None
-    if not allow_issue:
-        err='Observation-only cycle; no on-time prospective acquisition'
-    elif not fresh or not src or src['status']!='ok':
+    if not fresh or not src or src['status']!='ok':
         err='Stale or unavailable operational buffer'
-    elif now-hour>=timedelta(minutes=1) or datetime.fromisoformat(src['fetched_at_utc'])>=hour or at>=hour:
-        err='Outside as-of issuance window'
+    elif at>=now:
+        err='Input was not acquired before issuance'
     def issue(mode,t,rows,source,reason):
-        k=(mode,stamp(t));
+        k=(mode,stamp(t)[:13])
         if k in entries:
             if mode=='prospective' and (rt is None or entries[k]['forecast']['model_version']!=card['active_version']):
                 return forecast(rows,source,t,now,None,fetched_at=src['fetched_at_utc'] if src else None,digest=hashlib.sha256(encoded(b)).hexdigest())
@@ -124,13 +127,18 @@ def run(path,backfill=False,*,allow_issue=True):
         f=forecast(rows,source,t,now,rt,reason,fetched_at=ctx['fetched_at'] if mode=='backfill' else src['fetched_at_utc'] if src else None,digest=b['evidence_sha256'] if mode=='backfill' else hashlib.sha256(encoded(b)).hexdigest())
         if f['status']=='ok':
             completed=datetime.now(UTC).replace(microsecond=0)
-            if mode=='prospective' and completed>=t+timedelta(minutes=1):
-                f=forecast(rows,source,t,completed,rt,'Computation exceeded issuance window',fetched_at=f['input_fetched_at'],digest=f['input_sha256'])
+            if mode=='prospective':
+                # Stamp the completed prediction, not its start. If a minute-grid
+                # or hour boundary moved under inference, abstain rather than retarget.
+                if (completed<t or grid_end(completed)!=grid_end(t) or completed.hour!=t.hour
+                    or completed-datetime.fromisoformat(f['latest_input'])>timedelta(minutes=10)):
+                    f=forecast(rows,source,completed,completed,rt,'Input grid or freshness changed during computation',fetched_at=f['input_fetched_at'],digest=f['input_sha256'])
+                else:f.update(issue_time=stamp(completed),issued_at=stamp(completed))
             else:f['issued_at']=stamp(completed)
         if f['status']=='ok':entries[k]=dict(mode=mode,forecast=f,outcome='pending',reconciled_at=None,evidence_sha256=None)
         else: skipped[f['reason']]+=1
         return f
-    s['forecast']=issue('prospective',hour,b['samples'],b['source'],err)
+    s['forecast']=issue('prospective',now,b['samples'],b['source'],err)
     if backfill:
         for h in range(168,0,-1):issue('backfill',hour-timedelta(hours=h),ctx['samples'],'xray_7d',None if fresh and ctx['http']==200 else 'No fresh retrospective context')
     cache={}

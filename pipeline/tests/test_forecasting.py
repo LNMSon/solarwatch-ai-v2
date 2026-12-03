@@ -46,6 +46,21 @@ def test_outcome_boundaries(offset,decision,expected):
     assert resolve(e,T+timedelta(minutes=375),minutes,catalog,DIGEST)['outcome']==expected
     assert resolve(e,T+timedelta(days=4),minutes,lambda day:None,DIGEST)['outcome']=='unscorable';minutes.remove(start+200);assert resolve(e,T+timedelta(days=4),minutes,catalog,DIGEST)['outcome']=='unscorable'
 
+@pytest.mark.parametrize('offset,expected',[(0,'false_alarm'),(1,'hit'),(360,'hit'),(361,'false_alarm')])
+def test_offhour_future_minute_coverage(offset,expected):
+    e=entry();t=T+timedelta(minutes=25,seconds=47);e['forecast'].update(issue_time=stamp(t),issued_at=stamp(t),classification='alert')
+    start=int(t.timestamp()//60); minutes=set(range(start+1,start+361));catalog=lambda day:([start+offset],DIGEST)
+    assert resolve(e,t+timedelta(minutes=375)-timedelta(seconds=1),minutes,catalog,DIGEST)==e
+    assert resolve(e,t+timedelta(minutes=375),minutes,catalog,DIGEST)['outcome']==expected
+    minutes.remove(start+360)
+    assert resolve(e,t+timedelta(days=4),minutes,catalog,DIGEST)['outcome']=='unscorable'
+
+def test_two_different_issue_instants_in_one_hour_are_not_two_slots():
+    first=entry();second=deepcopy(first)
+    second['forecast'].update(issue_time=stamp(T+timedelta(seconds=40)),issued_at=stamp(T+timedelta(seconds=40)))
+    with pytest.raises(ValueError,match='ledger issuance'):
+        check(assemble([first,second],T+timedelta(minutes=1)))
+
 def test_midnight_reports_require_both_days():
     e=entry();t=T-timedelta(hours=6);e['forecast']['issue_time']=stamp(t);start=int(t.timestamp()//60); days=[]
     def catalogue(day):days.append(day);return None if day==T.date() else ([],DIGEST)

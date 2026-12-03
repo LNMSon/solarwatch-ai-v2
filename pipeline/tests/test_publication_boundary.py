@@ -61,7 +61,7 @@ def test_replay_driver_policy(field,a,b,accept):
             verify_issuance_replay(driver(a),driver(b),'prospective')
 
 
-@pytest.mark.parametrize('corruption',['absent_image','outage','duplicate','clock','source','swapped','noncanonical','other_card','wrong_buffer','stale_base','issuance'])
+@pytest.mark.parametrize('corruption',['absent_image','outage','duplicate','clock','source','swapped','noncanonical','other_card','wrong_buffer','buffer_bytes','stale_base','issuance','backdated'])
 def test_failed_candidate_never_changes_ref(tmp_path,corruption):
     remote,git,main=local(tmp_path); git('update-ref',REF,main)
     out=tmp_path/'out'; prepare(remote,out); historical_input(out)
@@ -78,6 +78,11 @@ def test_failed_candidate_never_changes_ref(tmp_path,corruption):
     elif corruption=='other_card': (out/'model_card.json').write_bytes(b'{}')
     elif corruption=='wrong_buffer':
         buf=out/'xrays_1m_24h.json'; obj=json.loads(buf.read_bytes()); obj['samples'].pop();buf.write_text(json.dumps(obj))
+    elif corruption=='buffer_bytes':
+        buf=out/'xrays_1m_24h.json';buf.write_bytes(buf.read_bytes()+b'\n')
+    elif corruption=='backdated':
+        f=s['forecast'];f['issued_at']='2026-12-02T10:00:08Z'
+        lp=out/'forecast-ledger.json';led=json.loads(lp.read_bytes());led['entries'][0]['forecast']=f;led['generated_at_utc']=f['issued_at'];lp.write_text(json.dumps(led))
     elif corruption=='stale_base': git('update-ref','-d',REF)
     elif corruption=='issuance':
         s['forecast']['probability']+=2e-5
@@ -102,10 +107,10 @@ def test_bootstrap_only_after_successful_remote_read(tmp_path,monkeypatch,prior)
         with pytest.raises(ValueError):prepare(remote if prior!='transport' else str(tmp_path/'unreachable.git'),out)
         assert not out.exists();return
     prepare(remote,out); attempted=[]
-    monkeypatch.setattr(scheduled.backfill_recent,'run',lambda path,allow_issue:attempted.append(('backfill',allow_issue)))
-    monkeypatch.setattr(scheduled,'reconcile',lambda path,allow_issue:attempted.append(('reconcile',allow_issue)))
-    scheduled.cycle(out,now,False,clock=lambda:now,collect=lambda _:None)
-    assert attempted==[('reconcile' if prior=='valid-empty' else 'backfill',False)]
+    monkeypatch.setattr(scheduled.backfill_recent,'run',lambda path:attempted.append('backfill'))
+    monkeypatch.setattr(scheduled,'reconcile',lambda path:attempted.append('reconcile'))
+    scheduled.cycle(out,collect=lambda _:None,sleep=lambda _:None)
+    assert attempted==['reconcile' if prior=='valid-empty' else 'backfill']
 
 
 @pytest.mark.parametrize('phase',['fetch','push'])
@@ -131,27 +136,34 @@ def test_cold_scheduled_backfill_replays_and_repeat_does_not_backfill(tmp_path,m
     historical=json.loads(gzip.decompress((FIXTURES/'historical-reports.json.gz').read_bytes()))
     reports={r['url']:r for r in historical['reports'].values()}
     class Clock(datetime):
-        value=datetime.fromisoformat('2026-12-02T10:00:02Z')
+        value=datetime.fromisoformat('2026-12-02T09:59:59Z')
         @classmethod
         def now(cls,tz=None):return cls.value
     def catalog(url,binary):
         r=reports[url]; return Fetch(url,datetime.fromisoformat(r['fetched_at']),r['http'],r['text'].encode('ascii'))
     monkeypatch.setattr(iv,'datetime',Clock); monkeypatch.setattr(iv,'fetch',catalog)
-    scheduled.cycle(out,Clock.value,False,clock=Clock.now,collect=lambda _:None)
+    scheduled.cycle(out,collect=lambda _:None,sleep=lambda _:None)
     # The publish runner has the same pinned model and evidence, not necessarily
     # the same floating-point kernels. Keep a real prediction underneath the drift.
     predict=iv.Runtime.predict
     def shifted(delta):
         return lambda rt,*args: tuple(x+delta for x in predict(rt,*args))
     before=git('show-ref')
+    receipt=out/'verification-reports.json';raw_receipt=receipt.read_bytes()
+    future=json.loads(raw_receipt)
+    for report in future['reports'].values():report['fetched_at']='2026-12-02T10:00:00Z'
+    receipt.write_text(json.dumps(future))
+    with pytest.raises(ValueError,match='missing reconciliation receipt'):publish(remote,out,require_base=True)
+    assert git('show-ref')==before
+    receipt.write_bytes(raw_receipt)
     monkeypatch.setattr(iv.Runtime,'predict',shifted(2e-5))
-    with pytest.raises(ValueError,match=r'backfill .*probability: recorded=.* replay='):
+    with pytest.raises(ValueError,match=r'(backfill|prospective) .*probability: recorded=.* replay='):
         publish(remote,out,require_base=True)
     assert git('show-ref')==before
     monkeypatch.setattr(iv.Runtime,'predict',shifted(1e-8))
     ledger_path=out/'forecast-ledger.json'
     raw=ledger_path.read_bytes(); candidate=json.loads(raw)
-    candidate['entries'][-1]['forecast']['threshold']+=1e-10
+    next(e for e in candidate['entries'] if e['mode']=='backfill')['forecast']['threshold']+=1e-10
     ledger_path.write_text(json.dumps(candidate))
     with pytest.raises(ValueError,match=r'backfill .*threshold: recorded=.* replay='):
         publish(remote,out,require_base=True)
@@ -161,7 +173,7 @@ def test_cold_scheduled_backfill_replays_and_repeat_does_not_backfill(tmp_path,m
     assert git('rev-list','--parents','-1',REF)==first
     assert json.loads(git('show',REF+':forecast-ledger.json'))==json.loads(raw)
     ledger=json.loads(git('show',REF+':forecast-ledger.json')); assert len(ledger['entries'])>100
-    assert all(e['mode']=='backfill' for e in ledger['entries']) and any(e['outcome']=='correct_negative' for e in ledger['entries'])
+    assert sum(e['mode']=='prospective' for e in ledger['entries'])==1 and any(e['outcome']=='correct_negative' for e in ledger['entries'])
     repeat=tmp_path/'repeat'; prepare(remote,repeat); assert json.loads((repeat/BASE_FILE).read_bytes())==dict(ref=first,bootstrap=False)
     # Re-run the same qualified observation. No fresh retrospective entries are admitted.
     import shutil
@@ -169,6 +181,6 @@ def test_cold_scheduled_backfill_replays_and_repeat_does_not_backfill(tmp_path,m
         if f.name not in (BASE_FILE,'forecast-ledger.json'):
             if f.is_dir():shutil.copytree(f,repeat/f.name)
             else:shutil.copyfile(f,repeat/f.name)
-    scheduled.cycle(repeat,Clock.value,False,clock=Clock.now,collect=lambda _:None)
+    scheduled.cycle(repeat,collect=lambda _:None,sleep=lambda _:None)
     publish(remote,repeat,require_base=True)
     assert json.loads(git('show',REF+':forecast-ledger.json'))==ledger and git('rev-parse','main')==main

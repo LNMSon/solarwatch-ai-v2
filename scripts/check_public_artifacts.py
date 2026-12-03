@@ -41,13 +41,13 @@ def check(root):
     # reconstructs backfills from its own fetch; only prospective issues are
     # historical commitments across these artifacts. Publication checks both
     # modes against the actual branch predecessor with ledger.successor.
-    old = {e['forecast']['issue_time']: e['forecast'] for e in
+    old = {e['forecast']['issue_time'][:13]: e['forecast'] for e in
            json.loads((frozen/'forecast-ledger.json').read_bytes())['entries'] if e['mode'] == 'prospective'}
     for e in ledger['entries']:
         f = e['forecast']
         require((f['threshold'], f['model_version']) == (card['threshold'], card['active_version']), 'ledger qualification mismatch')
         if e['mode'] == 'prospective':
-            previous = old.get(f['issue_time'])
+            previous = old.get(f['issue_time'][:13])
             require(previous is None or f == previous, 'reviewed historical issuance changed')
     now = datetime.fromisoformat(s['generated_at_utc'])
     sources = {v['source_name']: v for v in s['sources']}

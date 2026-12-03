@@ -1,14 +1,18 @@
-"""Pure UTC minute-grid inputs in W/m², ending immediately before the issue hour."""
+"""Frozen model features on the 1,440 minute timestamps strictly before issuance."""
+from datetime import datetime,timedelta
 import numpy as np
 
 HORIZONS=(15,60,180,360,720,1440)
 NAMES=tuple(f'{stat}_{w}m' for w in HORIZONS for stat in ('mean','max','min','std','p90','p20_elevation','slope','curvature'))+tuple(f'{stat}_{level}_{w}m' for w in (360,1440) for level in ('C1','C5','M1') for stat in ('duration','missing'))+tuple(f'{stat}_{level}' for level in ('C5','M1') for stat in ('peak','since_peak_minutes'))+('peak_decay_24h','coverage_1h','coverage_24h')
 CHANNELS=('mean_log_b','background_relative','adjacent_difference','max_log_b','coverage')
 
+def grid_end(issue):
+    """Exclusive grid bound; a :00 sample is causal at :01, not at :00."""
+    if issue.utcoffset()!=timedelta(0):raise ValueError('UTC issue required')
+    return issue.replace(second=0,microsecond=0)+timedelta(minutes=bool(issue.second or issue.microsecond))
+
 def minute_grid(samples,issue):
-    from datetime import datetime
-    if issue.utcoffset() is None or issue.timestamp()%3600: raise ValueError('aligned UTC hour required')
-    result=np.full((1440,2),np.nan); seen=set(); start=int(issue.timestamp()//60)-1440
+    result=np.full((1440,2),np.nan); seen=set(); start=int(grid_end(issue).timestamp()//60)-1440
     for r in samples:
         stamp=datetime.fromisoformat(r['at']).timestamp(); i=int(stamp//60)-start
         if not 0<=i<1440: continue
