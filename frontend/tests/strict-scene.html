@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>StrictMode scene lifecycle regression</title>
+<main class="atlas"></main>
+<script type="module">
+  import React from 'react';
+  import {createRoot} from 'react-dom/client';
+  import SolarGlobeCanvas from '../src/views/SolarGlobeCanvas';
+  import '../src/views/live.css';
+  import '../src/views/Orbits.css';
+  createRoot(document.querySelector('main')).render(
+    React.createElement(React.StrictMode, null, React.createElement(SolarGlobeCanvas))
+  );
+</script>

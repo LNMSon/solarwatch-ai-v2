@@ -8,6 +8,8 @@ The [desktop](screenshots/desktop-observatory.png) and [phone](screenshots/mobil
 
 Play/Pause, Reset and Speed control the shared elapsed clock. The wave and individual arrival markers use that clock. Drag, pinch or use the arrow keys and +/−; Home resets the camera. **System overview** shows the wider system; native planet buttons select a new comparison. Today and Year-end respect the supported date range. The landing page’s separate static locator exposes planetary bearings as named links.
 
+**If 3D stops.** The [archive map](screenshots/mobile-context-loss-archive.png) keeps its longitude and grid; the [planet diagram](screenshots/mobile-context-loss-mars.png) keeps the selected comparison and its physical readouts. Switching reduced motion off returns to 3D after the replacement scene has drawn. If the browser loses its graphics context, the current scene stays static; leave the view and return to try 3D again.
+
 **Forecast and Science.** The [ledger](screenshots/desktop-forecast.png) separates prospective issues from reconstructed backfill and exposes the numerical basis of each human-readable driver. The [science view](screenshots/desktop-model-card.png) leads with matched holdout scores, not operational assertions. Issue eligibility under simulated dropout is not accuracy, uptime or calibration proof. The reliability and stress comparisons can be inspected with native controls.
 
 ## Reproduce locally

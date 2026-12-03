@@ -565,3 +565,7 @@
 @media(min-width:741px){.hero-spread .live-outlook .live-link{margin-top:0}.hero-spread .live-status{padding-bottom:.6rem}.hero-spread .live-outlook{padding-block:.65rem}.hero-spread .impact-strip{padding-top:.55rem}.hero-spread .live-meter{margin:.55rem 0 .3rem}.hero-spread .issue-drivers{margin:.3rem 0}.hero-spread .impact-note{margin-top:.15rem}.hero-spread .plate-stamp{margin-bottom:.3rem}}
 .live-globe [data-static-scene]{container-type:size}.flat-map{background-repeat:repeat-x;background-size:200cqh 100cqh}
 .hero-spread{min-height:100svh;align-content:start;background:radial-gradient(ellipse at 29% 51%,#190e06,transparent 57%),#030202}
+@media(max-width:350px){
+  .atlas .live-band-controls{grid-template-columns:minmax(44px,1fr) auto auto minmax(60px,1fr)}
+  .atlas .live-band-controls button{padding-inline:3px}
+}

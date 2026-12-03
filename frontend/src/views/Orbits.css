@@ -114,6 +114,21 @@
   width: 100%;
   height: 100%;
 }
+/* Keep the static art available until the replacement has actually drawn. */
+.space-surface {
+  display: grid;
+  min-width: 0;
+  width: 100%;
+}
+.space-surface > * {
+  grid-area: 1 / 1;
+}
+.space-surface > .space-viewport:not([data-ready]) {
+  visibility: hidden;
+}
+.space-viewport[data-ready] + [data-static-scene] {
+  display: none;
+}
 .space-viewport {
   width: 100%;
   position: relative;
@@ -189,5 +204,19 @@
   }
   .orb-date label {
     flex-wrap: wrap;
+  }
+}
+@media (max-width: 350px) {
+  .orb-map .space-viewport,
+  .orb-map [data-static-scene] {
+    height: clamp(140px, 19svh, 165px);
+  }
+  .orb-map-note {
+    gap: 0 .5rem;
+    padding-block: .25rem;
+  }
+  .orb-pulse ol,
+  .orb-intensity {
+    margin-block: .25rem;
   }
 }

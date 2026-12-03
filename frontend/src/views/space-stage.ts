@@ -234,6 +234,7 @@ export function mountSpace(
   function render() {
     pending = 0;
     if (!alive || !visible || document.hidden) return;
+    if (archive && !canvas.dataset.texture) return;
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
     if (
@@ -292,6 +293,7 @@ export function mountSpace(
       node.dataset.selected = String(i === state.selected);
       node.dataset.hit = String(state.elapsed >= arrivals[i]);
     }
+    if (!frames) host.dataset.ready = "";
     canvas.dataset.frame = String(++frames);
   }
   const resize = new ResizeObserver(request),
@@ -304,6 +306,8 @@ export function mountSpace(
   document.addEventListener("visibilitychange", request);
   const lost = (e: Event) => {
     e.preventDefault();
+    delete host.dataset.ready;
+    delete canvas.dataset.frame;
     onFail();
   };
   canvas.addEventListener("webglcontextlost", lost);
@@ -328,7 +332,9 @@ export function mountSpace(
       disposables.forEach((t) => t.dispose());
       renderer.dispose();
       renderer.forceContextLoss();
-      host.replaceChildren();
+      canvas.remove();
+      delete host.dataset.ready;
+      for (const { node } of labels) node.remove();
     },
   };
 }

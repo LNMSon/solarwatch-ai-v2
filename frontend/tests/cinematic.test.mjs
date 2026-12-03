@@ -52,6 +52,20 @@ try {
           .then((t) => t.replace(/\s+/g, " ").trim()),
         "Observatory Forecast Solar System Science",
       );
+      if (width === 320 && (view === "archive" || view === "live")) {
+        const boxes = await page.locator(".live-band-controls button").evaluateAll(buttons =>
+          buttons.map(button => {
+            const range = document.createRange();
+            range.selectNodeContents(button.querySelector("span") || button);
+            const label = range.getBoundingClientRect(), target = button.getBoundingClientRect();
+            return { label: label.toJSON(), target: target.toJSON() };
+          }));
+        for (const { label, target } of boxes) {
+          assert(target.width >= 44 && target.height >= 44);
+          assert(label.left >= target.left && label.right <= target.right, JSON.stringify({label, target}));
+        }
+        console.log("320px Chromosphere label and target", boxes[2]);
+      }
       if (view === "live") {
         await page.locator(".live-disk-stage img").evaluate((i) => i.decode());
         assert(!page.url().includes("?"));
@@ -103,7 +117,7 @@ try {
         const box = await play.boundingBox();
         console.log(width, "Play", box);
         assert(
-          box.height >= 44 && (width !== 390 || box.y + box.height <= height),
+          box.width >= 44 && box.height >= 44 && box.y >= 0 && box.y + box.height <= height,
         );
       }
       if (view === "forecast") {
@@ -124,7 +138,7 @@ try {
         await page.evaluate(() => document.documentElement.scrollWidth),
         width,
       );
-      if (capture) {
+      if (capture || (process.env.CAPTURE === "320" && width === 320 && ["live", "archive", "orbits"].includes(view))) {
         await mkdir(dir, { recursive: true });
         await page.screenshot({
           path: `${dir}/${width === 320 && view === "live" ? "mobile-observatory-320" : width === 390 && view === "archive" ? "mobile-archive-globe" : prefix + "-" + file}.png`,
@@ -146,8 +160,9 @@ try {
     assert.deepEqual(errors, []);
     await page.close();
   }
-  for (const mode of ["static", "no-webgl", "loss"]) {
+  for (const mode of ["static", "no-webgl", "loss", "motion-change"]) {
     const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
       reducedMotion: mode === "static" ? "reduce" : "no-preference",
     });
     if (mode === "no-webgl")
@@ -157,8 +172,43 @@ try {
           return k === "webgl2" ? null : get.call(this, k, ...args);
         };
       });
-    for (const query of ["?band=archive", "?view=orbits"]) {
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    page.on("console", e => { if (e.type() === "error") errors.push(e.text()); });
+    for (const archive of [true, false]) {
+      const query = archive ? "?band=archive" : "?view=orbits&planet=mars&date=2026-12-31";
+      const surface = page.locator(archive ? ".live-globe" : ".orb-map");
+      const fallback = surface.locator(archive ? ".flat-map" : "svg.ephemeris");
+      const canvas = surface.locator("canvas[data-frame]");
+      const east = page.getByRole("button", {name:"Rotate east 30 degrees"});
+      const grid = page.getByRole("button", {name:"Grid", exact:true});
+      const speed = page.locator(".orb-playback select");
       await page.goto(origin + "/" + query);
+      const liveChange = mode === "loss" || mode === "motion-change";
+      if (liveChange) await canvas.waitFor();
+      if (archive) {
+        await east.click();
+        await grid.click();
+      } else {
+        await speed.selectOption("2");
+      }
+      // Sample every paint opportunity from the browser's loss notification through teardown,
+      // or through the live preference change and warm-up. loseContext() invalidates the
+      // JS context before the notification; that alone does not describe a composited frame.
+      if (liveChange) await surface.evaluate((el, loss) => {
+        window.blankFrames = window.sampledFrames = 0;
+        function sample() {
+          if (!el.isConnected) return;
+          window.sampledFrames++;
+          const visible = node => node?.checkVisibility({visibilityProperty:true}) && node.getBoundingClientRect().height > 0;
+          const c = el.querySelector("canvas[data-frame]");
+          const staticArt = el.querySelector(".flat-map, svg.ephemeris .ephemeris-body circle");
+          if (!(visible(c) && !c.getContext("webgl2").isContextLost()) && !visible(staticArt)) window.blankFrames++;
+          requestAnimationFrame(sample);
+        }
+        if (loss) el.addEventListener("webglcontextlost", () => requestAnimationFrame(sample), {capture:true, once:true});
+        else sample();
+      }, mode === "loss");
       if (mode === "loss")
         await page
           .locator("canvas[data-frame]")
@@ -168,9 +218,80 @@ try {
               .getExtension("WEBGL_lose_context")
               .loseContext(),
           );
-      await page.locator("[data-static-scene]").waitFor();
+      if (mode === "motion-change") await page.emulateMedia({reducedMotion:"reduce"});
+      await fallback.waitFor();
+      if (archive) {
+        assert.match(await fallback.innerText(), /offset 30°/);
+        assert.match(await fallback.evaluate(n => getComputedStyle(n).backgroundImage), /svs-3851\.webp/);
+        assert.equal(await grid.getAttribute("aria-pressed"), "true");
+        await east.click();
+        assert.match(await fallback.innerText(), /offset 60°/);
+      } else {
+        assert.equal(await fallback.locator(".ephemeris-body").count(), 8);
+        assert.match(await fallback.getAttribute("aria-label"), /Focused on Mars/);
+        assert.equal(await speed.inputValue(), "2");
+        assert.match(await page.locator(".orb-pulse").innerText(), /13m 41s/);
+        assert.equal(await page.locator("input[type=date]").inputValue(), "2026-12-31");
+        assert.equal(await page.getByRole("button", {name:"Play", exact:true}).isEnabled(), !["static","motion-change"].includes(mode));
+        await page.getByRole("button", {name:"System overview", exact:true}).click();
+        assert.match(await fallback.getAttribute("aria-label"), /System overview/);
+      }
+      if (mode === "motion-change") {
+        await page.emulateMedia({reducedMotion:"no-preference"});
+        await canvas.waitFor();
+        await fallback.waitFor({state:"hidden"});
+        assert.equal(await surface.locator("canvas").count(), 1);
+        if (archive) {
+          assert.match(await page.getByRole("button", {name:"Reset globe rotation"}).innerText(), /60°/);
+          assert.equal(await grid.getAttribute("aria-pressed"), "true");
+        } else {
+          assert.equal(await speed.inputValue(), "2");
+          assert.equal(await surface.locator(".planet-label").count(), 8);
+          assert(await page.getByRole("button", {name:"Focus Mars"}).isVisible());
+        }
+      }
+      if (liveChange) {
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert(await page.evaluate(() => window.sampledFrames >= 2));
+        assert.equal(await page.evaluate(() => window.blankFrames), 0, `${mode} ${query}: blank frame`);
+      }
+      if (mode === "loss") {
+        if (capture || process.env.CAPTURE === "320") {
+          await page.evaluate(() => scrollTo(0, 0));
+          await fallback.evaluate(el => Promise.all(el.getAnimations({subtree:true}).map(animation => animation.finished)));
+          await page.screenshot({path:`${dir}/mobile-context-loss-${archive ? "archive" : "mars"}.png`});
+        }
+        // A lost context stays static until the user remounts the view. Never resurrect a disposed renderer.
+        await page.getByRole("link", {name:"Forecast", exact:true}).click();
+        await page.goBack();
+        await canvas.waitFor();
+        assert.equal(await surface.locator("canvas").count(), 1);
+      }
+      console.log(mode, query, "populated static art, preserved controls and readouts");
     }
+    assert.deepEqual(errors, []);
     await page.close();
+  }
+  if (server) {
+    // A development root replays effect setup/cleanup under StrictMode.
+    const page = await browser.newPage();
+    await page.goto(origin + "/tests/strict-scene.html");
+    const canvas = page.locator("canvas[data-frame]");
+    await canvas.waitFor();
+    const old = await canvas.evaluateHandle(el => el.getContext("webgl2"));
+    await page.getByRole("button", {name:"Rotate east 30 degrees"}).click();
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.getByText("Static map · central meridian offset 30°").waitFor();
+    assert(await old.evaluate(gl => gl.isContextLost()));
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await canvas.waitFor();
+    assert.equal(await page.locator("canvas").count(), 1);
+    await canvas.evaluate(el => el.parentNode.focus());
+    await page.keyboard.press("ArrowRight");
+    assert.match(await page.getByRole("button", {name:"Reset globe rotation"}).innerText(), /60°/);
+    await old.dispose();
+    await page.close();
+    console.log("StrictMode: disposed old GL context, restored one interactive globe at retained longitude");
   }
   if (capture) {
     const page = await browser.newPage({

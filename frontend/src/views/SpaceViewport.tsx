@@ -62,9 +62,9 @@ export default function SpaceViewport({
     state.zoom,
     state.grid,
   ]);
-  if (failed || reduced) return <div data-static-scene="true">{fallback}</div>;
   return (
-    <div
+    <div className="space-surface">
+      {!failed && !reduced && <div
       className="space-viewport"
       role="img"
       aria-label={description}
@@ -117,6 +117,8 @@ export default function SpaceViewport({
         p.y = e.clientY;
       }}
       onLostPointerCapture={(e) => pointers.current.delete(e.pointerId)}
-    />
+      />}
+      <div data-static-scene="true">{fallback}</div>
+    </div>
   );
 }
