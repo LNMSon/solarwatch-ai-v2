@@ -103,6 +103,7 @@ export interface Flare {
 export interface Image {
   wavelength: number;
   path: string | null;
+  reason?: string;
   observation: Observation;
 }
 

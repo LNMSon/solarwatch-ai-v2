@@ -22,7 +22,6 @@ const tabs = [
 const views = {
   live: Live,
   forecast: Forecast,
-  orbits: Orbits,
   science: Science,
 };
 function App() {
@@ -90,7 +89,11 @@ function App() {
     const timer=window.setTimeout(()=>setNow(Date.now()),remaining);
     return ()=>window.clearTimeout(timer);
   },[data]);
+  const geometryOnly = route.view === "orbits";
+  const needsBulletin = !geometryOnly && !data;
   useEffect(() => {
+    if (!needsBulletin) return;
+    setFailure(false);
     const c = new AbortController(),
       timeout = window.setTimeout(() => c.abort(), 20000);
     let active = true;
@@ -110,7 +113,7 @@ function App() {
       c.abort();
       clearTimeout(timeout);
     };
-  }, [generation]);
+  }, [generation, needsBulletin]);
   function refresh() {
     setFailure(false);
     setData(null);
@@ -140,7 +143,7 @@ function App() {
       if (id === shareSeq.current) setShare({ url, copied: false });
     }
   }
-  const View = views[route.view],
+  const View = route.view === "orbits" ? null : views[route.view],
     stale =
       data &&
       !data.saved &&
@@ -174,14 +177,14 @@ function App() {
             ))}
           </nav>
           <div className="actions">
-            <button
+            {!geometryOnly && <button
               type="button"
               aria-label="Refresh observation bulletin"
               title="Refresh observation bulletin"
               onClick={refresh}
             >
               <RefreshCw size={17} />
-            </button>
+            </button>}
             <button
               type="button"
               aria-label="Copy link"
@@ -210,7 +213,7 @@ function App() {
           <button onClick={() => setShare(null)}>Dismiss</button>
         </div>
       )}
-      {data && (data.saved || stale) && (
+      {!geometryOnly && data && (data.saved || stale) && (
         <aside className="archive-strip">
           <Archive size={16} aria-hidden="true" />
           <span>
@@ -241,7 +244,9 @@ function App() {
           update(parseRoute(a.search), a.hash);
         }}
       >
-        {data ? (
+        {geometryOnly ? (
+          <Orbits route={route} update={update} now={now} />
+        ) : data && View ? (
           <View data={data} route={route} now={now} update={update} generation={generation} />
         ) : (
           <section className="empty-state">
@@ -257,7 +262,7 @@ function App() {
       </main>
       <footer className="site-foot">
         Heliograph{" "}
-        <span>NOAA observations · Research model · All times UTC</span>
+        <span>{geometryOnly ? "Calculated planetary geometry · All times UTC" : "NOAA observations · Research model · All times UTC"}</span>
       </footer>
     </>
   );

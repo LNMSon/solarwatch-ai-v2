@@ -1,4 +1,4 @@
-import type { Forecast, Pair } from "../types/solarwatch";
+import type { Forecast } from "../types/solarwatch";
 export const minute = 60000,
   hour = 60 * minute;
 export const utc = (at: string | null | undefined) =>
@@ -23,13 +23,6 @@ export function issuedWindow(f: Forecast, rejected: boolean, now: number) {
           ? "Not yet open"
           : "Window open",
   };
-}
-export function glow(sample: Pair | null, now: number, enabled: boolean) {
-  if (!enabled || !sample) return 0;
-  const age = now - Date.parse(sample.at);
-  return age >= 0 && age <= 6 * minute
-    ? Math.max(0, Math.min(1, (Math.log10(sample.b) + 8) / 5))
-    : 0;
 }
 export type Sample = { t: number; v: number; id: string };
 export function lines(

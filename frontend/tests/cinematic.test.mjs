@@ -129,11 +129,21 @@ try {
           await page.locator(".fc-reveal [role=status] h3").waitFor();
         }
         await page.goto(origin + "/" + query);
+        await page.locator(".fc-tally").waitFor();
+        const outcomes = page.locator("summary").filter({hasText:"outcomes and retrospective backfill"});
+        await outcomes.click();
         await page.locator(".fc-summary").first().waitFor();
+        await outcomes.click();
+        await page.evaluate(() => scrollTo(0,0));
       }
-      if (view === "science")
+      if (view === "science") {
+        const methods = page.locator("summary").filter({hasText:"Technical Details · methods"});
+        await methods.click();
         for (const s of ["0.499", "0.840", "+40.1%", "95.7%"])
-          assert((await page.locator("main").innerText()).includes(s));
+          assert((await page.locator("main").innerText()).includes(s), `Missing science evidence: ${s}`);
+        await methods.click();
+        await page.evaluate(() => scrollTo(0,0));
+      }
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth),
         width,
@@ -233,6 +243,7 @@ try {
         assert.match(await page.locator(".orb-pulse").innerText(), /13m 41s/);
         assert.equal(await page.locator("input[type=date]").inputValue(), "2026-12-31");
         assert.equal(await page.getByRole("button", {name:"Play", exact:true}).isEnabled(), !["static","motion-change"].includes(mode));
+        await page.getByText("Display settings",{exact:true}).click();
         await page.getByRole("button", {name:"System overview", exact:true}).click();
         assert.match(await fallback.getAttribute("aria-label"), /System overview/);
       }

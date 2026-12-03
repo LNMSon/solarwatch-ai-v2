@@ -1,23 +1,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { isDatedBulletin, issuedWindow, glow, lines, nearest } from "../src/views/liveLogic.ts";
+import { isDatedBulletin, issuedWindow, lines, nearest } from "../src/views/liveLogic.ts";
 const s = JSON.parse(
   readFileSync(
     new URL("../public/fallback-live/snapshot.json", import.meta.url),
     "utf8",
   ),
 );
-const sample = s.xray.current,
-  t = Date.parse(sample.at),
-  f = s.forecast,
+const f = s.forecast,
   start = Date.parse(f.issue_time);
 const capture = Date.parse(s.generated_at_utc);
 for (const age of [0, 1800000]) assert(!isDatedBulletin(s.generated_at_utc, capture + age));
 for (const age of [-1, 1800001]) assert(isDatedBulletin(s.generated_at_utc, capture + age));
-assert(glow(sample, t + 360000, true) > 0);
-for (const at of [t - 1, t + 360001]) assert.equal(glow(sample, at, true), 0);
-assert.equal(glow(sample, t, false), 0);
-assert.equal(glow(null, t, true), 0);
 assert.equal(issuedWindow(f, true, start), null);
 for (const status of ["abstained", "unavailable"])
   assert.equal(issuedWindow({ ...f, status }, false, start), null);
@@ -42,5 +36,5 @@ assert.equal(nearest(a, 6), 2);
 assert.equal(nearest(a, 0), 0);
 assert.equal(nearest(a, 10), 3);
 console.log(
-  "PASS: saved/future/stale glow, six-minute cutoff, withheld and expired issuance, gap/instrument breaks, nearest observed sample",
+  "PASS: stale capture boundary, withheld and expired issuance, gap/instrument breaks, nearest observed sample",
 );

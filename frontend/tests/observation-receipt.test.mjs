@@ -20,6 +20,7 @@ try{
   await p.clock.install({time:time-1000});await p.clock.pauseAt(new Date(time));
   await p.route(origin+'**',async r=>{
    const name=r.request().url().slice(origin.length);let body=bundle[name.replace(/\.json$/,'')];
+   if(name==='latest.json')return r.fulfill({status:404,body:''});
    if(name==='model_card.json')body=card;
    if(name.startsWith('images/'))body=readFileSync(new URL('../public/fallback-live/'+name,import.meta.url));
    if(name==='xrays_1m_24h.json'){

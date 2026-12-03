@@ -19,17 +19,7 @@
 .fc-view p {
   line-height: 1.5;
 }
-.fc-summaries {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-.fc-summary {
-  border-top: 2px solid #75dce4 !important;
-}
-.fc-backfill {
-  border-top-color: #d6a65f !important;
-}
+.fc-summary { border-top: 1px solid var(--hairline); }
 .fc-summary dl {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -55,12 +45,8 @@
   font-variant-numeric: tabular-nums;
 }
 .fc-summary dd {
-  font-size: 1.55rem;
-  font-weight: 600;
-  color: #a6e6ed;
-}
-.fc-backfill dd {
-  color: #efc783;
+  font: 500 1.55rem var(--mono);
+  color: var(--amber);
 }
 .fc-issues .section-head {
   display: flex;
@@ -104,12 +90,12 @@
 }
 .fc-view button[aria-pressed="true"],
 .fc-reveal button {
-  border-color: #c69c5e;
-  color: #f8d99d;
-  background: #282116;
+  border-color: var(--amber);
+  color: var(--amber);
+  background: var(--glass);
 }
 .fc-view :is(button, select, summary, a, [tabindex]):focus-visible {
-  outline: 2px solid #8ae2ec;
+  outline: 2px solid var(--amber);
   outline-offset: 3px;
 }
 .fc-scroll,
@@ -186,11 +172,11 @@
   flex-wrap: wrap;
 }
 .fc-legend {
-  color: #78dce6;
+  color: var(--amber);
   font-size: 0.8rem;
 }
 .fc-legend span + span {
-  color: #f0ba67;
+  color: var(--amber);
 }
 .fc-chart details {
   margin-top: 0.8rem;
@@ -219,11 +205,10 @@
   margin-top: 0.5rem;
 }
 .fc-sources a {
-  color: #88d8e8;
+  color: var(--amber);
   text-decoration: underline;
 }
 @media (max-width: 760px) {
-  .fc-summaries,
   .fc-case-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -245,3 +230,8 @@
     font-size: 0.75rem;
   }
 }
+
+.forecast-wave { margin-block: var(--space-6); }
+.forecast-wave p, .fc-tally { color: var(--muted); }
+.forecast-wave figure { margin: 0; }
+.fc-view details code { overflow-wrap: anywhere; }

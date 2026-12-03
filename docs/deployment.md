@@ -42,6 +42,10 @@ gh run view "$RUN_ID" -R "$REPO" --json conclusion,jobs,url
 
 Require **both collect and publish** to succeed, not merely an artifact upload. On failure inspect `gh run view "$RUN_ID" -R "$REPO" --log-failed`; never bypass a validation failure or ref lease with a manual force-push. A competing run may legitimately win the lease; inspect the branch before dispatching a new run. A manual dispatch uses the same eligibility checks as a scheduled run. An unavailable forecast is a valid scientific outcome, not a reason to backdate one.
 
+**Read one edition.** `latest.json` contains `schema_version: 1` and a generation ID: the lowercase SHA-256 of the exact bytes of `gen/<id>/manifest.json`. Resolve the four JSON products and each available raster under that same directory; the manifest binds their filenames and SHA-256 digests to the snapshot clock. A failed 195, 131 or 304 Å acquisition has no image member in this edition. Its snapshot row supplies the unavailable status and reason. An older photograph is not evidence of a new observation.
+
+The lease-protected branch update keeps the current and preceding editions reachable; it does **not** promise permanent archival URLs. An already-fetched old pointer can finish reading its original edition across the next successful publication. Never repair an incomplete read with member files from another generation or the compatibility root. Before migration, the published root consisted of four JSON files and three images, **without a manifest**. Only an absent pointer permits a remote legacy read; an invalid edition is not a legacy edition. The bundled historical bulletin is labeled separately. The calculated Solar System does not need either bulletin origin.
+
 ```sh
 # Inspect one commit, even if another run publishes while you are checking.
 git fetch --no-tags origin refs/heads/live-data

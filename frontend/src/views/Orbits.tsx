@@ -5,12 +5,8 @@ import { duration, lightJourney } from "./orbit-light";
 import SpaceViewport from "./SpaceViewport";
 import OrbitalPlate from "./OrbitalPlate";
 import "./Orbits.css";
-export default function Orbits(props: ViewProps) {
-  return (
-    <Explorer key={`${props.route.date}/${props.route.planet}`} {...props} />
-  );
-}
-function Explorer({ route, now, update }: ViewProps) {
+type GeometryProps = Pick<ViewProps, "route" | "update" | "now">;
+export default function Orbits({ route, now, update }: GeometryProps) {
   const w = dateWindow(now),
     yearEnd = route.date.slice(0, 4) + "-12-31",
     p = useMemo(() => positions(route.date)!, [route.date]),
@@ -24,11 +20,21 @@ function Explorer({ route, now, update }: ViewProps) {
     [elapsed, setElapsed] = useState(0),
     [playing, play] = useState(false),
     [speed, setSpeed] = useState(1),
+    [layers, setLayers] = useState({ labels: true, paths: true }),
     [reduced, reduce] = useState(
       () => matchMedia("(prefers-reduced-motion: reduce)").matches,
     );
   const cursor = useRef(0),
     map = useRef<HTMLElement>(null);
+  const comparison = `${route.date}/${route.planet}`;
+  const [previous, setPrevious] = useState(comparison);
+  if (comparison !== previous) {
+    setPrevious(comparison);
+    cursor.current = 0;
+    setElapsed(0);
+    play(false);
+    setFocus(true);
+  }
   useEffect(() => {
     const m = matchMedia("(prefers-reduced-motion: reduce)"),
       change = () => {
@@ -94,61 +100,8 @@ function Explorer({ route, now, update }: ViewProps) {
         <p>Light from one Sun, received at different times.</p>
       </header>
       <div className="orb-layout">
-        <figure className="orb-map" ref={map}>
-          <figcaption>
-            <h2>{focus ? names[i] : "System overview"}</h2>
-            <button
-              onClick={() => {
-                setFocus(!focus);
-                reset();
-              }}
-            >
-              {focus ? "System overview" : `Focus ${names[i]}`}
-            </button>
-          </figcaption>
-          <SpaceViewport
-            state={{
-              date: route.date,
-              selected: i,
-              elapsed,
-              focus,
-              yaw,
-              tilt,
-              zoom,
-              grid: false,
-            }}
-            description={
-              focus
-                ? `Focused on ${names[i]}; use arrow keys to orbit, plus or minus to zoom and Home to reset`
-                : "System overview; eight planetary paths"
-            }
-            move={(x, y) => {
-              setYaw((a) => a + (x * Math.PI) / 180);
-              setTilt((a) =>
-                Math.min(1.5, Math.max(-1.5, a + (y * Math.PI) / 180)),
-              );
-            }}
-            zoom={scale}
-            reset={reset}
-            fallback={
-              <OrbitalPlate
-                angles={p.map((v) => Math.atan2(v.xyz[1], v.xyz[0]))}
-                focus={focus ? i : undefined}
-                onPick={pick}
-              />
-            }
-          />
-          <p className="orb-map-note">
-            <span>{route.date} · 00:00 UTC</span>
-            <span>Compressed · not to scale</span>
-          </p>
-        </figure>
         <section className="orb-pulse">
           <h2>Follow the light</h2>
-          <div className="orb-intensity">
-            <strong>{sunlight(p, i).toFixed(2)}×</strong> Earth sunlight at{" "}
-            {names[i]}
-          </div>
           <ol>
             {journey.stops.map((s) => (
               <li key={s.name}>
@@ -164,6 +117,10 @@ function Explorer({ route, now, update }: ViewProps) {
               : `+${duration(journey.difference)} to ${last.name}`}{" "}
             · independently rounded
           </p>
+          <div className="orb-intensity">
+            <strong>{sunlight(p, i).toFixed(2)}×</strong> Earth sunlight at{" "}
+            {names[i]}
+          </div>
           <div className="orb-playback">
             <button
               type="button"
@@ -212,6 +169,58 @@ function Explorer({ route, now, update }: ViewProps) {
             geometry, not the compressed drawing.
           </p>
         </section>
+        <figure className="orb-map" ref={map}>
+          <figcaption>
+            <h2>{focus ? names[i] : "System overview"}</h2>
+            <details className="orb-display">
+              <summary>Display settings</summary>
+              <div className="orb-display-options">
+                <button onClick={() => { setFocus(!focus); reset(); }}>
+                  {focus ? "System overview" : `Focus ${names[i]}`}
+                </button>
+                <label><input type="checkbox" checked={layers.paths} onChange={e => setLayers({...layers, paths:e.target.checked})} /> Orbital paths (3D)</label>
+                <label><input type="checkbox" checked={layers.labels} onChange={e => setLayers({...layers, labels:e.target.checked})} /> Planet labels (3D)</label>
+              </div>
+            </details>
+          </figcaption>
+          <SpaceViewport
+            state={{
+              date: route.date,
+              selected: i,
+              elapsed,
+              focus,
+              yaw,
+              tilt,
+              zoom,
+              grid: false,
+              ...layers,
+            }}
+            description={
+              focus
+                ? `Focused on ${names[i]}; use arrow keys to orbit, plus or minus to zoom and Home to reset`
+                : "System overview; eight planetary paths"
+            }
+            move={(x, y) => {
+              setYaw((a) => a + (x * Math.PI) / 180);
+              setTilt((a) =>
+                Math.min(1.5, Math.max(-1.5, a + (y * Math.PI) / 180)),
+              );
+            }}
+            zoom={scale}
+            reset={reset}
+            fallback={
+              <OrbitalPlate
+                angles={p.map((v) => Math.atan2(v.xyz[1], v.xyz[0]))}
+                focus={focus ? i : undefined}
+                onPick={pick}
+              />
+            }
+          />
+          <p className="orb-map-note">
+            <span>{route.date} · 00:00 UTC</span>
+            <span>Compressed · not to scale</span>
+          </p>
+        </figure>
       </div>
       <section
         aria-label="Orbital comparison controls"

@@ -1,3 +1,4 @@
+import {outlookTakeaway} from "../src/domain/plainLanguage.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
@@ -40,6 +41,11 @@ assert.equal(
 );
 assert.throws(() => parseOutcome({ events: [], sources: null }));
 assert.throws(() => parseTrace({ ...load("archive/trace-0"), bands: [] }));
+const low = load("fallback-live/snapshot").forecast;
+assert.match(outlookTakeaway(low, true), /low chance of a strong flare/i);
+assert.doesNotMatch(outlookTakeaway(low, false), /low chance/i);
+assert.doesNotMatch(outlookTakeaway({...low, status:"abstained"}, true), /low chance/i);
+assert.doesNotMatch(outlookTakeaway({...low, risk:"Elevated"}, true), /low chance/i);
 console.log(
   "Six archived cases, missing evidence, clock boundaries and artifact errors passed",
 );

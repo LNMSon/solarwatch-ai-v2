@@ -49,7 +49,7 @@ export default function SpaceViewport({
       stage.current = null;
       pointers.current.clear();
     };
-  }, [state.date, state.selected, failed, reduced]);
+  }, [failed, reduced]);
   useEffect(() => {
     stage.current?.update(state);
   }, [
@@ -61,6 +61,9 @@ export default function SpaceViewport({
     state.tilt,
     state.zoom,
     state.grid,
+    state.paths,
+    state.labels,
+    state.archiveTurn,
   ]);
   return (
     <div className="space-surface">
@@ -84,7 +87,8 @@ export default function SpaceViewport({
           ].includes(e.key)
         ) {
           e.preventDefault();
-          if (e.key === "Home") reset();
+          stage.current?.interrupt();
+          if (e.key === "Home") { stage.current?.resetCamera(); reset(); }
           else if (e.key === "+" || e.key === "-")
             zoom?.(e.key === "+" ? 1.2 : 1 / 1.2);
           else
@@ -95,9 +99,11 @@ export default function SpaceViewport({
         }
       }}
       onWheel={(e) => {
+        stage.current?.interrupt();
         if (e.shiftKey) zoom?.(e.deltaY < 0 ? 1.08 : 1 / 1.08);
       }}
       onPointerDown={(e) => {
+        stage.current?.interrupt();
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });

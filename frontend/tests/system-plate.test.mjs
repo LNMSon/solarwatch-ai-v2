@@ -69,6 +69,7 @@ try {
     assert(box && (width!==390 || box.y + box.height <= height), `${width}px: Mars Play below the fold`);
     await play.press('Enter');
     await page.getByRole('button', { name: 'Pause', exact: true }).waitFor();
+    await activate(page.getByText('Display settings', {exact:true}));
     await activate(page.getByRole('button', {name:'System overview'}));
     await page.getByRole('img', {name:/System overview/}).waitFor();
     await activate(page.getByRole('button', {name:'Saturn', exact:true}));
@@ -89,7 +90,8 @@ try {
     await page.emulateMedia({reducedMotion:'no-preference'});
     await play.waitFor();
     if(width<500){
-      const controls=await page.locator('nav a,.orb-view button,.orb-view select,.orb-view input').evaluateAll(ns=>ns.map(el=>({name:el.textContent||el.type,w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height})));
+      await activate(page.getByText('Display settings',{exact:true}));
+      const controls=await page.locator('nav a,.orb-view summary,.orb-view button,.orb-view select,.orb-view input').evaluateAll(ns=>ns.map(el=>({name:el.textContent||el.type,w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height})));
       controls.forEach(c=>assert(c.w>=44 && c.h>=44,JSON.stringify(c)));
       if(width===390){const b=await play.boundingBox();assert(b.y+b.height<=height);}
     }

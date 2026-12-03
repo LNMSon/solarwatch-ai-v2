@@ -28,9 +28,11 @@ flowchart TD
   F --> G[If eligible, issue at actual completion; never backdate]
   E --> H[Validate snapshot, ledger continuity, receipt replay and frozen model card]
   G --> H
-  H --> I[Replace parentless live-data branch using expected-ref lease]
-  I --> J[Static app: validate published data or identify dated archive fallback]
+  H --> I[Publish a content-addressed edition and replace latest.json using the expected-ref lease]
+  I --> J[Static app: verify members of one edition or identify the archived bulletin]
 ```
+
+If one SUVI wavelength fails, its entry explains why. Other proven images, the telemetry, and the forecast record still publish; an older raster is never labeled as a new capture. Use **Instrument & Telemetry** for observational provenance and the **Forecast** view for the reported six-hour M1+ onset probability and subsequent scoring. **Solar System** is a separate calculation: its dated light times work without either bulletin source.
 
 The candidate requests one off-peak cron (`7,22,37,52 * * * *` UTC); manual dispatch runs the same cycle. Neither trigger guarantees an issue or schedule delivery. At most one prospective forecast per UTC hour is admitted, with at least 48/60 and 1,008/1,440 valid B minutes and fresh input acquired before issuance. A delayed executor can issue at its actual instant, not retroactively at the hour. Off-hour forecast skill has not been measured. The SUVI clock is the composite start, wind plasma and magnetic clocks are independent, and Kp is a three-hour bin. This is not an official warning service.
 

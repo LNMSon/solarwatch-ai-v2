@@ -7,8 +7,11 @@ function accepts(type:string, value:unknown):boolean {
   if(type.endsWith('[]')) return Array.isArray(value) && value.every(item=>accepts(type.slice(0,-2),item));
   const spec=fields.get(type);
   if(spec){
-    if(value===null || typeof value!=='object' || Array.isArray(value) || Object.keys(value).length!==spec.length) return false;
+    if(value===null || typeof value!=='object' || Array.isArray(value)) return false;
     const record=value as Record<string,unknown>;
+    const absentImage = type==='Image' && record.path===null;
+    if(absentImage && !(typeof record.reason==='string' && record.reason.trim())) return false;
+    if(Object.keys(record).length!==spec.length+(absentImage?1:0)) return false;
     return spec.every(([key,t])=>Object.hasOwn(record,key)&&accepts(t,record[key]));
   }
   if(enums.has(type))return typeof value==='string' && enums.get(type)!.includes(value);
@@ -79,9 +82,43 @@ export function isModelCard(value:unknown):value is ModelCard {
   const card=value as ModelCard;
   return card.status==='qualified' ? card.active_version==='solarwatch-v2.0-op' : card.active_version===null;
 }
-export function isSnapshot(value:unknown):value is Snapshot {
+// An absent raster has a fetch receipt but no observation clock. In an
+// edition, present rasters must also bind their own timed source receipts.
+function plateReceipt(s: Snapshot, item: Snapshot['suvi'][number]): boolean {
+  const {observation: o, wavelength: w} = item;
+  const sources = s.sources.filter(x => x.source_name === `suvi_${w}`);
+  const indices = s.sources.filter(x => x.source_name === `index_${w}`);
+  if (!o.fetched_at_utc || o.fetched_at_utc > s.generated_at_utc || sources.length !== 1 ||
+      !Object.keys(o).every(k => o[k as keyof typeof o] === sources[0][k as keyof typeof o]) ||
+      indices.length !== 1) return false;
+  const ix = indices[0], origin = 'https://services.swpc.noaa.gov';
+  if (ix.source_url !== `${origin}/products/animations/suvi-primary-${w}.json`) return false;
+  const dir = `${origin}/images/animations/suvi/primary/${w}/`;
+  const alias = o.source_url === dir + 'latest.png';
+  const absent = item.path === null;
+  function timed(v: typeof o) {
+    return v.observed_at_utc !== null && v.fetched_at_utc !== null &&
+      v.observed_at_utc <= v.fetched_at_utc && v.http_status === 200 && v.age_minutes !== null &&
+      Math.abs(v.age_minutes - (Date.parse(v.fetched_at_utc) - Date.parse(v.observed_at_utc)) / 60000) <= .018 &&
+      v.status === (Date.parse(s.generated_at_utc) - Date.parse(v.observed_at_utc) <= 30 * 60000 ? 'ok' : 'stale');
+  }
+  if (absent ? o.observed_at_utc !== null || o.age_minutes !== null : !timed(o)) return false;
+  if (alias) return !absent || (!!ix.fetched_at_utc && ix.fetched_at_utc <= o.fetched_at_utc &&
+    ix.observed_at_utc === null && ix.age_minutes === null && ix.status === 'unavailable');
+  if (!ix.fetched_at_utc || ix.fetched_at_utc > o.fetched_at_utc || !timed(ix) ||
+      (!absent && ix.observed_at_utc !== o.observed_at_utc) || !o.source_url.startsWith(dir)) return false;
+  const capture = new RegExp(`^or_suvi-l2-ci${w}_g\\d+_s(\\d{8}T\\d{6}Z)_e(\\d{8}T\\d{6}Z)_v[\\d-]+\\.png$`).exec(o.source_url.slice(dir.length));
+  if (!capture || capture[1] !== ix.observed_at_utc!.replace(/[-:]/g, '') || capture[2] < capture[1]) return false;
+  const end = capture[2].replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/, '$1-$2-$3T$4:$5:$6Z');
+  return accepts('utc', end) && end <= o.fetched_at_utc;
+}
+export function isSnapshot(value:unknown, edition = false):value is Snapshot {
   if(!accepts('Snapshot',value))return false;
   const s=value as Snapshot;
-  return isForecast(s.forecast) && (s.forecast.status!=='ok'||onTime(s.forecast)) && s.suvi.every(i=>[195,131,304].includes(i.wavelength)&&(i.path===null||i.path===`images/suvi-${i.wavelength}.webp`));
+  return isForecast(s.forecast) && (s.forecast.status!=='ok'||onTime(s.forecast)) &&
+    new Set(s.suvi.map(i=>i.wavelength)).size===s.suvi.length &&
+    s.suvi.every(i=>[195,131,304].includes(i.wavelength) &&
+      (i.observation.status==='unavailable' ? i.path===null && plateReceipt(s,i) :
+        i.path===`images/suvi-${i.wavelength}.webp` && (!edition || plateReceipt(s,i))));
 }
 export function isBuffer(value:unknown):value is Buffer {return accepts('Buffer',value);}

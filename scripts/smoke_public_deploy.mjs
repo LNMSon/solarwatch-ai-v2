@@ -29,11 +29,14 @@ try {
   const data='https://'+await start(https.createServer({key:await readFile(key),cert:pem},async(req,res)=>{
     try {
       const path=new URL(req.url,'http://localhost').pathname,name=path.slice('/live-data/'.length);
-      if(req.method!=='GET'||!path.startsWith('/live-data/')||!publicNames.includes(name)) {res.writeHead(404).end();return;}
-      let bytes=await readFile(join(folder,name));
+      const member=/^gen\/[a-f0-9]{64}\/(.+)$/.exec(name)?.[1];
+      if(req.method!=='GET'||!path.startsWith('/live-data/')||!(name==='latest.json'||publicNames.includes(name)||member==='manifest.json'||publicNames.includes(member))) {res.writeHead(404).end();return;}
       let mime=name.endsWith('.json')?'text/plain; charset=utf-8':'image/webp';
       const headers={'cache-control':'no-cache','x-content-type-options':'nosniff'};
       if(fault!=='missing-cors')headers['access-control-allow-origin']=fault==='bad-cors'?'https://wrong.invalid':fault==='multiple-cors'?`${headerOrigin}, *`:headerOrigin;
+      // Exercise malformed legacy bodies independently of the manifest's byte gate.
+      if(fault && name==='latest.json'){res.writeHead(404,headers).end();return;}
+      let bytes=await readFile(join(folder,name));
       if(name==='snapshot.json' && ['extra-key','wrong-source','unbound-band'].includes(fault)){
         const s=JSON.parse(bytes);
         if(fault==='extra-key')s.xray.extra=true;

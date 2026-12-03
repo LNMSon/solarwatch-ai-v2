@@ -1,0 +1,128 @@
+.mast {
+  position: sticky;
+  z-index: var(--z-mast);
+  top: 6px;
+  margin: 6px auto 0;
+  width: min(calc(100% - 24px), 1450px);
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur));
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.mast-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-1) var(--space-4);
+}
+.brand {
+  font: normal 2rem/1 var(--editorial);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.brand small {
+  display: block;
+  color: var(--muted);
+  font: 10px/1.45 var(--mono);
+  letter-spacing: 0.09em;
+}
+.mast nav,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.mast nav a {
+  min-height: var(--control-min);
+  min-width: var(--control-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  padding: 0.4rem 1rem;
+  text-decoration: none;
+  font-size: 0.92rem;
+  border-bottom: 1px solid transparent;
+}
+.mast nav a[aria-current="page"] {
+  color: var(--amber);
+  border-image: var(--signature) 1;
+}
+.actions button {
+  display: grid;
+  place-items: center;
+  width: var(--control-min);
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+}
+.archive-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-top: 1px solid var(--line);
+  padding: 0.25rem 0.8rem;
+  color: var(--cyan);
+  font: 0.74rem/1.4 var(--mono);
+}
+.archive-strip svg {
+  flex: none;
+}
+.share-response {
+  text-align: center;
+  padding: 0.5rem;
+}
+.share-response input {
+  max-width: 90%;
+}
+.skip {
+  position: absolute;
+  top: -10rem;
+  left: 1rem;
+  z-index: var(--z-skip);
+  background: var(--bg);
+  padding: 1rem;
+}
+.skip:focus {
+  top: 0;
+}
+@media (max-width: 740px) {
+  .mast {
+    top: 0;
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+    border-inline: 0;
+  }
+  .mast-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    padding: 0 0.8rem;
+  }
+  .mast nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .mast nav a {
+    padding: 0.3rem;
+    font-size: 0.84rem;
+  }
+  .actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .brand {
+    font-size: 1.5rem;
+  }
+  .archive-strip {
+    font-size: 0.66rem;
+    padding: 0.25rem 0.65rem;
+  }
+}

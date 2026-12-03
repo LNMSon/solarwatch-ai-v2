@@ -1,5 +1,6 @@
 import { dateWindow, names, positions } from "./geometry.ts";
 import { bindsObservation } from "./observation-receipt.ts";
+import { readEdition, sha256 } from "./edition.ts";
 import {
   bindsIssue,
   isSnapshot,
@@ -28,6 +29,7 @@ export type Bulletin = {
   ledger: ForecastLedger | null;
   buffer: Buffer | null;
   base: string;
+  imageBlobs?: Record<string, Blob>;
   saved: boolean;
   rejected: boolean;
   notice: string;
@@ -132,25 +134,27 @@ export async function loadBulletin(
     signal.throwIfAborted();
     try {
       const attempt = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
-      async function response(name: string) {
-        const r = await request(base + name + ".json", {
+      const get = (path: string) => request(base + path, {
           signal: attempt,
           cache: "no-cache",
           redirect: "error",
           credentials: "omit",
-        });
+      });
+      const edition = saved ? null : await readEdition(base, get);
+      async function response(name: string) {
+        const r = await get(name + ".json");
         if (!r.ok) throw Error("Observation file unavailable");
         return r;
       }
       const json=(name:string)=>response(name).then(r=>r.json());
-      const [s,l,c,raw]=await Promise.all([
+      const [s,l,c,raw]=edition ? [edition.s, edition.l, edition.c, null] as const : await Promise.all([
         json("snapshot"),json("forecast-ledger").catch(()=>null),json("model_card").catch(()=>null),
         response("xrays_1m_24h").then(r=>r.arrayBuffer()).catch(()=>null),
       ]);
-      let b:unknown=null;
+      let b:unknown=edition?.b ?? null;
       if(raw){try{b=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));}catch{/* Unusable telemetry cannot authorize an outlook. */}}
       signal.throwIfAborted();
-      if (!isSnapshot(s)) {
+      if (!isSnapshot(s, !!edition)) {
         if(s?.forecast?.status==="ok")rejected=true;
         throw Error("Invalid snapshot");
       }
@@ -168,14 +172,15 @@ export async function loadBulletin(
         b.source === s.xray.source
           ? b
           : null;
-      const digest=s.forecast.status==="ok" && raw && buffer
-        ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),n=>n.toString(16).padStart(2,"0")).join("") : null;
+      const digest=edition?.bufferDigest ?? (s.forecast.status==="ok" && raw && buffer ? await sha256(raw) : null);
+      attempt.throwIfAborted();
       if (s.forecast.status === "ok" && (!bindsIssue(s,ledger,card) || !bindsObservation(s,buffer,digest))) {
         rejected = true;
         notice =
           "Forecast withheld: observations, forecast ledger and qualified model card could not be bound.";
         if (!saved) continue;
       }
+      if (edition && (!buffer || !ledger || !card)) throw Error("Invalid edition receipt");
       const snapshot = rejected
         ? {
             ...s,
@@ -194,7 +199,8 @@ export async function loadBulletin(
           }
         : s;
       return {
-        base,
+        base: edition?.base ?? base,
+        ...(edition && {imageBlobs: edition.imageBlobs}),
         saved,
         snapshot,
         ledger:

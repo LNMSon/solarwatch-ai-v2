@@ -11,6 +11,12 @@ try {
   const render=async card=>{root.render(React.createElement(Science,{data:{card,saved:true,snapshot:{generated_at_utc:'2026-12-02T09:59:18Z'}}}));await tick()};
   const check=(v,msg)=>{if(!v)throw Error(msg)};
   await render(card);
+  const lead=document.querySelector('header').innerText;
+  for(const fact of ['0.0810','0.1352','4,182','30.04%','63.8%','30.0%'])check(lead.includes(fact),'missing lead: '+fact);
+  check(!lead.includes('dropout'),'simulated dropout competes with holdout');
+  const methods=[...document.querySelectorAll('details')].find(d=>d.querySelector('table'));
+  check(methods&&!methods.open,'methods not collapsed');
+  methods.querySelector('summary').click();await tick();
   const tables=document.querySelectorAll('table');
   const [cohort,metric,bin,scale]=document.querySelectorAll('select');
   const select=async(el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));await tick()};

@@ -1,6 +1,10 @@
 import * as T from "three";
 import { names, positions } from "../lib/geometry";
 import { lightJourney } from "./orbit-light";
+import { CameraFlight } from "../scene/cameraController";
+import { compress, project, colors, sizes, orbit } from "../scene/orbitalGeometry";
+import { vertex, corona } from "../scene/solarMaterials";
+import { PlanetLabels } from "../scene/planetLabels";
 export interface SceneState {
   date?: string;
   selected: number;
@@ -10,80 +14,14 @@ export interface SceneState {
   tilt: number;
   zoom: number;
   grid: boolean;
-}
-export const compress = (r: number) => 4 * Math.log1p(2 * r);
-const project = (v: T.Vector3) =>
-  new T.Vector3(v.x, v.z, -v.y).multiplyScalar(
-    compress(v.length()) / v.length(),
-  );
-const colors = [
-  "#b9aaa0",
-  "#f8c891",
-  "#56a9ed",
-  "#ee7444",
-  "#e8ae7f",
-  "#e7cc9a",
-  "#8bdddb",
-  "#4478ca",
-];
-const sizes = [0.18, 0.27, 0.3, 0.23, 0.67, 0.56, 0.41, 0.4];
-// Recover the focus-centred conic 1/r = A + B cos(theta) + C sin(theta)
-// from three separated JPL samples. The plane and one sample are anchored at the displayed date.
-function orbit(day: string, i: number, body: T.Vector3) {
-  const t = Date.parse(day),
-    dir = t > Date.UTC(2026, 11, 31) ? -1 : 1,
-    days = [14, 35, 60, 110, 330, 350, 350, 350][i];
-  const sample = (n: number) =>
-    new T.Vector3().fromArray(
-      positions(
-        new Date(t + dir * n * days * 864e5).toISOString().slice(0, 10),
-      )![i].xyz,
-    );
-  const b = sample(1),
-    c = sample(2),
-    u = body.clone().normalize(),
-    v = new T.Vector3().crossVectors(body, b).normalize().cross(u);
-  const row = (s: T.Vector3) => [
-    1,
-    s.dot(u) / s.length(),
-    s.dot(v) / s.length(),
-  ];
-  const m = new T.Matrix3()
-    .fromArray([...row(body), ...row(b), ...row(c)])
-    .transpose();
-  const k = new T.Vector3(
-    1 / body.length(),
-    1 / b.length(),
-    1 / c.length(),
-  ).applyMatrix3(m.invert());
-  return Array.from({ length: 192 }, (_, j) => {
-    const a = (j * Math.PI) / 96,
-      x = Math.cos(a),
-      y = Math.sin(a);
-    return project(
-      u
-        .clone()
-        .multiplyScalar(x)
-        .addScaledVector(v, y)
-        .multiplyScalar(1 / (k.x + k.y * x + k.z * y)),
-    );
-  });
-}
-const vertex = `varying vec2 st; varying vec3 n; varying vec3 eye; void main(){st=uv;vec4 p=modelViewMatrix*vec4(position,1.);eye=normalize(-p.xyz);n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*p;}`;
-function corona(radius: number) {
-  return new T.Mesh(
-    new T.SphereGeometry(radius, 72, 48),
-    new T.ShaderMaterial({
-      vertexShader: vertex,
-      fragmentShader: `varying vec2 st;varying vec3 n;varying vec3 eye;void main(){float limb=pow(1.-abs(dot(normalize(n),normalize(eye))),2.2);float stream=.72+.28*sin(st.x*150.+8.*sin(st.y*37.));gl_FragColor=vec4(1.,.32,.035,limb*stream*.72);}`,
-      transparent: true,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-    }),
-  );
+  paths?: boolean;
+  labels?: boolean;
+  archiveTurn?: boolean;
 }
 export interface SpaceStage {
   update(state: SceneState): void;
+  interrupt(): void;
+  resetCamera(): void;
   dispose(): void;
 }
 export function mountSpace(
@@ -111,7 +49,9 @@ export function mountSpace(
     alive = true,
     frames = 0;
   const disposables: T.Texture[] = [],
-    labels: { node: HTMLSpanElement; point: T.Vector3; i: number }[] = [],
+    labels = new PlanetLabels(),
+    paths: T.LineLoop<T.BufferGeometry,T.LineBasicMaterial>[] = [],
+    pulseStart = new Float64Array(8).fill(-Infinity),
     planets: T.Mesh[] = [];
   const request = () => {
     if (alive && visible && !document.hidden && !pending)
@@ -167,27 +107,30 @@ export function mountSpace(
           fragmentShader: `varying vec2 st;varying vec3 n;varying vec3 eye;void main(){float a=st.x*6.283,b=st.y*3.142;float plasma=sin(46.*a+11.*sin(9.*b+sin(5.*a)))*sin(53.*b+6.*cos(13.*a));float grain=.5+.5*plasma;float limb=pow(max(dot(normalize(n),normalize(eye)),0.),.35);gl_FragColor=vec4(mix(vec3(1.,.28,.035),vec3(1.,.87,.43),grain*limb),1.);}`,
         }),
       ),
-      corona(0.56),
+      corona(0.61),
     );
     p.forEach(({ xyz }, i) => {
       const real = new T.Vector3().fromArray(xyz),
         point = project(real);
-      group.add(
-        new T.LineLoop(
-          new T.BufferGeometry().setFromPoints(orbit(initial.date!, i, real)),
-          new T.LineBasicMaterial({
-            color: i === initial.selected ? 0xab7640 : 0x504235,
-          }),
-        ),
+      const path = new T.LineLoop(
+        new T.BufferGeometry().setFromPoints(orbit(initial.date!, i, real)),
+        new T.LineBasicMaterial({
+          color: i === initial.selected ? 0xf59e0b : 0x858895,
+          transparent: true,
+          opacity: 0.34,
+        }),
       );
+      paths.push(path);
+      group.add(path);
       const material = new T.ShaderMaterial({
         uniforms: {
           tint: { value: new T.Color(colors[i]) },
           kind: { value: i },
           sun: { value: point.clone().normalize().negate() },
+          pulse: { value: 0 },
         },
         vertexShader: `varying vec2 st;varying vec3 normalW;void main(){st=uv;normalW=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-        fragmentShader: `varying vec2 st;varying vec3 normalW;uniform vec3 tint;uniform int kind;uniform vec3 sun;void main(){float a=st.x*6.283,b=st.y*3.142;float field=sin(a*5.+2.*sin(3.*b))*cos(11.*b+sin(8.*a));vec3 base=tint;if(kind==2)base=mix(tint,vec3(.18,.43,.21),smoothstep(.03,.18,field));else if(kind==4||kind==5)base*=.82+.28*cos(32.*b+sin(4.*a+b))+.1*field;else if(kind==3)base=mix(tint,vec3(.82,.71,.62),smoothstep(.42,.47,abs(st.y-.5))) * (.88+.2*field);else if(kind==1)base*=.94+.19*sin(18.*b+3.*sin(a));else if(kind==0)base*=.78+.31*cos(25.*a+8.*sin(11.*b));else if(kind==7)base*=.92+.17*sin(14.*b+field);else base*=.93+.07*cos(5.*b);gl_FragColor=vec4(base*(.2+.9*max(dot(normalize(normalW),sun),0.)),1.);\n#include <colorspace_fragment>\n}`,
+        fragmentShader: `varying vec2 st;varying vec3 normalW;uniform vec3 tint;uniform int kind;uniform vec3 sun;uniform float pulse;void main(){float a=st.x*6.283,b=st.y*3.142;float field=sin(a*5.+2.*sin(3.*b))*cos(11.*b+sin(8.*a));vec3 base=tint;if(kind==2)base=mix(tint,vec3(.18,.43,.21),smoothstep(.03,.18,field));else if(kind==4||kind==5)base*=.82+.28*cos(32.*b+sin(4.*a+b))+.1*field;else if(kind==3)base=mix(tint,vec3(.82,.71,.62),smoothstep(.42,.47,abs(st.y-.5))) * (.88+.2*field);else if(kind==1)base*=.94+.19*sin(18.*b+3.*sin(a));else if(kind==0)base*=.78+.31*cos(25.*a+8.*sin(11.*b));else if(kind==7)base*=.92+.17*sin(14.*b+field);else base*=.93+.07*cos(5.*b);gl_FragColor=vec4(mix(base*(.2+.9*max(dot(normalize(normalW),sun),0.)),vec3(1.,.68,.24),pulse),1.);\n#include <colorspace_fragment>\n}`,
       });
       const mesh = new T.Mesh(new T.SphereGeometry(sizes[i], 40, 28), material);
       mesh.position.copy(point);
@@ -206,32 +149,26 @@ export function mountSpace(
         ring.rotation.x = 1.13;
         mesh.add(ring);
       }
-      const node = document.createElement("span");
-      node.className = "planet-label";
-      node.textContent = names[i];
-      host.append(node);
-      labels.push({ node, point, i });
+      labels.add(host,names[i],mesh.position,i);
     });
     wave = new T.Mesh(
       new T.SphereGeometry(1, 64, 40),
       new T.ShaderMaterial({
         vertexShader: vertex,
-        fragmentShader: `varying vec3 n;varying vec3 eye;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(eye))),3.);gl_FragColor=vec4(1.,.65,.19,.05+.55*f);}`,
+        fragmentShader: `varying vec3 n;varying vec3 eye;void main(){float edge=abs(dot(normalize(n),normalize(eye)));gl_FragColor=vec4(1.,.68,.22,1.-smoothstep(.03,.18,edge));}`,
         transparent: true,
         depthWrite: false,
       }),
     );
     scene.add(wave);
   }
-  labels.sort(
-    (a, b) =>
-      Number(b.i === initial.selected) - Number(a.i === initial.selected),
-  );
-  const target = new T.Vector3(),
-    projected = new T.Vector3(),
-    usedX = new Float32Array(8),
-    usedY = new Float32Array(8);
-  function render() {
+  labels.order(initial.selected);
+  const flight = new CameraFlight(), destination = new T.Vector3();
+  const heldTarget = new T.Vector3();
+  let held = false, yawOffset = 0, tiltOffset = 0, radiusFactor = 1;
+  let archiveStart = -Infinity, archiveFrom = 0, archiveDelta = 0;
+  const target = new T.Vector3();
+  function render(time: number) {
     pending = 0;
     if (!alive || !visible || document.hidden) return;
     if (archive && !canvas.dataset.texture) return;
@@ -245,26 +182,35 @@ export function mountSpace(
     camera.aspect = w / h;
     if (archive) {
       camera.position.set(0, 0, 3.4);
-      group.rotation.y = state.yaw;
+      const t = Math.min(1, (time - archiveStart) / 300);
+      group.rotation.y = t < 1 ? archiveFrom + archiveDelta*t*t*(3-2*t) : state.yaw + yawOffset;
+      if (t < 1) request();
       grid!.visible = state.grid;
     } else {
       target.set(0, 0, 0);
       if (state.focus)
         target.copy(planets[state.selected].position).multiplyScalar(0.63);
-      const r =
+      if (held) target.copy(heldTarget);
+      const r = radiusFactor *
         ((state.focus
           ? Math.max(13, planets[state.selected].position.length() * 1.8)
           : 55) *
           Math.max(1, 1 / camera.aspect)) /
         state.zoom;
-      camera.position
-        .set(
-          Math.sin(state.yaw) * Math.cos(state.tilt) * r,
-          Math.sin(state.tilt) * r,
-          Math.cos(state.yaw) * Math.cos(state.tilt) * r,
-        )
+      const yaw = state.yaw + yawOffset, tilt = Math.max(-1.5, Math.min(1.5, state.tilt + tiltOffset));
+      destination.set(Math.sin(yaw)*Math.cos(tilt)*r, Math.sin(tilt)*r, Math.cos(yaw)*Math.cos(tilt)*r)
         .add(target);
-      camera.lookAt(target);
+      flight.sample(time, destination, target);
+      camera.position.copy(flight.position);
+      camera.lookAt(flight.target);
+      canvas.dataset.camera = flight.active ? "flying" : "idle";
+      if (flight.active) request();
+      for (let i=0; i<planets.length; i++) {
+        paths[i].visible = state.paths !== false;
+        const glow = Math.max(0, 1-(time-pulseStart[i])/520);
+        (planets[i].material as T.ShaderMaterial).uniforms.pulse.value = glow;
+        if (glow > 0) request();
+      }
       wave!.visible = state.elapsed > 0;
       wave!.scale.setScalar(
         compress(state.elapsed * auPerSecond),
@@ -272,27 +218,7 @@ export function mountSpace(
     }
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
-    let count = 0;
-    for (const { node, point, i } of labels) {
-      const q = projected.copy(point).project(camera);
-      const x = ((q.x + 1) * w) / 2 + 7;
-      let y = ((1 - q.y) * h) / 2 - 17;
-      node.hidden =
-        q.z > 1 || q.z < -1 || x < 0 || x > w - 45 || y < 0 || y > h - 18;
-      if (!node.hidden) {
-        for (let j = 0; j < count; j++) {
-          if (Math.abs(usedX[j] - x) < 50 && Math.abs(usedY[j] - y) < 15) {
-            y += 15;
-            j = -1;
-          }
-        }
-        usedX[count] = x;
-        usedY[count++] = y;
-        node.style.transform = `translate(${x}px,${y}px)`;
-      }
-      node.dataset.selected = String(i === state.selected);
-      node.dataset.hit = String(state.elapsed >= arrivals[i]);
-    }
+    labels.render(camera,w,h,state.selected,state.elapsed,arrivals,state.labels !== false);
     if (!frames) host.dataset.ready = "";
     canvas.dataset.frame = String(++frames);
   }
@@ -313,7 +239,63 @@ export function mountSpace(
   canvas.addEventListener("webglcontextlost", lost);
   return {
     update(s: SceneState) {
+      const now = performance.now();
+      if (s.date && s.date !== state.date) {
+        const p = positions(s.date)!;
+        p.forEach(({xyz},i) => {
+          const real = new T.Vector3().fromArray(xyz);
+          planets[i].position.copy(project(real));
+          const material = planets[i].material as T.ShaderMaterial;
+          material.uniforms.sun.value.copy(planets[i].position).normalize().negate();
+          paths[i].geometry.setFromPoints(orbit(s.date!,i,real));
+          paths[i].geometry.computeBoundingSphere();
+          arrivals[i] = lightJourney(p,i).stops.find(stop => stop.name === names[i])!.seconds;
+        });
+        pulseStart.fill(-Infinity);
+      }
+      if (!archive && s.selected !== state.selected) {
+        paths[state.selected].material.color.setHex(0x858895);
+        paths[s.selected].material.color.setHex(0xf59e0b);
+      }
+      if (s.date !== state.date || s.selected !== state.selected || s.focus !== state.focus) {
+        held = false; yawOffset = tiltOffset = 0; radiusFactor = 1;
+        if (frames) flight.begin(now);
+        labels.order(s.selected);
+      }
+      if (archive && s.yaw !== state.yaw) {
+        archiveFrom = group.rotation.y;
+        archiveDelta = Math.atan2(Math.sin(s.yaw-archiveFrom),Math.cos(s.yaw-archiveFrom));
+        archiveStart = s.archiveTurn ? now : -Infinity;
+        if (s.archiveTurn) yawOffset = 0;
+      }
+      if (s.elapsed < state.elapsed) pulseStart.fill(-Infinity);
+      for (let i=0;i<arrivals.length;i++) {
+        if ((i===2 || i===s.selected) && state.elapsed < arrivals[i] && s.elapsed >= arrivals[i])
+          pulseStart[i] = now;
+      }
       state = s;
+      request();
+    },
+    resetCamera() {
+      held = false; yawOffset = tiltOffset = 0; radiusFactor = 1;
+      flight.cancel();
+      request();
+    },
+    interrupt() {
+      if (archive && performance.now()-archiveStart < 300) {
+        yawOffset = group.rotation.y - state.yaw;
+        archiveStart = -Infinity;
+      }
+      if (!flight.active) return;
+      flight.cancel();
+      held = true;
+      heldTarget.copy(flight.target);
+      const offset = destination.copy(flight.position).sub(flight.target);
+      const radius = offset.length();
+      yawOffset = Math.atan2(offset.x, offset.z) - state.yaw;
+      tiltOffset = Math.asin(offset.y / radius) - state.tilt;
+      radiusFactor = radius * state.zoom /
+        ((state.focus ? Math.max(13, planets[state.selected].position.length()*1.8) : 55) * Math.max(1,1/camera.aspect));
       request();
     },
     dispose() {
@@ -334,7 +316,7 @@ export function mountSpace(
       renderer.forceContextLoss();
       canvas.remove();
       delete host.dataset.ready;
-      for (const { node } of labels) node.remove();
+      labels.dispose();
     },
   };
 }
