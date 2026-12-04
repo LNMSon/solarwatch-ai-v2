@@ -37,6 +37,8 @@ def branch(remote):
                 if (mode, kind, name) != ('100644', 'blob', 'forecast-ledger.json'): raise ValueError('invalid ledger entry')
                 raw = git('cat-file', 'blob', blob).stdout
                 check(decode(raw))
+            elif git('ls-tree', '-r', '--name-only', old).stdout:
+                raise ValueError('existing publication has no forecast ledger')
         elif result.returncode != 2 or result.stdout:
             raise ValueError('cannot establish branch state')
         yield git, oid, old, raw, previous if old else {}

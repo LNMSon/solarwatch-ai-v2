@@ -79,11 +79,9 @@
   align-content: center;
   min-height: 44px;
 }
-.orb-display { position: relative; }
 .orb-display-options {
-  position: absolute; z-index: 2; right: 0; width: max-content;
-  display: grid; gap: var(--space-1); padding: var(--space-3);
-  background: var(--glass); backdrop-filter: blur(var(--blur));
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--space-3); padding: var(--space-3);
   border: 1px solid var(--hairline);
 }
 .orb-display-options label { display: flex; align-items: center; gap: .5rem; }
@@ -198,7 +196,7 @@
   }
   .orb-map .space-viewport,
   .orb-map [data-static-scene] {
-    height: clamp(145px, 24svh, 235px);
+    height: clamp(200px, 30svh, 280px);
   }
   .orb-pulse h2 {
     font-size: 1.5rem;
@@ -224,10 +222,6 @@
   }
 }
 @media (max-width: 350px) {
-  .orb-map .space-viewport,
-  .orb-map [data-static-scene] {
-    height: clamp(140px, 19svh, 165px);
-  }
   .orb-map-note {
     gap: 0 .5rem;
     padding-block: .25rem;

@@ -15,13 +15,13 @@ const server = await createServer({ server: { host: '127.0.0.1', port: 0 }, plug
         const root=createRoot(document.querySelector('main')), base='/fallback-live/';
         const [snapshot,ledger,card,buffer]=await Promise.all(['snapshot','forecast-ledger','model_card','xrays_1m_24h'].map(n=>fetch(base+n+'.json').then(r=>r.json())));
         const issue=Date.parse(snapshot.forecast.issue_time);
-        const imageBlobs={'304':await fetch(base+'images/suvi-304.webp').then(r=>r.blob())};
+        const loadRaster=(band,signal)=>fetch(base+'images/suvi-'+band+'.webp',{signal}).then(r=>r.blob());
         window.show=(view,state)=>{
           const s=structuredClone(snapshot),l=structuredClone(ledger);
           const tally=l.summaries.find(x=>x.mode==='prospective'); Object.assign(tally,{hits:1,misses:2,pending:3,unscorable:4});
           const partial=state==='partial'||state==='missing';
           if(partial)for(const i of s.suvi){if(i.wavelength!==304||state==='missing'){i.path=null;i.reason='Source composite unavailable';}}
-          root.render(React.createElement(view==='live'?Live:Forecast,{generation:0,route:{view,band:'195',planet:'mars',date:'2026-12-02',case:0},update:()=>{},now:issue+(state==='expired'?21600000:60000),data:{snapshot:s,ledger:l,card,buffer,base,rejected:state==='rejected',saved:state==='saved',...(partial?{imageBlobs}:{})}}));
+          root.render(React.createElement(view==='live'?Live:Forecast,{generation:0,route:{view,band:'195',planet:'mars',date:'2026-12-02',case:0},update:()=>{},now:issue+(state==='expired'?21600000:state==='preissue'?0:60000),data:{snapshot:s,ledger:l,card,buffer,base,rejected:state==='rejected',saved:state==='saved',loadRaster}}));
         };window.show('forecast','current');
       </script>`));
     });
@@ -49,15 +49,18 @@ try {
   const start=await slider.getAttribute('aria-valuetext');await slider.press('End');
   assert.notEqual(await slider.getAttribute('aria-valuetext'),start);
   for(const band of ['C1','M1','X1'])assert(await slider.getByText(band,{exact:true}).isVisible());
-  for(const [state,label] of [['expired','No current forecast'],['rejected','Forecast withheld'],['saved','Historical issue']]) {
+  for (const [state,label] of [['preissue','No current forecast'],['expired','No current forecast'],['rejected','Forecast withheld'],['saved','Historical issue']]) {
     await page.evaluate(state=>window.show('forecast',state),state);
     await outlook.getByText(label,{exact:true}).first().waitFor();
     assert.doesNotMatch(await outlook.innerText(),/Low chance of a strong flare/);
     if(state!=='saved') assert.equal(await outlook.locator('.live-prob').count(),0);
+    if(state==='preissue') assert.match(await outlook.innerText(),/not active before both issuance and the target start/i);
   }
   await page.evaluate(()=>window.show('live','partial'));
   await page.getByText(/Showing 304 Å instead/).waitFor();
   const disk=page.getByRole('img',{name:/304 angstroms/});
+  assert.equal(await page.locator('.live-band-controls button').filter({hasText:'304 Å'}).getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('.live-band-controls button').filter({hasText:'195 Å'}).getAttribute('aria-pressed'),'false');
   await page.waitForFunction(()=>document.querySelector('.live-disk-stage canvas')?.width===768);
   assert(await disk.evaluate(el=>el.getContext('2d').getImageData(0,0,el.width,el.height).data.some((v,i)=>i%4!==3&&v>30)));
   await page.evaluate(()=>window.show('live','missing'));

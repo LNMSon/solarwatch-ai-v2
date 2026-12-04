@@ -46,6 +46,10 @@ Require **both collect and publish** to succeed, not merely an artifact upload. 
 
 The lease-protected branch update keeps the current and preceding editions reachable; it does **not** promise permanent archival URLs. An already-fetched old pointer can finish reading its original edition across the next successful publication. Never repair an incomplete read with member files from another generation or the compatibility root. Before migration, the published root consisted of four JSON files and three images, **without a manifest**. Only an absent pointer permits a remote legacy read; an invalid edition is not a legacy edition. The bundled historical bulletin is labeled separately. The calculated Solar System does not need either bulletin origin.
 
+Forecast and Science read only the four core JSON products. The Observatory verifies the selected image against its own edition before displaying it; a failed image does not change the telemetry, ledger, or issue clock. An issue becomes current only after both its issuance and target start, and ceases to be current at expiry.
+
+The only supported remote legacy capture is `746881e78ee09249806e0e5d03bbcca5b0d5935b`. The application pins its four JSON products and the expected bytes at each wavelength; the Observatory identifies it as a verified legacy capture, not as a new edition. Missing history on an existing bulletin ref is damage, not permission to regenerate its ledger.
+
 ```sh
 # Inspect one commit, even if another run publishes while you are checking.
 git fetch --no-tags origin refs/heads/live-data

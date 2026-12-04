@@ -22,15 +22,37 @@ async function load(bundle, onRead=()=>{}){
     const bytes=(local?archive:bundle.files)[path];onRead(path);return bytes instanceof Response?bytes:new Response(bytes??null,{status:bytes==null?404:200});
   });
 }
-const valid=edition();const a=await load(valid);
+const coreReads=[];const valid=edition();const a=await load(valid,name=>coreReads.push(name));
+assert(!coreReads.some(name=>name.endsWith('.webp')),'no raster needed to validate the core');
+const raster=(data,band)=>data.loadRaster(band,new AbortController().signal);
 assert.equal(a.base,base+valid.root,'edition must use its manifest root, never mutable paths');
 assert.equal(a.saved,false);assert.equal(a.rejected,false);
-for(const band of [195,131,304])assert.equal(sha(Buffer.from(await a.imageBlobs[band].arrayBuffer())),sha(fixture[`images/suvi-${band}.webp`]));
-for(const path of [...files,'manifest.json']){
+for(const band of [195,131,304])assert.equal(sha(Buffer.from(await (await raster(a,band)).arrayBuffer())),sha(fixture[`images/suvi-${band}.webp`]));
+for(const path of [...files.filter(n=>n.endsWith('.json')),'manifest.json']){
   const bad=edition();bad.files[bad.root+path]=Buffer.concat([Buffer.from(bad.files[bad.root+path]),Buffer.from(' ')]);
   assert((await load(bad)).saved,`changed bytes: ${path}`);
 }
-for(const status of [404,410,403,500]){const b=edition();b.files['latest.json']=new Response(null,{status});assert.equal((await load(b)).saved,![404,410].includes(status),`pointer HTTP ${status}`);}
+for(const damage of [null,fixture['images/suvi-304.webp']]){
+  const bad=edition();bad.files[bad.root+'images/suvi-131.webp']=damage;
+  const data=await load(bad);assert(!data.saved);assert(await raster(data,195));await assert.rejects(raster(data,131));
+}
+const genuine=sha(fixture['snapshot.json'])==='95f81251494b37546cc75b563cb67d5a230b623f76caa4398d7b6651354100c4';
+for(const status of [404,410,403,500]){
+  const b=edition();b.files['latest.json']=new Response(null,{status});
+  const data=await load(b);assert.equal(data.saved,!(genuine && [404,410].includes(status)),`pointer HTTP ${status}`);
+  if(!data.saved){assert(data.legacy);assert(await raster(data,195));b.files['images/suvi-195.webp']=fixture['images/suvi-304.webp'];await assert.rejects(raster(data,195));}
+}
+const pointerlessNewTree=edition();
+pointerlessNewTree.files['latest.json']=new Response(null,{status:404});
+const changedAlias=JSON.parse(fixture['snapshot.json']);changedAlias.forecast.probability=0.0001;
+pointerlessNewTree.files['snapshot.json']=Buffer.from(JSON.stringify(changedAlias));
+const protectedFallback=await load(pointerlessNewTree);
+assert(protectedFallback.saved,'a missing modern pointer must not authorize mutable root aliases');
+assert.equal(protectedFallback.snapshot.forecast.probability,JSON.parse(archive['snapshot.json']).forecast.probability);
+for(const path of files.filter(n=>n.endsWith('.json'))){
+  const bad={files:{...fixture,[path]:Buffer.concat([fixture[path],Buffer.from(' ')])}};
+  assert((await load(bad)).saved,`unrecognized legacy bytes: ${path}`);
+}
 assert((await load(edition((_s,m)=>{m['model_card.json']=Buffer.concat([m['model_card.json'],Buffer.from('\n')]);}))).saved,'a new manifest cannot approve a different model card');
 for(const mutate of [
   s=>{s.suvi[0].observation.fetched_at_utc='2030-01-01T00:00:00Z';},
@@ -42,7 +64,7 @@ const missing=(s,m)=>{
   Object.assign(i.observation,{status:'unavailable',http_status:503,observed_at_utc:null,age_minutes:null});
   Object.assign(s.sources.find(o=>o.source_name==='suvi_131'),i.observation);
 };
-const partial=await load(edition(missing));assert(!partial.saved);assert.equal(partial.snapshot.suvi[1].reason,'Source image unavailable');assert(!partial.imageBlobs['131']);assert(partial.imageBlobs['195']);
+const partial=await load(edition(missing));assert(!partial.saved);assert.equal(partial.snapshot.suvi[1].reason,'Source image unavailable');await assert.rejects(raster(partial,131));assert(await raster(partial,195));
 for(const mutate of [
   s=>{s.suvi[1].observation.observed_at_utc=s.generated_at_utc;},
   s=>{s.suvi[1].observation.age_minutes=0;s.sources.find(o=>o.source_name==='suvi_131').age_minutes=0;},
@@ -61,10 +83,10 @@ const newer=edition(missing);
 const race={files:{...valid.files}};
 const paths=[];
 const original=await load(race,path=>{paths.push(path);if(path==='latest.json')Object.assign(race.files,newer.files);});
-assert.equal(original.base,base+valid.root);assert(original.imageBlobs['131']);
+assert.equal(original.base,base+valid.root);assert(await raster(original,131));
 assert.deepEqual(paths.filter(p=>p==='latest.json'),['latest.json']);
 assert(paths.slice(1).every(p=>p.startsWith(valid.root)));
-const refreshed=await load(race);assert.equal(refreshed.base,base+newer.root);assert(!refreshed.imageBlobs['131']);
+const refreshed=await load(race);assert.equal(refreshed.base,base+newer.root);await assert.rejects(raster(refreshed,131));
 for(const change of [(s,m)=>{missing(s,m);delete s.suvi[1].reason;},(s,m)=>{missing(s,m);m['images/suvi-131.webp']=archive['images/suvi-131.webp'];},(s,m)=>{delete m[s.suvi[0].path];},s=>{s.suvi[1]=s.suvi[0];},s=>{s.suvi.pop();},s=>{s.suvi[0].path='../images/suvi-195.webp';},(s,m)=>{m['../escape']=Buffer.from('x');}])assert((await load(edition(change))).saved);
 for(const modify of [x=>x.replace('{','{"extra":1,'),x=>x.replace('{','{"schema_version":1,'),x=>x.replace('"members":{','"members":{"snapshot\\u002ejson":"'+'0'.repeat(64)+'",'),x=>x.replace(/"generated_at_utc":"[^"]+"/,'"generated_at_utc":"2000-01-01T00:00:00Z"')])assert((await load(edition(undefined,modify))).saved);
 for(const modify of [x=>x.replace('{','{"extra":1,'),x=>x.replace('{','{"generation_id":"'+valid.id+'",'),()=>'{',x=>x.replace(valid.id,valid.id.toUpperCase())])assert((await load(edition(undefined,undefined,modify))).saved);

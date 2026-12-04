@@ -82,12 +82,13 @@ function App() {
     return () => window.clearInterval(t);
   }, []);
   useEffect(() => {
-    const issue=data?.snapshot.forecast.issue_time;
-    if(!issue || data?.saved)return;
-    const remaining=Date.parse(issue)+6*3600000-Date.now();
-    if(remaining<=0)return;
-    const timer=window.setTimeout(()=>setNow(Date.now()),remaining);
-    return ()=>window.clearTimeout(timer);
+    const f = data?.snapshot.forecast;
+    if (data?.saved || !f?.issue_time || !f.issued_at) return;
+    const start = Date.parse(f.issue_time), clock = Date.now();
+    const timers = [Math.max(start, Date.parse(f.issued_at)), start + 6 * 3600000]
+      .filter(at => at > clock)
+      .map(at => window.setTimeout(() => setNow(Date.now()), at - clock));
+    return () => timers.forEach(window.clearTimeout);
   },[data]);
   const geometryOnly = route.view === "orbits";
   const needsBulletin = !geometryOnly && !data;
@@ -213,14 +214,15 @@ function App() {
           <button onClick={() => setShare(null)}>Dismiss</button>
         </div>
       )}
-      {!geometryOnly && data && (data.saved || stale) && (
+      {!geometryOnly && data && (data.saved || stale || data.legacy) && (
         <aside className="archive-strip">
           <Archive size={16} aria-hidden="true" />
           <span>
             <strong>
               {data.saved
                 ? "Archived bulletin · not live"
-                : "Dated published bulletin · not current"}
+                : stale ? "Dated published bulletin · not current" : "Published bulletin"}
+              {data.legacy && " · Verified legacy capture"}
             </strong>{" "}
             <time>
               {data.snapshot.generated_at_utc

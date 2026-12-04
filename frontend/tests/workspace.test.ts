@@ -40,7 +40,7 @@ async function run(base: string, modify: (name: string, obj: any) => any) {
       calls.push(url);
       const name = url.split("/").pop()!;
       if (name === 'latest.json') return new Response(null, {status: 404});
-      const obj=files[name], value=url.startsWith(remote)?modify(name,structuredClone(obj)):obj;
+      const obj=files[name], value=(!base || url.startsWith(remote))?modify(name,structuredClone(obj)):obj;
       return name==='xrays_1m_24h.json' && JSON.stringify(value)===JSON.stringify(obj)
         ? new Response(readFileSync(new URL(`../public/fallback-live/${name}`,import.meta.url)))
         : Response.json(value);
@@ -59,9 +59,9 @@ for (const base of [
       x.startsWith("/fallback-live/"),
     ),
   );
-assert(!(await run(remote, (_, v) => v)).data.saved);
+assert((await run(remote, (_, v) => v)).data.saved, "bundled archive cannot impersonate remote legacy");
 assert((await run(remote, () => null)).data.saved);
-const rejected = await run(remote, (n, v) =>
+const rejected = await run("", (n, v) =>
   n === "model_card.json"
     ? { ...v, status: "not_evaluated", active_version: null }
     : v,
@@ -72,7 +72,7 @@ assert(
     rejected.data.saved &&
     rejected.data.snapshot.forecast.probability === null,
 );
-const abstained = await run(remote, (n, v) =>
+const abstained = await run("", (n, v) =>
   n === "snapshot.json"
     ? {
         ...v,
@@ -91,10 +91,10 @@ const abstained = await run(remote, (n, v) =>
       }
     : v,
 );
-assert.equal(abstained.data.saved, false);
+assert.equal(abstained.data.saved, true);
 assert.equal(abstained.data.snapshot.forecast.probability, null);
 for (const kind of ["version", "generation"]) {
-  const badLedger = await run(remote, (n, v) => {
+  const badLedger = await run("", (n, v) => {
     if (n === "snapshot.json")
       return {
         ...abstained.data.snapshot,
@@ -105,7 +105,7 @@ for (const kind of ["version", "generation"]) {
       v.entries[0].forecast.model_version = "other-model";
     return v;
   });
-  assert(!badLedger.data.saved && badLedger.data.ledger === null, kind);
+  assert(badLedger.data.saved && badLedger.data.ledger === null, kind);
 }
 await assert.rejects(
   loadBulletin(remote, AbortSignal.abort(), async () => Response.json(null)),

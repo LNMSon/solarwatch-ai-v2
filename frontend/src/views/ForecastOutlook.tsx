@@ -60,7 +60,7 @@ export default function ForecastOutlook({ data, now, full = false }: Props & { f
       </> : (
         <div role="status">
           <strong>{rejected ? "Forecast withheld" : w ? "No current forecast" : f.status === "abstained" ? "No forecast issued" : "Forecast unavailable"}</strong>
-          <p>{rejected ? "The receipt could not be verified." : w ? (w.state === "Window ended" ? "The six-hour issue window has ended." : "This bulletin does not support a current outlook.") : reasonText(f.reason)}</p>
+          <p>{rejected ? "The receipt could not be verified." : w ? (w.state === "Window ended" ? "The six-hour issue window has ended." : w.state === "Not yet open" ? "The outlook is not active before both issuance and the target start." : "This bulletin does not support a current outlook.") : reasonText(f.reason)}</p>
         </div>
       )}
       {f.issue_time && (

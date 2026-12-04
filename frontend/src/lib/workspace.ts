@@ -29,7 +29,8 @@ export type Bulletin = {
   ledger: ForecastLedger | null;
   buffer: Buffer | null;
   base: string;
-  imageBlobs?: Record<string, Blob>;
+  legacy?: boolean;
+  loadRaster?: (band: number, signal: AbortSignal) => Promise<Blob>;
   saved: boolean;
   rejected: boolean;
   notice: string;
@@ -134,8 +135,8 @@ export async function loadBulletin(
     signal.throwIfAborted();
     try {
       const attempt = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
-      const get = (path: string) => request(base + path, {
-          signal: attempt,
+      const get = (path: string, rasterSignal?: AbortSignal) => request(base + path, {
+          signal: rasterSignal ? AbortSignal.any([rasterSignal, AbortSignal.timeout(8000)]) : attempt,
           cache: "no-cache",
           redirect: "error",
           credentials: "omit",
@@ -154,7 +155,7 @@ export async function loadBulletin(
       let b:unknown=edition?.b ?? null;
       if(raw){try{b=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));}catch{/* Unusable telemetry cannot authorize an outlook. */}}
       signal.throwIfAborted();
-      if (!isSnapshot(s, !!edition)) {
+      if (!isSnapshot(s, !!edition && !edition.legacy)) {
         if(s?.forecast?.status==="ok")rejected=true;
         throw Error("Invalid snapshot");
       }
@@ -200,7 +201,7 @@ export async function loadBulletin(
         : s;
       return {
         base: edition?.base ?? base,
-        ...(edition && {imageBlobs: edition.imageBlobs}),
+        ...(edition && {legacy: edition.legacy, loadRaster: edition.loadRaster}),
         saved,
         snapshot,
         ledger:

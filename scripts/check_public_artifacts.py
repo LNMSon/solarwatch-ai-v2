@@ -28,7 +28,8 @@ def unique(pairs):
 
 
 def check(root):
-    if (root/'latest.json').exists() or (root/'gen').exists():
+    modern = (root/'latest.json').exists() or (root/'gen').exists()
+    if modern:
         gid = generation_id((root/'latest.json').read_bytes())
         edition = root/'gen'/gid
         names = verify_manifest(gid, (edition/'manifest.json').read_bytes(), lambda n: (edition/n).read_bytes())
@@ -109,6 +110,10 @@ def check(root):
             require(any(lo != hi for lo, hi in image.convert('RGB').getextrema()), 'blank WebP')
         if all(o[k] == historical[w]['observation'][k] for k in ('source_url', 'observed_at_utc', 'fetched_at_utc')):
             require((root/item['path']).read_bytes() == (frozen/item['path']).read_bytes(), 'frozen SUVI bytes differ')
+    if not modern:
+        pins = json.loads((frozen.parents[1]/'src/lib/legacy-capture.json').read_bytes())
+        for name, expected in pins.items():
+            require(sha256((root/name).read_bytes()).hexdigest() == expected, 'unrecognized legacy capture: '+name)
 
 
 if __name__ == '__main__':

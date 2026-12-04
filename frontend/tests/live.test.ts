@@ -17,6 +17,14 @@ for (const status of ["abstained", "unavailable"])
   assert.equal(issuedWindow({ ...f, status }, false, start), null);
 assert.equal(issuedWindow(f, false, start + 21600000)?.state, "Window ended");
 assert.equal(issuedWindow(f, false, start + 21599999)?.state, "Window open");
+// Both gates are inclusive at opening, but the six-hour end is exclusive.
+for (const offset of [-1000, 1000]) {
+  const split = { ...f, issued_at: new Date(start + offset).toISOString() };
+  const opens = start + Math.max(0, offset);
+  for (const [at, expected] of [[opens - 1, "Not yet open"], [opens, "Window open"],
+    [start + 21600000 - 1, "Window open"], [start + 21600000, "Window ended"]] as const)
+    assert.equal(issuedWindow(split, false, at)?.state, expected);
+}
 const a = [
   { t: 1, v: 1, id: "A" },
   { t: 2, v: 2, id: "A" },

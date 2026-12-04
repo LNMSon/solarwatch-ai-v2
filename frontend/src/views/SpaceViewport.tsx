@@ -27,8 +27,8 @@ export default function SpaceViewport({
   useEffect(() => {
     const m = matchMedia("(prefers-reduced-motion: reduce)"),
       change = () => setReduced(m.matches);
+    change();
     m.addEventListener("change", change);
-    return () => m.removeEventListener("change", change);
   }, []);
   useEffect(() => {
     if (failed || reduced) return;

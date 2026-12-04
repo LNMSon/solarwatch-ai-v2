@@ -9,7 +9,7 @@ export function isDatedBulletin(capturedAt: string, now: number) {
 }
 export const pct = (n: number) => `${(100 * n).toFixed(1)}%`;
 export function issuedWindow(f: Forecast, rejected: boolean, now: number) {
-  if (rejected || f.status !== "ok" || !f.issue_time || f.probability === null)
+  if (rejected || f.status !== "ok" || !f.issue_time || !f.issued_at || f.probability === null)
     return null;
   const start = Date.parse(f.issue_time),
     end = start + 6 * hour;
@@ -19,7 +19,7 @@ export function issuedWindow(f: Forecast, rejected: boolean, now: number) {
     state:
       now >= end
         ? "Window ended"
-        : now < start
+        : now < Math.max(start, Date.parse(f.issued_at))
           ? "Not yet open"
           : "Window open",
   };

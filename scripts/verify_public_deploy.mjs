@@ -21,12 +21,12 @@ export function base(value) {
 }
 async function download(url, origin, types, limit, allowAbsent=false) {
   const res = await fetch(url,{headers:origin ? {Origin:origin} : {}, signal:AbortSignal.timeout(15000),redirect:'error',credentials:'omit'});
-  if(allowAbsent && [404,410].includes(res.status)) return null;
+  const cors = res.headers.get('access-control-allow-origin');
+  if(origin && origin !== new URL(url).origin) assert(cors === '*' || cors === origin,`${url}: invalid Access-Control-Allow-Origin: ${cors}`);
+  if(allowAbsent && [404,410].includes(res.status)) return {absent:res.status};
   assert.equal(res.status,200,`${url}: HTTP ${res.status}`);
   const mime = res.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
   assert(types.includes(mime),`${url}: invalid Content-Type ${mime}`);
-  const cors = res.headers.get('access-control-allow-origin');
-  if(origin && origin !== new URL(url).origin) assert(cors === '*' || cors === origin,`${url}: invalid Access-Control-Allow-Origin: ${cors}`);
   const chunks = []; let length = 0;
   for await (const chunk of res.body) {
     length += chunk.length; assert(length <= limit,`${url}: response too large`); chunks.push(chunk);
@@ -39,9 +39,9 @@ export async function verifyFiles(app,data) {
   const dir=await mkdtemp(join(tmpdir(),'sw-verify-'));
   try {
     const files={},origin=new URL(app).origin,jsonTypes=['application/json','text/plain'];
-    let snapshot,prefix='',names=[...jsonNames],manifest;
+    let snapshot,prefix='',names=publicNames,manifest;
     const pointer=await download(data+'latest.json',origin,jsonTypes,1024,true);
-    if(pointer){
+    if(!pointer.absent){
       const head=JSON.parse(pointer.bytes);
       assert.deepEqual(Object.keys(head).sort(),['generation_id','schema_version']);
       assert(head.schema_version===1 && /^[0-9a-f]{64}$/.test(head.generation_id));
@@ -64,19 +64,10 @@ export async function verifyFiles(app,data) {
         await writeFile(join(dir,prefix,name),bytes);
       }
       await writeFile(join(dir,name),bytes); files[name]=receipt;
-      if(name==='snapshot.json'){
-        snapshot=JSON.parse(bytes);
-        if(!manifest){
-          for(const {path} of snapshot.suvi){
-            if(path===null) continue;
-            assert(publicNames.includes(path) && path.startsWith('images/'),'invalid legacy image path');
-            names.push(path);
-          }
-        }
-      }
+      if(name==='snapshot.json')snapshot=JSON.parse(bytes);
     }
     execFileSync(process.env.PYTHON || 'python',['-m','scripts.check_public_artifacts',dir],{cwd:root,timeout:30000,stdio:['ignore','ignore','pipe']});
-    return {files,snapshot,prefix};
+    return {files,snapshot,prefix,pointerAbsent:pointer.absent ?? null};
   } finally {await rm(dir,{recursive:true,force:true});}
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
@@ -84,13 +75,13 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
     const {values}=parseArgs({options:{'app-url':{type:'string'},'data-url':{type:'string'}}});
     if(!values['app-url'] || !values['data-url']) throw Error('Usage: node scripts/verify_public_deploy.mjs --app-url URL --data-url URL');
     const app=base(values['app-url']),data=base(values['data-url']);
-    const {files,snapshot,prefix}=await verifyFiles(app,data);
+    const edition=await verifyFiles(app,data);
     // Chromium has its own trust store. Extend trust for this exact disposable
     // loopback certificate only; never bypass public TLS validation.
     const loopback=[app,data].every(u=>new URL(u).hostname==='127.0.0.1');
     const cert=loopback && process.env.NODE_EXTRA_CA_CERTS;
     const spki=cert && createHash('sha256').update(new X509Certificate(await readFile(cert)).publicKey.export({format:'der',type:'spki'})).digest('base64');
-    const browser=await inspectBrowser({app,data,files,snapshot,prefix,spki});
-    console.log(JSON.stringify({app,data,checked_at:new Date().toISOString(),generated_at:snapshot.generated_at_utc,files,browser},null,2));
+    const browser=await inspectBrowser({app,data,...edition,spki});
+    console.log(JSON.stringify({app,data,checked_at:new Date().toISOString(),generated_at:edition.snapshot.generated_at_utc,files:edition.files,pointerAbsent:edition.pointerAbsent,browser},null,2));
   } catch(err){console.error(err.message);process.exitCode=1;}
 }

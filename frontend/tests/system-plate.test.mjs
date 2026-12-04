@@ -89,11 +89,38 @@ try {
     await page.goto(`${origin}/?view=orbits&planet=mars&date=2026-12-31`);
     await page.emulateMedia({reducedMotion:'no-preference'});
     await play.waitFor();
-    if(width<500){
-      await activate(page.getByText('Display settings',{exact:true}));
-      const controls=await page.locator('nav a,.orb-view summary,.orb-view button,.orb-view select,.orb-view input').evaluateAll(ns=>ns.map(el=>({name:el.textContent||el.type,w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height})));
-      controls.forEach(c=>assert(c.w>=44 && c.h>=44,JSON.stringify(c)));
-      if(width===390){const b=await play.boundingBox();assert(b.y+b.height<=height);}
+    const settings = page.locator('summary').filter({hasText:'Display settings'});
+    const canvas = page.locator('.space-viewport canvas[data-camera=idle]');
+    const marker = page.locator('.planet-label[data-selected=true]');
+    for (const expanded of [true, false]) {
+      await activate(settings);
+      assert.equal(await settings.evaluate(el => el.parentElement.open), expanded);
+      if (expanded) {
+        const controls = await page.locator('nav a,.orb-view summary,.orb-view button,.orb-view select,.orb-view input[type=date],.orb-display-options label').evaluateAll(ns =>
+          ns.map(el => ({name: el.textContent || el.type, w: el.offsetWidth, h: el.offsetHeight})));
+        controls.forEach(c => assert(c.w >= 44 && c.h >= 44, JSON.stringify(c)));
+      }
+      await page.locator('.space-surface').scrollIntoViewIfNeeded();
+      await canvas.waitFor();
+      const {x, y, w, h, hit} = await canvas.evaluate(el => {
+        const r = el.getBoundingClientRect(), x = r.x + r.width/2, y = r.y + r.height/2;
+        return {x, y, w: r.width, h: r.height, hit: document.elementFromPoint(x,y)?.tagName};
+      });
+      assert.equal(hit, 'CANVAS', `${width}×${height} expanded=${expanded}: center intercepted by ${hit}`);
+      assert(w >= 280 && h >= 200);
+      const before = await marker.evaluate(el => el.style.transform);
+      if (width < 500) {
+        for (const [type, dx] of [['touchStart',0], ['touchMove',25], ['touchMove',50], ['touchEnd',0]])
+          await ax.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x:x+dx, y}]});
+      } else {
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x+50, y, {steps:4});
+        await page.mouse.up();
+      }
+      await page.waitForFunction(previous => document.querySelector('.planet-label[data-selected=true]').style.transform !== previous, before);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      console.log(`${width}×${height} settings ${expanded ? 'expanded' : 'dismissed'}: ${w}×${h} stage, ${hit} center (${x}, ${y}), projected planet moved.`);
     }
     assert.deepEqual(errors, []);
     console.log(`${width}×${height}: eight Horizons bearings exposed in AX, dated Mars bearing 114° → 128°, nav “${navName}”, keyboard Play and no overflow or errors.`);

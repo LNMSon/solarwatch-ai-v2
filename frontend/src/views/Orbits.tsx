@@ -41,6 +41,7 @@ export default function Orbits({ route, now, update }: GeometryProps) {
         reduce(m.matches);
         if (m.matches) play(false);
       };
+    change();
     m.addEventListener("change", change);
     return () => m.removeEventListener("change", change);
   }, []);
@@ -172,16 +173,6 @@ export default function Orbits({ route, now, update }: GeometryProps) {
         <figure className="orb-map" ref={map}>
           <figcaption>
             <h2>{focus ? names[i] : "System overview"}</h2>
-            <details className="orb-display">
-              <summary>Display settings</summary>
-              <div className="orb-display-options">
-                <button onClick={() => { setFocus(!focus); reset(); }}>
-                  {focus ? "System overview" : `Focus ${names[i]}`}
-                </button>
-                <label><input type="checkbox" checked={layers.paths} onChange={e => setLayers({...layers, paths:e.target.checked})} /> Orbital paths (3D)</label>
-                <label><input type="checkbox" checked={layers.labels} onChange={e => setLayers({...layers, labels:e.target.checked})} /> Planet labels (3D)</label>
-              </div>
-            </details>
           </figcaption>
           <SpaceViewport
             state={{
@@ -220,6 +211,16 @@ export default function Orbits({ route, now, update }: GeometryProps) {
             <span>{route.date} · 00:00 UTC</span>
             <span>Compressed · not to scale</span>
           </p>
+          <details className="orb-display">
+            <summary>Display settings</summary>
+            <div className="orb-display-options">
+              <button onClick={() => { setFocus(!focus); reset(); }}>
+                {focus ? "System overview" : `Focus ${names[i]}`}
+              </button>
+              <label><input type="checkbox" checked={layers.paths} onChange={e => setLayers({...layers, paths:e.target.checked})} /> Orbital paths (3D)</label>
+              <label><input type="checkbox" checked={layers.labels} onChange={e => setLayers({...layers, labels:e.target.checked})} /> Planet labels (3D)</label>
+            </div>
+          </details>
         </figure>
       </div>
       <section

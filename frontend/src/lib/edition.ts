@@ -1,3 +1,5 @@
+import capture from './legacy-capture.json' with {type:'json'};
+
 // A generation is addressed by the hash of the exact manifest bytes, not its
 // creation time. Never resolve a member relative to a mutable branch URL.
 const receipts = ['snapshot.json', 'forecast-ledger.json', 'model_card.json', 'xrays_1m_24h.json'] as const;
@@ -30,37 +32,53 @@ function json(bytes: ArrayBuffer) {
   return value;
 }
 
-export async function readEdition(base: string, get: (path: string) => Promise<Response>) {
+type Get = (path: string, signal?: AbortSignal) => Promise<Response>;
+async function verified(get: Get, path: string, hash: string, signal?: AbortSignal) {
+  signal?.throwIfAborted();
+  const response = await get(path, signal);
+  if (!response.ok) throw Error('Edition file unavailable');
+  const bytes = await response.arrayBuffer();
+  if (await sha256(bytes) !== hash) throw Error('Edition file digest mismatch');
+  signal?.throwIfAborted();
+  return bytes;
+}
+
+async function readManifest(get: Get) {
   const head = await get('latest.json');
-  if (head.status === 404 || head.status === 410) return null;
-  if (!head.ok) throw Error('Edition pointer unavailable');
+  if (!head.ok) {
+    if (head.status !== 404 && head.status !== 410) throw Error('Edition pointer unavailable');
+    return null;
+  }
   const p = json(await head.arrayBuffer());
   if (!object(p) || Object.keys(p).length !== 2 || p.schema_version !== 1 || !digest(p.generation_id)) throw Error('Invalid edition pointer');
   const root = `gen/${p.generation_id}/`;
-  async function verified(name: string, expected: string) {
-    const r = await get(root + name);
-    if (!r.ok) throw Error('Edition file unavailable');
-    const bytes = await r.arrayBuffer();
-    if (await sha256(bytes) !== expected) throw Error('Edition file digest mismatch');
-    return bytes;
-  }
-  const m = json(await verified('manifest.json', p.generation_id));
+  const m = json(await verified(get, root + 'manifest.json', p.generation_id));
   if (!object(m) || Object.keys(m).length !== 3 || m.schema_version !== 1 || typeof m.generated_at_utc !== 'string' || !object(m.members)) throw Error('Invalid manifest');
-  const entries = Object.entries(m.members);
-  if (!receipts.every(name => Object.hasOwn(m.members as object, name)) || entries.some(([name, hash]) => !allowed.has(name) || !digest(hash))) throw Error('Invalid manifest members');
-  // The operational publisher admits only the reviewed production model card.
-  if (m.members['model_card.json'] !== 'a69d8ba6cbe0ded9ab94ee4b9e859e3b3d4f16873d893f8f9059e2fcc49843a6') throw Error('Unrecognized model card');
-  const members = new Map(await Promise.all(entries.map(async ([name, hash]) => [name, await verified(name, hash as string)] as const)));
-  const [s, l, c, b] = receipts.map(name => json(members.get(name)!));
-  if (!s || s.generated_at_utc !== m.generated_at_utc || !Array.isArray(s.suvi) || s.suvi.length !== 3) throw Error('Edition snapshot mismatch');
-  const imageBlobs: Record<string, Blob> = {};
+  if (!receipts.every(name => Object.hasOwn(m.members as object, name)) || Object.entries(m.members).some(([name, hash]) => !allowed.has(name) || !digest(hash))) throw Error('Invalid manifest members');
+  if (m.members['model_card.json'] !== capture['model_card.json']) throw Error('Unrecognized model card');
+  return {root, members: m.members as Record<string, string>, generated: m.generated_at_utc};
+}
+
+export async function readEdition(base: string, get: Get) {
+  const manifest = await readManifest(get);
+  // Only pointer absence admits a root read. Its authority is the exact
+  // captured bytes, never the remote aliases themselves.
+  const {root, members, generated} = manifest ?? {root: '', members: capture, generated: null};
+  const [s, l, c, b] = await Promise.all(receipts.map(async name => json(await verified(get, root + name, members[name]))));
+  if (!s || (manifest && s.generated_at_utc !== generated) || !Array.isArray(s.suvi) || s.suvi.length > 3) throw Error('Edition snapshot mismatch');
+  const rasters = new Map<number, {path: string; hash: string}>();
   for (const image of s.suvi) {
     if (image?.path === null) continue;
     const path = `images/suvi-${image?.wavelength}.webp`;
-    const bytes = members.get(path);
-    if (image?.path !== path || !bytes) throw Error('Unbound edition image');
-    imageBlobs[image.wavelength] = new Blob([bytes], {type: 'image/webp'});
+    if (image?.path !== path || !Object.hasOwn(members, path)) throw Error('Unbound edition image');
+    rasters.set(image.wavelength, {path: root + path, hash: (members as Record<string,string>)[path]});
   }
-  if (members.size !== receipts.length + Object.keys(imageBlobs).length) throw Error('Unreferenced edition image');
-  return {base: base + root, s, l, c, b, bufferDigest: m.members['xrays_1m_24h.json'] as string, imageBlobs};
+  if (Object.keys(members).length !== receipts.length + rasters.size) throw Error('Unreferenced edition image');
+  async function loadRaster(band: number, signal: AbortSignal) {
+    const member = rasters.get(band);
+    if (!member) throw Error('Unbound edition image');
+    const bytes = await verified(get, member.path, member.hash, signal);
+    return new Blob([bytes], {type: 'image/webp'});
+  }
+  return {base: base + root, legacy: !manifest, s, l, c, b, bufferDigest: members['xrays_1m_24h.json'], loadRaster};
 }

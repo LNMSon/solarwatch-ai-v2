@@ -113,6 +113,17 @@ def test_bootstrap_only_after_successful_remote_read(tmp_path,monkeypatch,prior)
     assert attempted==['reconcile' if prior=='valid-empty' else 'backfill']
 
 
+def test_existing_nonempty_branch_without_ledger_is_not_a_bootstrap(tmp_path):
+    remote,git,_=local(tmp_path)
+    snapshot=git('hash-object','-w','--stdin',data=b'captured legacy snapshot')
+    tree=git('mktree',data=f'100644 blob {snapshot}\tsnapshot.json\n'.encode())
+    existing=git('commit-tree',tree,'-m','partial legacy publication')
+    git('update-ref',REF,existing)
+    out=tmp_path/'out'
+    with pytest.raises(ValueError,match='ledger'):
+        prepare(remote,out)
+    assert not out.exists()
+
 @pytest.mark.parametrize('phase',['fetch','push'])
 def test_real_git_race_never_replaces_competing_root(tmp_path,monkeypatch,phase):
     remote,git,main=local(tmp_path); git('update-ref',REF,main);out=tmp_path/'out';prepare(remote,out);historical_input(out)
